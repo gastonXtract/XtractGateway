@@ -13,37 +13,30 @@ export async function getInvoiceById(invoiceId: number): Promise<XtractInvoice> 
   const { data } = await xtractHttp.get(`/invoices/${invoiceId}`);
 
   const total_amount = toNumber(data.total_amount) ?? 0;
-  const maybeAmount = toNumber(data.amount); // puede ser undefined
+  const amount = toNumber(data.amount) ?? 0; // ✅ siempre número
 
   return {
     id: data.id,
     currency: data.currency,
     date: data.date, // "DD/MM/YYYY"
     total_amount,
-
-    ...(maybeAmount !== undefined ? { amount: maybeAmount } : {}),
+    amount,          // ✅ no puede ser undefined
 
     client_business_name: data.client_business_name,
     client_tax_id: data.client_tax_id,
     provider_business_name: data.provider_business_name,
     provider_tax_id: data.provider_tax_id,
 
-    number: data.number, // "00002428"
-
-    // ⬇️ traemos también la fecha de vencimiento del CAE dentro de extras
+    number: data.number,
     extras: {
-      type: data?.extras?.type ?? null,
-      subtype: data?.extras?.subtype ?? null,
+      tipo_de_cambio: data?.extras?.tipo_de_cambio ?? null,
       punto_de_venta: data?.extras?.punto_de_venta,
       subtotal_sin_iva: data?.extras?.subtotal_sin_iva ?? null,
-      tipo_de_cambio: data?.extras?.tipo_de_cambio ?? null,
       electronic_authorization_id_expiration_date:
         data?.extras?.electronic_authorization_id_expiration_date ?? null,
+      type: data?.extras?.type ?? null,
+      subtype: data?.extras?.subtype ?? null,
     },
-
-    // ⬇️ CAE (número de autorización)
-    electronic_authorization_id: data.electronic_authorization_id ?? '',
-
     imputations: data.imputations ?? null,
 
     products: Array.isArray(data.products)
@@ -56,6 +49,16 @@ export async function getInvoiceById(invoiceId: number): Promise<XtractInvoice> 
           imputations: p.imputations ?? null,
         }))
       : [],
+
+    taxes: Array.isArray(data.taxes)
+      ? data.taxes.map((t: any) => ({
+          key: t.key,
+          label: t.label,
+          amount: String(t.amount),
+        }))
+      : [],
+
+    electronic_authorization_id: data.electronic_authorization_id, // ✅ para CCaeNo
 
     supplier_id: data.client_tax_id || data.supplier_id,
     description: data.description,

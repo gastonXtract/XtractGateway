@@ -35,9 +35,10 @@ export interface XtractInvoice {
   imputations?: {
     auxiliar1?: string;
     auxiliar2?: string;
-    auxiliar3?: string;       // "PIB"
-    auxiliar4?: string;
+    auxiliar3?: string;       // "PIB" / "LNM" / etc
+    auxiliar4?: string;       // "FAP" / etc (SeriesId)
     auxiliar5?: string;
+    auxiliar6?: string;       // Identity
     countable_account?: string;
   } | null;
 
@@ -48,6 +49,16 @@ export interface XtractInvoice {
     unit_amount?: string;
     quantity?: number;
     imputations?: XtractInvoice['imputations'] | null;
+  }>;
+
+  /**
+   * Impuestos/percepciones tal como vienen de Xtract.
+   * amount llega como string; lo convertimos luego en el mapper de tax items.
+   */
+  taxes?: Array<{
+    key?: string;    // p.ej. "iva_27", "tasa_municipal_..."
+    label?: string;  // descripción legible
+    amount?: string; // "567471.98" (string)
   }>;
 
   supplier_id?: string;

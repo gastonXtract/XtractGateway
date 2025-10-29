@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getInvoiceMappedForIFS, submitInvoiceToIFS, submitInvoiceToIFSWithLine } from '../controllers/invoices.controller.js';
+import { bulkSubmitFromInvoicesHandler, getInvoiceMappedForIFS, submitInvoiceToIFS, submitInvoiceToIFSWithLine, submitInvoiceToIFSWithLineAndPosting, submitInvoiceToIFSWithLineAndTaxes } from '../controllers/invoices.controller.js';
 
 export const invoicesRouter = Router();
 
@@ -14,3 +14,10 @@ invoicesRouter.get('/:id/ifs', getInvoiceMappedForIFS);
 
 invoicesRouter.post('/:id/ifs/submit', submitInvoiceToIFS);
 invoicesRouter.post('/:id/ifs/submit-with-line', submitInvoiceToIFSWithLine);
+invoicesRouter.post('/:id/ifs/submit-with-line-and-taxes', submitInvoiceToIFSWithLineAndTaxes);
+invoicesRouter.post('/:id/ifs/submit-with-line-and-posting', submitInvoiceToIFSWithLineAndPosting);
+
+invoicesRouter.post(
+  '/ifs/bulk-submit-provided-from-file',
+  bulkSubmitFromInvoicesHandler
+);

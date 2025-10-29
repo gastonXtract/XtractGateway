@@ -1,0 +1,1160 @@
+[
+  {
+    "accounted": "pending",
+    "accounted_at": null,
+    "accounted_details": null,
+    "approval_status": "unassigned",
+    "assignments": [],
+    "auxiliary_documents": [],
+    "client": {},
+    "client_business_name": "LA NUEVA METROPOL S.A.T.A.S.I - LNM",
+    "client_tax_id": "30546500086",
+    "comments": [],
+    "created_at": "2025-10-16T20:34:57Z",
+    "currency": "ARS",
+    "date": "01/10/2025",
+    "document_url": "https://xpensify-invoices.s3.amazonaws.com/802/invoices/2025/10/16/c02yjYxWKZ0rbc1EwArZ.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIA4QTUXZHCISLMY7HK%2F20251028%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20251028T193158Z&X-Amz-Expires=86400&X-Amz-SignedHeaders=host&X-Amz-Signature=1f9fc515e5da43e87635f78f36bc1b057072ed083d2a42491dbe491deb757dda",
+    "electronic_authorization_id": "75407172180417",
+    "expiration_date": "01/10/2025",
+    "extras": {
+      "type": "factura",
+      "serie": "COD. 011",
+      "content": null,
+      "subtype": "C",
+      "currency": "ARS",
+      "auxiliary": false,
+      "domicilio": "Santo Domingo 3300 - Capital Federal, Ciudad de Buenos",
+      "localidad": "CABA",
+      "provincia": "Capital Federal",
+      "electronic": "false",
+      "round_amount": "0.00",
+      "forma_de_pago": "Transferencia Bancaria",
+      "situacion_iva": "Responsable Monotributo",
+      "porcentaje_iva": "21.00",
+      "punto_de_venta": "00002",
+      "tipo_de_cambio": "1.00",
+      "discount_amount": "0.00",
+      "expiration_date": "01/10/2025",
+      "orden_de_compra": null,
+      "subtotal_sin_iva": "1450000.00",
+      "condicion_de_venta": "Contado",
+      "electronic_authorization_id_expiration_date": "11/10/2025"
+    },
+    "id": 11483294,
+    "imputations": {
+      "auxiliar3": "LNM",
+      "auxiliar6": "975",
+      "auxiliar4": "FCP",
+      "auxiliar5": "*",
+      "auxiliar1": "100602",
+      "auxiliar2": "NMRC",
+      "countable_account": "40203042"
+    },
+    "imputed": true,
+    "number": "00000260",
+    "origin": {
+      "source": "file_upload",
+      "receiver": null,
+      "sender": null,
+      "subject": null,
+      "uploader": "demometropol@xtract.app"
+    },
+    "paid_at": null,
+    "products": [
+      {
+        "amount": "1450000.00",
+        "description": "HONORARIOS PROFESIONALES",
+        "discount_amount": "0.00",
+        "external_id": "1",
+        "extras": {
+          "decimal_quantity": "1.0",
+          "porcentaje_descuento": "0.00"
+        },
+        "id": 27130412,
+        "imputations": {
+          "auxiliar3": "LNM",
+          "auxiliar6": "975",
+          "auxiliar4": "FCP",
+          "auxiliar5": "*",
+          "auxiliar1": "100602",
+          "auxiliar2": "NMRC",
+          "countable_account": "40203042"
+        },
+        "imputed": true,
+        "quantity": 1,
+        "unit_amount": "1450000.00"
+      }
+    ],
+    "provider": {
+      "business_name": "KRALJEVIC MIRTA LILIANA",
+      "configured": true,
+      "email": null,
+      "email2": null,
+      "id": 89920,
+      "imputations": {
+        "auxiliar6": "975",
+        "auxiliar5": "*",
+        "auxiliar1": "100602",
+        "countable_account": "40203042"
+      },
+      "imputed": true,
+      "tax_id": "27110225127"
+    },
+    "provider_business_name": "KRALJEVIC MIRTA LILIANA",
+    "provider_tax_id": "27110225127",
+    "taxes": [],
+    "total_amount": "1450000.00"
+  },
+  {
+    "accounted": "pending",
+    "accounted_at": null,
+    "accounted_details": null,
+    "approval_status": "unassigned",
+    "assignments": [],
+    "auxiliary_documents": [],
+    "client": {},
+    "client_business_name": "LA NUEVA METROPOL S.A.T.A.S.I - LNM",
+    "client_tax_id": "30546500086",
+    "comments": [],
+    "created_at": "2025-10-22T03:17:47Z",
+    "currency": "ARS",
+    "date": "01/08/2025",
+    "document_url": "https://xpensify-invoices.s3.amazonaws.com/802/invoices/2025/10/22/JBrPF6u7iG9X0cV52Umi.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIA4QTUXZHCISLMY7HK%2F20251028%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20251028T193220Z&X-Amz-Expires=86400&X-Amz-SignedHeaders=host&X-Amz-Signature=e0182101addb40ea89e037c8b2246d9a0eb052362529aeb5d8ec75a4cae6baea",
+    "electronic_authorization_id": "75317509794046",
+    "expiration_date": "01/08/2025",
+    "extras": {
+      "type": "factura",
+      "serie": "COD. 011",
+      "content": null,
+      "subtype": "C",
+      "currency": "ARS",
+      "auxiliary": false,
+      "domicilio": "Santo Domingo 3300 - Capital Federal, Ciudad de Buenos",
+      "localidad": "CABA",
+      "provincia": "Capital Federal",
+      "electronic": "false",
+      "round_amount": "0.00",
+      "forma_de_pago": "Transferencia Bancaria",
+      "situacion_iva": "Responsable Monotributo",
+      "porcentaje_iva": "21.00",
+      "punto_de_venta": "00002",
+      "tipo_de_cambio": "1.00",
+      "discount_amount": "0.00",
+      "expiration_date": "01/08/2025",
+      "orden_de_compra": null,
+      "subtotal_sin_iva": "1450000.00",
+      "condicion_de_venta": "Contado",
+      "electronic_authorization_id_expiration_date": "11/08/2025"
+    },
+    "id": 11495319,
+    "imputations": {
+      "auxiliar3": "LNM",
+      "auxiliar6": "975",
+      "auxiliar4": "FCP",
+      "auxiliar5": "*",
+      "auxiliar1": "100602",
+      "auxiliar2": "NMRC",
+      "countable_account": "40203042"
+    },
+    "imputed": true,
+    "number": "00000254",
+    "origin": {
+      "source": "file_upload",
+      "receiver": null,
+      "sender": null,
+      "subject": null,
+      "uploader": "demometropol@xtract.app"
+    },
+    "paid_at": null,
+    "products": [
+      {
+        "amount": "1450000.00",
+        "description": "HONORARIOS PROFESIONALES",
+        "discount_amount": "0.00",
+        "external_id": "1",
+        "extras": {
+          "decimal_quantity": "1.0",
+          "porcentaje_descuento": "0.00"
+        },
+        "id": 27315975,
+        "imputations": {
+          "auxiliar3": "LNM",
+          "auxiliar6": "975",
+          "auxiliar4": "FCP",
+          "auxiliar5": "*",
+          "auxiliar1": "100602",
+          "auxiliar2": "NMRC",
+          "countable_account": "40203042"
+        },
+        "imputed": true,
+        "quantity": 1,
+        "unit_amount": "1450000.00"
+      }
+    ],
+    "provider": {
+      "business_name": "KRALJEVIC MIRTA LILIANA",
+      "configured": true,
+      "email": null,
+      "email2": null,
+      "id": 89920,
+      "imputations": {
+        "auxiliar6": "975",
+        "auxiliar5": "*",
+        "auxiliar1": "100602",
+        "countable_account": "40203042"
+      },
+      "imputed": true,
+      "tax_id": "27110225127"
+    },
+    "provider_business_name": "KRALJEVIC MIRTA LILIANA",
+    "provider_tax_id": "27110225127",
+    "taxes": [],
+    "total_amount": "1450000.00"
+  },
+  {
+    "accounted": "pending",
+    "accounted_at": null,
+    "accounted_details": null,
+    "approval_status": "unassigned",
+    "assignments": [],
+    "auxiliary_documents": [],
+    "client": {},
+    "client_business_name": "LA NUEVA METROPOL S.A.T.A.S.I - LNM",
+    "client_tax_id": "30546500086",
+    "comments": [],
+    "created_at": "2025-10-22T18:53:06Z",
+    "currency": "ARS",
+    "date": "04/07/2025",
+    "document_url": "https://xpensify-invoices.s3.amazonaws.com/802/invoices/2025/10/22/e5B7ecTqDsRpzguXn-eU.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIA4QTUXZHCISLMY7HK%2F20251028%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20251028T193236Z&X-Amz-Expires=86400&X-Amz-SignedHeaders=host&X-Amz-Signature=49823d568174d128f3b41e23fbf1bfb6ae44b4ba4148c5a657c048c9169f8b49",
+    "electronic_authorization_id": "75271214221519",
+    "expiration_date": "04/07/2025",
+    "extras": {
+      "type": "factura",
+      "serie": "COD. 011",
+      "content": null,
+      "subtype": "C",
+      "currency": "ARS",
+      "auxiliary": false,
+      "domicilio": "Santo Domingo 3300 - Capital Federal, Ciudad de Buenos",
+      "localidad": "CABA",
+      "provincia": "Buenos Aires",
+      "electronic": "false",
+      "round_amount": "0.00",
+      "forma_de_pago": "Transferencia Bancaria",
+      "situacion_iva": "Responsable Monotributo",
+      "porcentaje_iva": "21.00",
+      "punto_de_venta": "00006",
+      "tipo_de_cambio": "1.00",
+      "discount_amount": "0.00",
+      "expiration_date": "04/07/2025",
+      "orden_de_compra": null,
+      "subtotal_sin_iva": "309466.00",
+      "condicion_de_venta": "Transferencia Bancaria",
+      "electronic_authorization_id_expiration_date": "14/07/2025"
+    },
+    "id": 11497715,
+    "imputations": {
+      "auxiliar3": "LNM",
+      "auxiliar6": "1325",
+      "auxiliar4": "FCP",
+      "auxiliar5": "*",
+      "auxiliar1": "100602",
+      "auxiliar2": "NMRC",
+      "countable_account": "40203042"
+    },
+    "imputed": true,
+    "number": "00000034",
+    "origin": {
+      "source": "file_upload",
+      "receiver": null,
+      "sender": null,
+      "subject": null,
+      "uploader": "demometropol@xtract.app"
+    },
+    "paid_at": null,
+    "products": [
+      {
+        "amount": "309466.00",
+        "description": "Gastos casuidicos , Ammat homicidio",
+        "discount_amount": "0.00",
+        "external_id": null,
+        "extras": {
+          "decimal_quantity": "1.0",
+          "porcentaje_descuento": "0.00"
+        },
+        "id": 27324983,
+        "imputations": {
+          "auxiliar3": "LNM",
+          "auxiliar6": "1325",
+          "auxiliar4": "FCP",
+          "auxiliar5": "*",
+          "auxiliar1": "100602",
+          "auxiliar2": "NMRC",
+          "countable_account": "40203042"
+        },
+        "imputed": true,
+        "quantity": 1,
+        "unit_amount": "309466.00"
+      }
+    ],
+    "provider": {
+      "business_name": "PETRONI MARCELO CARLOS",
+      "configured": true,
+      "email": null,
+      "email2": null,
+      "id": 90362,
+      "imputations": {
+        "auxiliar6": "1325",
+        "auxiliar5": "*",
+        "auxiliar1": "100602",
+        "countable_account": "40203042"
+      },
+      "imputed": true,
+      "tax_id": "20202259481"
+    },
+    "provider_business_name": "PETRONI MARCELO CARLOS",
+    "provider_tax_id": "20202259481",
+    "taxes": [],
+    "total_amount": "309466.00"
+  },
+  {
+    "accounted": "pending",
+    "accounted_at": null,
+    "accounted_details": null,
+    "approval_status": "unassigned",
+    "assignments": [],
+    "auxiliary_documents": [],
+    "client": {},
+    "client_business_name": "LA NUEVA METROPOL S.A.T.A.S.I - LNM",
+    "client_tax_id": "30546500086",
+    "comments": [],
+    "created_at": "2025-10-22T18:54:54Z",
+    "currency": "ARS",
+    "date": "02/09/2025",
+    "document_url": "https://xpensify-invoices.s3.amazonaws.com/802/invoices/2025/10/22/dtYgVHQCTqo_Lu-_p8tS.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIA4QTUXZHCISLMY7HK%2F20251028%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20251028T193250Z&X-Amz-Expires=86400&X-Amz-SignedHeaders=host&X-Amz-Signature=76b2808cab7afe8eac42e61db2a052ef095c1c65e99a3b4a312ca4bb78899a26",
+    "electronic_authorization_id": "75351553648960",
+    "expiration_date": "02/09/2025",
+    "extras": {
+      "type": "factura",
+      "serie": "COD. 011",
+      "content": null,
+      "subtype": "C",
+      "currency": "ARS",
+      "auxiliary": false,
+      "domicilio": "Santo Domingo 3300 - Capital Federal, Ciudad de Buenos",
+      "localidad": "CABA",
+      "provincia": "Buenos Aires",
+      "electronic": "false",
+      "round_amount": "0.00",
+      "forma_de_pago": "Transferencia Bancaria",
+      "situacion_iva": "Responsable Monotributo",
+      "porcentaje_iva": "21.00",
+      "punto_de_venta": "00006",
+      "tipo_de_cambio": "1.00",
+      "discount_amount": "0.00",
+      "expiration_date": "02/09/2025",
+      "orden_de_compra": null,
+      "subtotal_sin_iva": "2400000.00",
+      "condicion_de_venta": "Transferencia Bancaria",
+      "electronic_authorization_id_expiration_date": "12/09/2025"
+    },
+    "id": 11497720,
+    "imputations": {
+      "auxiliar3": "LNM",
+      "auxiliar6": "1325",
+      "auxiliar4": "FCP",
+      "auxiliar5": "*",
+      "auxiliar1": "100602",
+      "auxiliar2": "NMRC",
+      "countable_account": "40203042"
+    },
+    "imputed": true,
+    "number": "00000036",
+    "origin": {
+      "source": "file_upload",
+      "receiver": null,
+      "sender": null,
+      "subject": null,
+      "uploader": "demometropol@xtract.app"
+    },
+    "paid_at": null,
+    "products": [
+      {
+        "amount": "2400000.00",
+        "description": "Honorarios profesionales causas",
+        "discount_amount": "0.00",
+        "external_id": null,
+        "extras": {
+          "decimal_quantity": "1.0",
+          "porcentaje_descuento": "0.00"
+        },
+        "id": 27325050,
+        "imputations": {
+          "auxiliar3": "LNM",
+          "auxiliar6": "1325",
+          "auxiliar4": "FCP",
+          "auxiliar5": "*",
+          "auxiliar1": "100602",
+          "auxiliar2": "NMRC",
+          "countable_account": "40203042"
+        },
+        "imputed": true,
+        "quantity": 1,
+        "unit_amount": "2400000.00"
+      }
+    ],
+    "provider": {
+      "business_name": "PETRONI MARCELO CARLOS",
+      "configured": true,
+      "email": null,
+      "email2": null,
+      "id": 90362,
+      "imputations": {
+        "auxiliar6": "1325",
+        "auxiliar5": "*",
+        "auxiliar1": "100602",
+        "countable_account": "40203042"
+      },
+      "imputed": true,
+      "tax_id": "20202259481"
+    },
+    "provider_business_name": "PETRONI MARCELO CARLOS",
+    "provider_tax_id": "20202259481",
+    "taxes": [],
+    "total_amount": "2400000.00"
+  },
+  {
+    "accounted": "pending",
+    "accounted_at": null,
+    "accounted_details": null,
+    "approval_status": "unassigned",
+    "assignments": [],
+    "auxiliary_documents": [],
+    "client": {},
+    "client_business_name": "LA NUEVA METROPOL S.A.T.A.S.I - LNM",
+    "client_tax_id": "30546500086",
+    "comments": [],
+    "created_at": "2025-10-22T19:01:18Z",
+    "currency": "ARS",
+    "date": "04/09/2025",
+    "document_url": "https://xpensify-invoices.s3.amazonaws.com/802/invoices/2025/10/22/WeZCtDqaHhivg6Xcg4bd.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIA4QTUXZHCISLMY7HK%2F20251028%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20251028T193311Z&X-Amz-Expires=86400&X-Amz-SignedHeaders=host&X-Amz-Signature=5d081adb19b91e86818947bef85570bbf5de1a8ddcab4706e3c67696049262b4",
+    "electronic_authorization_id": "75365868086041",
+    "expiration_date": "11/09/2025",
+    "extras": {
+      "type": "factura",
+      "serie": "COD. 01",
+      "style": "Santo Domingo 3300 - Capital Federal, Ciudad de Buenos",
+      "remito": null,
+      "content": null,
+      "subtype": "A",
+      "currency": "ARS",
+      "auxiliary": false,
+      "domicilio": "Santo Domingo 3300 - Capital Federal, Ciudad de Buenos",
+      "provincia": "Capital Federal",
+      "electronic": "false",
+      "numero_iibb": "Exento",
+      "round_amount": "0.00",
+      "situacion_iva": "IVA Responsable Inscripto",
+      "porcentaje_iva": null,
+      "punto_de_venta": "00002",
+      "tipo_de_cambio": "1.00",
+      "discount_amount": "0.00",
+      "expiration_date": "11/09/2025",
+      "orden_de_compra": null,
+      "monto_no_gravado": null,
+      "subtotal_sin_iva": "2740280.00",
+      "condicion_de_venta": "Contado",
+      "electronic_authorization_id_expiration_date": "14/09/2025"
+    },
+    "id": 11497736,
+    "imputations": {
+      "auxiliar3": "LNM",
+      "auxiliar6": "4497",
+      "auxiliar4": "FAP",
+      "auxiliar5": "*",
+      "auxiliar1": "100602",
+      "auxiliar2": "NMRC",
+      "countable_account": "40203042"
+    },
+    "imputed": true,
+    "number": "00001404",
+    "origin": {
+      "source": "file_upload",
+      "receiver": null,
+      "sender": null,
+      "subject": null,
+      "uploader": "demometropol@xtract.app"
+    },
+    "paid_at": null,
+    "products": [
+      {
+        "amount": "2740280.00",
+        "description": "1 Honorarios profesionales correspondientes al",
+        "discount_amount": "0.00",
+        "external_id": "1 Honorarios profesionales correspondientes al",
+        "extras": {
+          "remito": "[\" ORIGINAL\\n\", \"\\n\", \" CORACH GERVASIO A FACTURA\\n\", \" COD. 01\\n\", \" Punto de Venta: 00002 Comp. Nro: 00001404\\n\", \"Razón Social: CORACH GERVASIO Fecha de Emisión: 04/09/2025\\n\", \"\\n\", \"Domicilio Comercial: 25 De Mayo 583 Piso:2 - Ciudad de Buenos CUIT: 20232771055\\n\", \" Aires Ingresos Brutos: Exento\\n\", \"Condición frente al IVA: IVA Responsable Inscripto Fecha de Inicio de Actividades: 13/03/1997\\n\", \"\\n\", \"Período Facturado Desde: 01/08/2025 Hasta: 31/08/2025 Fecha de Vto. para el pago: 11/09/2025\\n\", \"CUIT: 30546500086 Apellido y Nombre / Razón Social: LA NUEVA METROPOL SOCIEDAD ANONIMA DE\\n\", \" TRANSPORTE AUTOMOTOR COMERCIAL E IND\\n\", \"Condición frente al IVA: IVA Responsable Inscripto Domicilio Comercial: Santo Domingo 3300 - Capital Federal, Ciudad de Buenos\\n\", \" Aires\\n\", \"Condición de venta: Contado\\n\", \"\\n\", \"\\n\", \"\\n\", \"\\n\", \" Alicuota\\n\", \"Código Producto / Servicio Cantidad U. medida Precio Unit. % Bonif Subtotal\\n\", \" IVA\\n\", \" Subtotal c/IVA\\n\", \"\\n\", \"1 Honorarios profesionales correspondientes al 1,00 otras 2740280,00 0,00 2740280,00 21% 3315738,80\\n\", \" mes de agosto de 2025 unidades\\n\", \"\\n\", \"\\n\", \"\\n\", \"\\n\", \" Importe Otros Tributos: $ 0,00\\n\", \"\\n\", \" Importe Neto Gravado: $ 2740280,00\\n\", \" IVA 27%: $ 0,00\\n\", \" IVA 21%: $ 575458,80\\n\", \" IVA 10.5%: $ 0,00\\n\", \" IVA 5%: $ 0,00\\n\", \" IVA 2.5%: $ 0,00\\n\", \" IVA 0%: $ 0,00\\n\", \" Importe Otros Tributos: $ 0,00\\n\", \" Importe Total: $ 3315738,80\\n\", \"\\n\", \" Pág. 1/1\\n\", \" CAE N°: 75365868086041\\n\", \" Fecha de Vto. de CAE: 14/09/2025\\n\", \" Comprobante Autorizado\\n\", \" Esta Agencia no se responsabiliza por los datos ingresados en el detalle de la operación\\n\", \"\\f DUPLICADO\\n\", \"\\n\", \" CORACH GERVASIO A FACTURA\\n\", \" COD. 01\\n\", \" Punto de Venta: 00002 Comp. Nro: 00001404\\n\", \"Razón Social: CORACH GERVASIO Fecha de Emisión: 04/09/2025\\n\", \"\\n\", \"Domicilio Comercial: 25 De Mayo 583 Piso:2 - Ciudad de Buenos CUIT: 20232771055\\n\", \" Aires Ingresos Brutos: Exento\\n\", \"Condición frente al IVA: IVA Responsable Inscripto Fecha de Inicio de Actividades: 13/03/1997\\n\", \"\\n\", \"Período Facturado Desde: 01/08/2025 Hasta: 31/08/2025 Fecha de Vto. para el pago: 11/09/2025\\n\", \"CUIT: 30546500086 Apellido y Nombre / Razón Social: LA NUEVA METROPOL SOCIEDAD ANONIMA DE\\n\", \" TRANSPORTE AUTOMOTOR COMERCIAL E IND\\n\", \"Condición frente al IVA: IVA Responsable Inscripto Domicilio Comercial: Santo Domingo 3300 - Capital Federal, Ciudad de Buenos\\n\", \" Aires\\n\", \"Condición de venta: Contado\\n\", \"\\n\", \"\\n\", \"\\n\", \"\\n\", \" Alicuota\\n\", \"Código Producto / Servicio Cantidad U. medida Precio Unit. % Bonif Subtotal\\n\", \" IVA\\n\", \" Subtotal c/IVA\\n\", \"\\n\", \"1 Honorarios profesionales correspondientes al 1,00 otras 2740280,00 0,00 2740280,00 21% 3315738,80\\n\", \" mes de agosto de 2025 unidades\\n\", \"\\n\", \"\\n\", \"\\n\", \"\\n\", \" Importe Otros Tributos: $ 0,00\\n\", \"\\n\", \" Importe Neto Gravado: $ 2740280,00\\n\", \" IVA 27%: $ 0,00\\n\", \" IVA 21%: $ 575458,80\\n\", \" IVA 10.5%: $ 0,00\\n\", \" IVA 5%: $ 0,00\\n\", \" IVA 2.5%: $ 0,00\\n\", \" IVA 0%: $ 0,00\\n\", \" Importe Otros Tributos: $ 0,00\\n\", \" Importe Total: $ 3315738,80\\n\", \"\\n\", \" Pág. 1/1\\n\", \" CAE N°: 75365868086041\\n\", \" Fecha de Vto. de CAE: 14/09/2025\\n\", \" Comprobante Autorizado\\n\", \" Esta Agencia no se responsabiliza por los datos ingresados en el detalle de la operación\\n\", \"\\f TRIPLICADO\\n\", \"\\n\", \" CORACH GERVASIO A FACTURA\\n\", \" COD. 01\\n\", \" Punto de Venta: 00002 Comp. Nro: 00001404\\n\", \"Razón Social: CORACH GERVASIO Fecha de Emisión: 04/09/2025\\n\", \"\\n\", \"Domicilio Comercial: 25 De Mayo 583 Piso:2 - Ciudad de Buenos CUIT: 20232771055\\n\", \" Aires Ingresos Brutos: Exento\\n\", \"Condición frente al IVA: IVA Responsable Inscripto Fecha de Inicio de Actividades: 13/03/1997\\n\", \"\\n\", \"Período Facturado Desde: 01/08/2025 Hasta: 31/08/2025 Fecha de Vto. para el pago: 11/09/2025\\n\", \"CUIT: 30546500086 Apellido y Nombre / Razón Social: LA NUEVA METROPOL SOCIEDAD ANONIMA DE\\n\", \" TRANSPORTE AUTOMOTOR COMERCIAL E IND\\n\", \"Condición frente al IVA: IVA Responsable Inscripto Domicilio Comercial: Santo Domingo 3300 - Capital Federal, Ciudad de Buenos\\n\", \" Aires\\n\", \"Condición de venta: Contado\\n\", \"\\n\", \"\\n\", \"\\n\", \"\\n\", \" Alicuota\\n\", \"Código Producto / Servicio Cantidad U. medida Precio Unit. % Bonif Subtotal\\n\", \" IVA\\n\", \" Subtotal c/IVA\\n\", \"\\n\", \"1 Honorarios profesionales correspondientes al 1,00 otras 2740280,00 0,00 2740280,00 21% 3315738,80\\n\", \" mes de agosto de 2025 unidades\\n\", \"\\n\", \"\\n\", \"\\n\", \"\\n\", \" Importe Otros Tributos: $ 0,00\\n\", \"\\n\", \" Importe Neto Gravado: $ 2740280,00\\n\", \" IVA 27%: $ 0,00\\n\", \" IVA 21%: $ 575458,80\\n\", \" IVA 10.5%: $ 0,00\\n\", \" IVA 5%: $ 0,00\\n\", \" IVA 2.5%: $ 0,00\\n\", \" IVA 0%: $ 0,00\\n\", \" Importe Otros Tributos: $ 0,00\\n\", \" Importe Total: $ 3315738,80\\n\", \"\\n\", \" Pág. 1/1\\n\", \" CAE N°: 75365868086041\\n\", \" Fecha de Vto. de CAE: 14/09/2025\\n\", \" Comprobante Autorizado\\n\", \" Esta Agencia no se responsabiliza por los datos ingresados en el detalle de la operación\\n\", \"\\f\"]",
+          "referencia": "00002",
+          "decimal_quantity": "1.0",
+          "porcentaje_de_iva": "21.00"
+        },
+        "id": 27325532,
+        "imputations": {
+          "auxiliar3": "LNM",
+          "auxiliar6": "4497",
+          "auxiliar4": "FAP",
+          "auxiliar5": "*",
+          "auxiliar1": "100602",
+          "auxiliar2": "NMRC",
+          "countable_account": "40203042"
+        },
+        "imputed": true,
+        "quantity": 1,
+        "unit_amount": "2740280.00"
+      }
+    ],
+    "provider": {
+      "business_name": "CORACH GERVASIO",
+      "configured": true,
+      "email": null,
+      "email2": null,
+      "id": 89923,
+      "imputations": {
+        "auxiliar6": "4497",
+        "auxiliar5": "*",
+        "auxiliar1": "100602",
+        "countable_account": "40203042"
+      },
+      "imputed": true,
+      "tax_id": "20232771055"
+    },
+    "provider_business_name": "CORACH GERVASIO",
+    "provider_tax_id": "20232771055",
+    "taxes": [
+      {
+        "key": "iva_21",
+        "label": "IVA %21",
+        "amount": "575458.8"
+      }
+    ],
+    "total_amount": "3315738.80"
+  },
+  {
+    "accounted": "pending",
+    "accounted_at": null,
+    "accounted_details": null,
+    "approval_status": "unassigned",
+    "assignments": [],
+    "auxiliary_documents": [],
+    "client": {},
+    "client_business_name": "COMPAÑIA LA ISLEÑA S R L",
+    "client_tax_id": "30546532743",
+    "comments": [],
+    "created_at": "2025-10-22T19:04:53Z",
+    "currency": "ARS",
+    "date": "28/08/2025",
+    "document_url": "https://xpensify-invoices.s3.amazonaws.com/802/invoices/2025/10/22/maCm8lslLnIrK-wds_Xf.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIA4QTUXZHCISLMY7HK%2F20251028%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20251028T193327Z&X-Amz-Expires=86400&X-Amz-SignedHeaders=host&X-Amz-Signature=337192b6f5c2a17b3699fff10a73cb68b6549a787c1e7a1d1568bfdc115154f3",
+    "electronic_authorization_id": "75352983157513",
+    "expiration_date": "28/08/2025",
+    "extras": {
+      "type": "factura",
+      "serie": "COD. 011",
+      "content": null,
+      "subtype": "C",
+      "currency": "ARS",
+      "auxiliary": false,
+      "domicilio": "Ruta 9 Km 52.500. Colectora Este 0 - Escobar, Buenos Aires",
+      "localidad": "CABA",
+      "provincia": "Buenos Aires",
+      "electronic": "false",
+      "round_amount": "0.00",
+      "forma_de_pago": "Transferencia Bancaria",
+      "situacion_iva": "Responsable Monotributo",
+      "porcentaje_iva": "21.00",
+      "punto_de_venta": "00002",
+      "tipo_de_cambio": "1.00",
+      "discount_amount": "0.00",
+      "expiration_date": "28/08/2025",
+      "orden_de_compra": null,
+      "subtotal_sin_iva": "4500000.00",
+      "condicion_de_venta": "Contado",
+      "electronic_authorization_id_expiration_date": "07/09/2025"
+    },
+    "id": 11497749,
+    "imputations": {
+      "auxiliar3": "CLI",
+      "auxiliar6": "144",
+      "auxiliar4": "FCP",
+      "auxiliar5": "*",
+      "auxiliar1": "100600",
+      "auxiliar2": "CORP",
+      "countable_account": "40203044"
+    },
+    "imputed": true,
+    "number": "00000084",
+    "origin": {
+      "source": "file_upload",
+      "receiver": null,
+      "sender": null,
+      "subject": null,
+      "uploader": "demometropol@xtract.app"
+    },
+    "paid_at": null,
+    "products": [
+      {
+        "amount": "4500000.00",
+        "description": "Honorarios Profesionales po Servicios",
+        "discount_amount": "0.00",
+        "external_id": "01",
+        "extras": {
+          "decimal_quantity": "1.0",
+          "porcentaje_descuento": "0.00"
+        },
+        "id": 27325567,
+        "imputations": {
+          "auxiliar3": "CLI",
+          "auxiliar6": "144",
+          "auxiliar4": "FCP",
+          "auxiliar5": "*",
+          "auxiliar1": "100600",
+          "auxiliar2": "CORP",
+          "countable_account": "40203044"
+        },
+        "imputed": true,
+        "quantity": 1,
+        "unit_amount": "4500000.00"
+      }
+    ],
+    "provider": {
+      "business_name": "JORGE ALEXIS ROBERTO FABIO",
+      "configured": true,
+      "email": null,
+      "email2": null,
+      "id": 96709,
+      "imputations": {
+        "auxiliar6": "144",
+        "auxiliar5": "*",
+        "auxiliar1": "100600",
+        "auxiliar2": "CORP",
+        "countable_account": "40203044"
+      },
+      "imputed": true,
+      "tax_id": "20204919802"
+    },
+    "provider_business_name": "JORGE ALEXIS ROBERTO FABIO",
+    "provider_tax_id": "20204919802",
+    "taxes": [],
+    "total_amount": "4500000.00"
+  },
+  {
+    "accounted": "pending",
+    "accounted_at": null,
+    "accounted_details": null,
+    "approval_status": "unassigned",
+    "assignments": [],
+    "auxiliary_documents": [],
+    "client": {},
+    "client_business_name": "LA NUEVA METROPOL S.A.T.A.S.I - LNM",
+    "client_tax_id": "30546500086",
+    "comments": [],
+    "created_at": "2025-10-27T04:06:18Z",
+    "currency": "ARS",
+    "date": "14/09/2025",
+    "document_url": "https://xpensify-invoices.s3.amazonaws.com/802/invoices/2025/10/27/6lMhynvyKYjhU7ddLU3J.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIA4QTUXZHCISLMY7HK%2F20251028%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20251028T193339Z&X-Amz-Expires=86400&X-Amz-SignedHeaders=host&X-Amz-Signature=0536e2b893571ad8d975c0447cbd4a137ad3f36f0370c56eb9183f31e08955d2",
+    "electronic_authorization_id": "75370122061816",
+    "expiration_date": "14/09/2025",
+    "extras": {
+      "type": "factura",
+      "serie": "COD. 01",
+      "style": "Santo Domingo 3300 - Capital Federal, Ciudad de Buenos",
+      "remito": null,
+      "content": null,
+      "subtype": "A",
+      "currency": "ARS",
+      "auxiliary": false,
+      "domicilio": "Santo Domingo 3300 - Capital Federal, Ciudad de Buenos",
+      "provincia": "Capital Federal",
+      "electronic": "false",
+      "numero_iibb": "Exento",
+      "round_amount": "0.00",
+      "situacion_iva": "IVA Responsable Inscripto",
+      "porcentaje_iva": null,
+      "punto_de_venta": "00002",
+      "tipo_de_cambio": "1.00",
+      "discount_amount": "0.00",
+      "expiration_date": "14/09/2025",
+      "orden_de_compra": null,
+      "monto_no_gravado": null,
+      "subtotal_sin_iva": "2500000.00",
+      "condicion_de_venta": "Transferencia",
+      "electronic_authorization_id_expiration_date": "24/09/2025"
+    },
+    "id": 11507134,
+    "imputations": {
+      "auxiliar3": "LNM",
+      "auxiliar6": "5019",
+      "auxiliar4": "FAP",
+      "auxiliar5": "*",
+      "auxiliar1": "100602",
+      "auxiliar2": "NMRC",
+      "countable_account": "40203042"
+    },
+    "imputed": true,
+    "number": "00001204",
+    "origin": {
+      "source": "file_upload",
+      "receiver": null,
+      "sender": null,
+      "subject": null,
+      "uploader": "demometropol@xtract.app"
+    },
+    "paid_at": null,
+    "products": [
+      {
+        "amount": "2500000.00",
+        "description": "Honorarios profesionales por informe sobre",
+        "discount_amount": "0.00",
+        "external_id": "Honorarios profesionales por informe sobre",
+        "extras": {
+          "remito": "[\" ORIGINAL\\n\", \"\\n\", \" SCHARF JUAN ALBERTO A FACTURA\\n\", \" COD. 01\\n\", \" Punto de Venta: 00002 Comp. Nro: 00001204\\n\", \"Razón Social: SCHARF JUAN ALBERTO Fecha de Emisión: 14/09/2025\\n\", \"\\n\", \"Domicilio Comercial: Independencia Av. 2944 - Ciudad de Buenos CUIT: 20294353500\\n\", \" Aires Ingresos Brutos: Exento\\n\", \"Condición frente al IVA: IVA Responsable Inscripto Fecha de Inicio de Actividades: 01/03/2007\\n\", \"\\n\", \"Período Facturado Desde: 14/09/2025 Hasta: 14/09/2025 Fecha de Vto. para el pago: 14/09/2025\\n\", \"CUIT: 30546500086 Apellido y Nombre / Razón Social: LA NUEVA METROPOL SOCIEDAD ANONIMA DE\\n\", \" TRANSPORTE AUTOMOTOR COMERCIAL E IND\\n\", \"Condición frente al IVA: IVA Responsable Inscripto Domicilio Comercial: Santo Domingo 3300 - Capital Federal, Ciudad de Buenos\\n\", \" Aires\\n\", \"Condición de venta: Transferencia Bancaria\\n\", \"\\n\", \"\\n\", \"\\n\", \"\\n\", \" Alicuota\\n\", \"Código Producto / Servicio Cantidad U. medida Precio Unit. % Bonif Subtotal\\n\", \" IVA\\n\", \" Subtotal c/IVA\\n\", \"\\n\", \" Honorarios profesionales por informe sobre 1,00 otras 2500000,00 0,00 2500000,00 21% 3025000,00\\n\", \" tarifas cobertura de seguros de responsabilidad unidades\\n\", \" civil para vehículos de transporte público de\\n\", \" pasajeros\\n\", \"\\n\", \"\\n\", \"\\n\", \"\\n\", \" Importe Otros Tributos: $ 0,00\\n\", \"\\n\", \" Importe Neto Gravado: $ 2500000,00\\n\", \" IVA 27%: $ 0,00\\n\", \" IVA 21%: $ 525000,00\\n\", \" IVA 10.5%: $ 0,00\\n\", \" IVA 5%: $ 0,00\\n\", \" IVA 2.5%: $ 0,00\\n\", \" IVA 0%: $ 0,00\\n\", \" Importe Otros Tributos: $ 0,00\\n\", \" Importe Total: $ 3025000,00\\n\", \"\\n\", \" \\\"ACTUARIO - CONTADOR PUBLICO\\\"\\n\", \"\\n\", \" Pág. 1/1\\n\", \" CAE N°: 75370122061816\\n\", \" Fecha de Vto. de CAE: 24/09/2025\\n\", \" Comprobante Autorizado\\n\", \" Esta Agencia no se responsabiliza por los datos ingresados en el detalle de la operación\\n\", \"\\f DUPLICADO\\n\", \"\\n\", \" SCHARF JUAN ALBERTO A FACTURA\\n\", \" COD. 01\\n\", \" Punto de Venta: 00002 Comp. Nro: 00001204\\n\", \"Razón Social: SCHARF JUAN ALBERTO Fecha de Emisión: 14/09/2025\\n\", \"\\n\", \"Domicilio Comercial: Independencia Av. 2944 - Ciudad de Buenos CUIT: 20294353500\\n\", \" Aires Ingresos Brutos: Exento\\n\", \"Condición frente al IVA: IVA Responsable Inscripto Fecha de Inicio de Actividades: 01/03/2007\\n\", \"\\n\", \"Período Facturado Desde: 14/09/2025 Hasta: 14/09/2025 Fecha de Vto. para el pago: 14/09/2025\\n\", \"CUIT: 30546500086 Apellido y Nombre / Razón Social: LA NUEVA METROPOL SOCIEDAD ANONIMA DE\\n\", \" TRANSPORTE AUTOMOTOR COMERCIAL E IND\\n\", \"Condición frente al IVA: IVA Responsable Inscripto Domicilio Comercial: Santo Domingo 3300 - Capital Federal, Ciudad de Buenos\\n\", \" Aires\\n\", \"Condición de venta: Transferencia Bancaria\\n\", \"\\n\", \"\\n\", \"\\n\", \"\\n\", \" Alicuota\\n\", \"Código Producto / Servicio Cantidad U. medida Precio Unit. % Bonif Subtotal\\n\", \" IVA\\n\", \" Subtotal c/IVA\\n\", \"\\n\", \" Honorarios profesionales por informe sobre 1,00 otras 2500000,00 0,00 2500000,00 21% 3025000,00\\n\", \" tarifas cobertura de seguros de responsabilidad unidades\\n\", \" civil para vehículos de transporte público de\\n\", \" pasajeros\\n\", \"\\n\", \"\\n\", \"\\n\", \"\\n\", \" Importe Otros Tributos: $ 0,00\\n\", \"\\n\", \" Importe Neto Gravado: $ 2500000,00\\n\", \" IVA 27%: $ 0,00\\n\", \" IVA 21%: $ 525000,00\\n\", \" IVA 10.5%: $ 0,00\\n\", \" IVA 5%: $ 0,00\\n\", \" IVA 2.5%: $ 0,00\\n\", \" IVA 0%: $ 0,00\\n\", \" Importe Otros Tributos: $ 0,00\\n\", \" Importe Total: $ 3025000,00\\n\", \"\\n\", \" \\\"ACTUARIO - CONTADOR PUBLICO\\\"\\n\", \"\\n\", \" Pág. 1/1\\n\", \" CAE N°: 75370122061816\\n\", \" Fecha de Vto. de CAE: 24/09/2025\\n\", \" Comprobante Autorizado\\n\", \" Esta Agencia no se responsabiliza por los datos ingresados en el detalle de la operación\\n\", \"\\f TRIPLICADO\\n\", \"\\n\", \" SCHARF JUAN ALBERTO A FACTURA\\n\", \" COD. 01\\n\", \" Punto de Venta: 00002 Comp. Nro: 00001204\\n\", \"Razón Social: SCHARF JUAN ALBERTO Fecha de Emisión: 14/09/2025\\n\", \"\\n\", \"Domicilio Comercial: Independencia Av. 2944 - Ciudad de Buenos CUIT: 20294353500\\n\", \" Aires Ingresos Brutos: Exento\\n\", \"Condición frente al IVA: IVA Responsable Inscripto Fecha de Inicio de Actividades: 01/03/2007\\n\", \"\\n\", \"Período Facturado Desde: 14/09/2025 Hasta: 14/09/2025 Fecha de Vto. para el pago: 14/09/2025\\n\", \"CUIT: 30546500086 Apellido y Nombre / Razón Social: LA NUEVA METROPOL SOCIEDAD ANONIMA DE\\n\", \" TRANSPORTE AUTOMOTOR COMERCIAL E IND\\n\", \"Condición frente al IVA: IVA Responsable Inscripto Domicilio Comercial: Santo Domingo 3300 - Capital Federal, Ciudad de Buenos\\n\", \" Aires\\n\", \"Condición de venta: Transferencia Bancaria\\n\", \"\\n\", \"\\n\", \"\\n\", \"\\n\", \" Alicuota\\n\", \"Código Producto / Servicio Cantidad U. medida Precio Unit. % Bonif Subtotal\\n\", \" IVA\\n\", \" Subtotal c/IVA\\n\", \"\\n\", \" Honorarios profesionales por informe sobre 1,00 otras 2500000,00 0,00 2500000,00 21% 3025000,00\\n\", \" tarifas cobertura de seguros de responsabilidad unidades\\n\", \" civil para vehículos de transporte público de\\n\", \" pasajeros\\n\", \"\\n\", \"\\n\", \"\\n\", \"\\n\", \" Importe Otros Tributos: $ 0,00\\n\", \"\\n\", \" Importe Neto Gravado: $ 2500000,00\\n\", \" IVA 27%: $ 0,00\\n\", \" IVA 21%: $ 525000,00\\n\", \" IVA 10.5%: $ 0,00\\n\", \" IVA 5%: $ 0,00\\n\", \" IVA 2.5%: $ 0,00\\n\", \" IVA 0%: $ 0,00\\n\", \" Importe Otros Tributos: $ 0,00\\n\", \" Importe Total: $ 3025000,00\\n\", \"\\n\", \" \\\"ACTUARIO - CONTADOR PUBLICO\\\"\\n\", \"\\n\", \" Pág. 1/1\\n\", \" CAE N°: 75370122061816\\n\", \" Fecha de Vto. de CAE: 24/09/2025\\n\", \" Comprobante Autorizado\\n\", \" Esta Agencia no se responsabiliza por los datos ingresados en el detalle de la operación\\n\", \"\\f\"]",
+          "referencia": "00002",
+          "decimal_quantity": "1.0",
+          "porcentaje_de_iva": "21.00"
+        },
+        "id": 27537176,
+        "imputations": {
+          "auxiliar3": "LNM",
+          "auxiliar6": "5019",
+          "auxiliar4": "FAP",
+          "auxiliar5": "*",
+          "auxiliar1": "100602",
+          "auxiliar2": "NMRC",
+          "countable_account": "40203042"
+        },
+        "imputed": true,
+        "quantity": 1,
+        "unit_amount": "2500000.00"
+      }
+    ],
+    "provider": {
+      "business_name": "SCHARF JUAN ALBERTO",
+      "configured": true,
+      "email": null,
+      "email2": null,
+      "id": 101427,
+      "imputations": {
+        "auxiliar6": "5019",
+        "auxiliar5": "*",
+        "auxiliar1": "100602",
+        "countable_account": "40203042"
+      },
+      "imputed": true,
+      "tax_id": "20294353500"
+    },
+    "provider_business_name": "SCHARF JUAN ALBERTO",
+    "provider_tax_id": "20294353500",
+    "taxes": [
+      {
+        "key": "iva_21",
+        "label": "IVA %21",
+        "amount": "525000.0"
+      }
+    ],
+    "total_amount": "3025000.00"
+  },
+  {
+    "accounted": "pending",
+    "accounted_at": null,
+    "accounted_details": null,
+    "approval_status": "unassigned",
+    "assignments": [],
+    "auxiliary_documents": [],
+    "client": {},
+    "client_business_name": "LA NUEVA METROPOL S.A.T.A.S.I - LNM",
+    "client_tax_id": "30546500086",
+    "comments": [],
+    "created_at": "2025-10-27T04:12:25Z",
+    "currency": "ARS",
+    "date": "01/08/2025",
+    "document_url": "https://xpensify-invoices.s3.amazonaws.com/802/invoices/2025/10/27/8d3f2Jl6l7ufBhjOQA0S.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIA4QTUXZHCISLMY7HK%2F20251028%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20251028T193352Z&X-Amz-Expires=86400&X-Amz-SignedHeaders=host&X-Amz-Signature=ff3d973f3a7339c7f628227627241b5c44ae5a38a495f423bf223f14006410d3",
+    "electronic_authorization_id": "75319599861652",
+    "expiration_date": "01/08/2025",
+    "extras": {
+      "type": "factura",
+      "serie": "COD. 011",
+      "content": null,
+      "subtype": "C",
+      "currency": "ARS",
+      "auxiliary": false,
+      "domicilio": "Santo Domingo 3300 - Capital Federal, Ciudad de Buenos",
+      "localidad": "CABA",
+      "provincia": "Buenos Aires",
+      "electronic": "false",
+      "round_amount": "0.00",
+      "forma_de_pago": "Transferencia Bancaria",
+      "situacion_iva": "Responsable Monotributo",
+      "porcentaje_iva": "21.00",
+      "punto_de_venta": "00001",
+      "tipo_de_cambio": "1.00",
+      "discount_amount": "0.00",
+      "expiration_date": "01/08/2025",
+      "orden_de_compra": null,
+      "subtotal_sin_iva": "2000000.00",
+      "condicion_de_venta": "Transferencia Bancaria",
+      "electronic_authorization_id_expiration_date": "11/08/2025"
+    },
+    "id": 11507139,
+    "imputations": {
+      "auxiliar3": "LNM",
+      "auxiliar6": "4844",
+      "auxiliar4": "FCP",
+      "auxiliar5": "*",
+      "auxiliar1": "100602",
+      "auxiliar2": "NMRC",
+      "countable_account": "40203042"
+    },
+    "imputed": true,
+    "number": "00000254",
+    "origin": {
+      "source": "file_upload",
+      "receiver": null,
+      "sender": null,
+      "subject": null,
+      "uploader": "demometropol@xtract.app"
+    },
+    "paid_at": null,
+    "products": [
+      {
+        "amount": "2000000.00",
+        "description": "Honorarios por servicios juridicos.",
+        "discount_amount": "0.00",
+        "external_id": null,
+        "extras": {
+          "decimal_quantity": "1.0",
+          "porcentaje_descuento": "0.00"
+        },
+        "id": 27537202,
+        "imputations": {
+          "auxiliar3": "LNM",
+          "auxiliar6": "4844",
+          "auxiliar4": "FCP",
+          "auxiliar5": "*",
+          "auxiliar1": "100602",
+          "auxiliar2": "NMRC",
+          "countable_account": "40203042"
+        },
+        "imputed": true,
+        "quantity": 1,
+        "unit_amount": "2000000.00"
+      }
+    ],
+    "provider": {
+      "business_name": "LOTO SERGIO OSCAR",
+      "configured": true,
+      "email": null,
+      "email2": null,
+      "id": 89912,
+      "imputations": {
+        "auxiliar6": "4844",
+        "auxiliar5": "*",
+        "auxiliar1": "100602",
+        "countable_account": "40203042"
+      },
+      "imputed": true,
+      "tax_id": "20211386089"
+    },
+    "provider_business_name": "LOTO SERGIO OSCAR",
+    "provider_tax_id": "20211386089",
+    "taxes": [],
+    "total_amount": "2000000.00"
+  },
+  {
+    "accounted": "pending",
+    "accounted_at": null,
+    "accounted_details": null,
+    "approval_status": "unassigned",
+    "assignments": [],
+    "auxiliary_documents": [],
+    "client": {},
+    "client_business_name": "LA NUEVA METROPOL S.A.T.A.S.I - LNM",
+    "client_tax_id": "30546500086",
+    "comments": [],
+    "created_at": "2025-10-27T14:03:29Z",
+    "currency": "ARS",
+    "date": "21/08/2025",
+    "document_url": "https://xpensify-invoices.s3.amazonaws.com/802/invoices/2025/10/27/7Wn8PddiBSqL7AUGXj66.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIA4QTUXZHCISLMY7HK%2F20251028%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20251028T193406Z&X-Amz-Expires=86400&X-Amz-SignedHeaders=host&X-Amz-Signature=e379425b40c3eab6777ca923ea07a4e29a111e9ca566e26444e351fd7868b091",
+    "electronic_authorization_id": "75343096608320",
+    "expiration_date": "21/08/2025",
+    "extras": {
+      "type": "factura",
+      "serie": "COD. 01",
+      "style": "Santo Domingo 3300 - Capital Federal, Ciudad de Buenos",
+      "remito": null,
+      "content": null,
+      "subtype": "A",
+      "currency": "ARS",
+      "auxiliary": false,
+      "domicilio": "Santo Domingo 3300 - Capital Federal, Ciudad de Buenos",
+      "provincia": "Capital Federal",
+      "electronic": "false",
+      "numero_iibb": "27-16455887-3 / Sede 901",
+      "round_amount": "0.00",
+      "situacion_iva": "IVA Responsable Inscripto",
+      "porcentaje_iva": null,
+      "punto_de_venta": "00002",
+      "tipo_de_cambio": "1.00",
+      "discount_amount": "0.00",
+      "expiration_date": "21/08/2025",
+      "orden_de_compra": "88400",
+      "monto_no_gravado": "88400.00",
+      "subtotal_sin_iva": "361581.00",
+      "condicion_de_venta": "Contado",
+      "electronic_authorization_id_expiration_date": "31/08/2025"
+    },
+    "id": 11508219,
+    "imputations": {
+      "auxiliar3": "LNM",
+      "auxiliar6": "1750",
+      "auxiliar4": "FAP",
+      "auxiliar5": "*",
+      "auxiliar1": "100602",
+      "auxiliar2": "NMRC",
+      "countable_account": "40203042"
+    },
+    "imputed": true,
+    "number": "00001153",
+    "origin": {
+      "source": "file_upload",
+      "receiver": null,
+      "sender": null,
+      "subject": null,
+      "uploader": "demometropol@xtract.app"
+    },
+    "paid_at": null,
+    "products": [
+      {
+        "amount": "361581.00",
+        "description": "Mantenimiento oposición contra marca",
+        "discount_amount": "0.00",
+        "external_id": "Mantenimiento oposición contra marca",
+        "extras": {
+          "remito": "[\" ORIGINAL\\n\", \"\\n\", \" WITTHAUS MONICA GERTRUDIS A FACTURA\\n\", \" COD. 01\\n\", \" Punto de Venta: 00002 Comp. Nro: 00001153\\n\", \"Razón Social: WITTHAUS MONICA GERTRUDIS Fecha de Emisión: 21/08/2025\\n\", \"\\n\", \"Domicilio Comercial: Callao Av. 449 Piso:10 Dpto:B - Ciudad de CUIT: 27164558873\\n\", \" Buenos Aires Ingresos Brutos: 27-16455887-3 / Sede 901\\n\", \"Condición frente al IVA: IVA Responsable Inscripto Fecha de Inicio de Actividades: 01/01/1991\\n\", \"\\n\", \"Período Facturado Desde: 21/08/2025 Hasta: 21/08/2025 Fecha de Vto. para el pago: 21/08/2025\\n\", \"CUIT: 30546500086 Apellido y Nombre / Razón Social: LA NUEVA METROPOL SOCIEDAD ANONIMA DE\\n\", \" TRANSPORTE AUTOMOTOR COMERCIAL E IND\\n\", \"Condición frente al IVA: IVA Responsable Inscripto Domicilio Comercial: Santo Domingo 3300 - Capital Federal, Ciudad de Buenos\\n\", \" Aires\\n\", \"Condición de venta: Contado\\n\", \"\\n\", \"\\n\", \"\\n\", \"\\n\", \" Alicuota\\n\", \"Código Producto / Servicio Cantidad U. medida Precio Unit. % Bonif Subtotal\\n\", \" IVA\\n\", \" Subtotal c/IVA\\n\", \"\\n\", \" Mantenimiento oposición contra marca 1,00 unidades 361581,00 0,00 361581,00 21% 437513,01\\n\", \" INTERBUS\\n\", \" Gastos por su orden Arancel INPI por 1,00 unidades 88400,00 0,00 88400,00 No 88400,00\\n\", \" mantenimiento oposición contra marca gravado\\n\", \" INTERBUS\\n\", \"\\n\", \"\\n\", \"\\n\", \"\\n\", \" Importe Neto No Gravado: $ 88400,00\\n\", \" Importe Otros Tributos: $ 0,00\\n\", \"\\n\", \" Importe Neto Gravado: $ 361581,00\\n\", \" IVA 27%: $ 0,00\\n\", \" IVA 21%: $ 75932,01\\n\", \" IVA 10.5%: $ 0,00\\n\", \" IVA 5%: $ 0,00\\n\", \" IVA 2.5%: $ 0,00\\n\", \" IVA 0%: $ 0,00\\n\", \" Importe Otros Tributos: $ 0,00\\n\", \" Importe Total: $ 525913,01\\n\", \" \\\"Servicios Profesionales\\n\", \" Abogada - Agente de Propiedad Industrial\\\"\\n\", \"\\n\", \" Pág. 1/1\\n\", \" CAE N°: 75343096608320\\n\", \" Fecha de Vto. de CAE: 31/08/2025\\n\", \" Comprobante Autorizado\\n\", \" Esta Agencia no se responsabiliza por los datos ingresados en el detalle de la operación\\n\", \"\\f DUPLICADO\\n\", \"\\n\", \" WITTHAUS MONICA GERTRUDIS A FACTURA\\n\", \" COD. 01\\n\", \" Punto de Venta: 00002 Comp. Nro: 00001153\\n\", \"Razón Social: WITTHAUS MONICA GERTRUDIS Fecha de Emisión: 21/08/2025\\n\", \"\\n\", \"Domicilio Comercial: Callao Av. 449 Piso:10 Dpto:B - Ciudad de CUIT: 27164558873\\n\", \" Buenos Aires Ingresos Brutos: 27-16455887-3 / Sede 901\\n\", \"Condición frente al IVA: IVA Responsable Inscripto Fecha de Inicio de Actividades: 01/01/1991\\n\", \"\\n\", \"Período Facturado Desde: 21/08/2025 Hasta: 21/08/2025 Fecha de Vto. para el pago: 21/08/2025\\n\", \"CUIT: 30546500086 Apellido y Nombre / Razón Social: LA NUEVA METROPOL SOCIEDAD ANONIMA DE\\n\", \" TRANSPORTE AUTOMOTOR COMERCIAL E IND\\n\", \"Condición frente al IVA: IVA Responsable Inscripto Domicilio Comercial: Santo Domingo 3300 - Capital Federal, Ciudad de Buenos\\n\", \" Aires\\n\", \"Condición de venta: Contado\\n\", \"\\n\", \"\\n\", \"\\n\", \"\\n\", \" Alicuota\\n\", \"Código Producto / Servicio Cantidad U. medida Precio Unit. % Bonif Subtotal\\n\", \" IVA\\n\", \" Subtotal c/IVA\\n\", \"\\n\", \" Mantenimiento oposición contra marca 1,00 unidades 361581,00 0,00 361581,00 21% 437513,01\\n\", \" INTERBUS\\n\", \" Gastos por su orden Arancel INPI por 1,00 unidades 88400,00 0,00 88400,00 No 88400,00\\n\", \" mantenimiento oposición contra marca gravado\\n\", \" INTERBUS\\n\", \"\\n\", \"\\n\", \"\\n\", \"\\n\", \" Importe Neto No Gravado: $ 88400,00\\n\", \" Importe Otros Tributos: $ 0,00\\n\", \"\\n\", \" Importe Neto Gravado: $ 361581,00\\n\", \" IVA 27%: $ 0,00\\n\", \" IVA 21%: $ 75932,01\\n\", \" IVA 10.5%: $ 0,00\\n\", \" IVA 5%: $ 0,00\\n\", \" IVA 2.5%: $ 0,00\\n\", \" IVA 0%: $ 0,00\\n\", \" Importe Otros Tributos: $ 0,00\\n\", \" Importe Total: $ 525913,01\\n\", \" \\\"Servicios Profesionales\\n\", \" Abogada - Agente de Propiedad Industrial\\\"\\n\", \"\\n\", \" Pág. 1/1\\n\", \" CAE N°: 75343096608320\\n\", \" Fecha de Vto. de CAE: 31/08/2025\\n\", \" Comprobante Autorizado\\n\", \" Esta Agencia no se responsabiliza por los datos ingresados en el detalle de la operación\\n\", \"\\f TRIPLICADO\\n\", \"\\n\", \" WITTHAUS MONICA GERTRUDIS A FACTURA\\n\", \" COD. 01\\n\", \" Punto de Venta: 00002 Comp. Nro: 00001153\\n\", \"Razón Social: WITTHAUS MONICA GERTRUDIS Fecha de Emisión: 21/08/2025\\n\", \"\\n\", \"Domicilio Comercial: Callao Av. 449 Piso:10 Dpto:B - Ciudad de CUIT: 27164558873\\n\", \" Buenos Aires Ingresos Brutos: 27-16455887-3 / Sede 901\\n\", \"Condición frente al IVA: IVA Responsable Inscripto Fecha de Inicio de Actividades: 01/01/1991\\n\", \"\\n\", \"Período Facturado Desde: 21/08/2025 Hasta: 21/08/2025 Fecha de Vto. para el pago: 21/08/2025\\n\", \"CUIT: 30546500086 Apellido y Nombre / Razón Social: LA NUEVA METROPOL SOCIEDAD ANONIMA DE\\n\", \" TRANSPORTE AUTOMOTOR COMERCIAL E IND\\n\", \"Condición frente al IVA: IVA Responsable Inscripto Domicilio Comercial: Santo Domingo 3300 - Capital Federal, Ciudad de Buenos\\n\", \" Aires\\n\", \"Condición de venta: Contado\\n\", \"\\n\", \"\\n\", \"\\n\", \"\\n\", \" Alicuota\\n\", \"Código Producto / Servicio Cantidad U. medida Precio Unit. % Bonif Subtotal\\n\", \" IVA\\n\", \" Subtotal c/IVA\\n\", \"\\n\", \" Mantenimiento oposición contra marca 1,00 unidades 361581,00 0,00 361581,00 21% 437513,01\\n\", \" INTERBUS\\n\", \" Gastos por su orden Arancel INPI por 1,00 unidades 88400,00 0,00 88400,00 No 88400,00\\n\", \" mantenimiento oposición contra marca gravado\\n\", \" INTERBUS\\n\", \"\\n\", \"\\n\", \"\\n\", \"\\n\", \" Importe Neto No Gravado: $ 88400,00\\n\", \" Importe Otros Tributos: $ 0,00\\n\", \"\\n\", \" Importe Neto Gravado: $ 361581,00\\n\", \" IVA 27%: $ 0,00\\n\", \" IVA 21%: $ 75932,01\\n\", \" IVA 10.5%: $ 0,00\\n\", \" IVA 5%: $ 0,00\\n\", \" IVA 2.5%: $ 0,00\\n\", \" IVA 0%: $ 0,00\\n\", \" Importe Otros Tributos: $ 0,00\\n\", \" Importe Total: $ 525913,01\\n\", \" \\\"Servicios Profesionales\\n\", \" Abogada - Agente de Propiedad Industrial\\\"\\n\", \"\\n\", \" Pág. 1/1\\n\", \" CAE N°: 75343096608320\\n\", \" Fecha de Vto. de CAE: 31/08/2025\\n\", \" Comprobante Autorizado\\n\", \" Esta Agencia no se responsabiliza por los datos ingresados en el detalle de la operación\\n\", \"\\f\"]",
+          "referencia": "00002",
+          "decimal_quantity": "1.0",
+          "porcentaje_de_iva": "21.00"
+        },
+        "id": 27601443,
+        "imputations": {
+          "auxiliar3": "LNM",
+          "auxiliar6": "1750",
+          "auxiliar4": "FAP",
+          "auxiliar5": "*",
+          "auxiliar1": "100602",
+          "auxiliar2": "NMRC",
+          "countable_account": "40203042"
+        },
+        "imputed": true,
+        "quantity": 1,
+        "unit_amount": "361581.00"
+      },
+      {
+        "amount": "88400.00",
+        "description": "Gastos por su orden Arancel INPI por",
+        "discount_amount": "0.00",
+        "external_id": "Gastos por su orden Arancel INPI por",
+        "extras": {
+          "remito": "[\" ORIGINAL\\n\", \"\\n\", \" WITTHAUS MONICA GERTRUDIS A FACTURA\\n\", \" COD. 01\\n\", \" Punto de Venta: 00002 Comp. Nro: 00001153\\n\", \"Razón Social: WITTHAUS MONICA GERTRUDIS Fecha de Emisión: 21/08/2025\\n\", \"\\n\", \"Domicilio Comercial: Callao Av. 449 Piso:10 Dpto:B - Ciudad de CUIT: 27164558873\\n\", \" Buenos Aires Ingresos Brutos: 27-16455887-3 / Sede 901\\n\", \"Condición frente al IVA: IVA Responsable Inscripto Fecha de Inicio de Actividades: 01/01/1991\\n\", \"\\n\", \"Período Facturado Desde: 21/08/2025 Hasta: 21/08/2025 Fecha de Vto. para el pago: 21/08/2025\\n\", \"CUIT: 30546500086 Apellido y Nombre / Razón Social: LA NUEVA METROPOL SOCIEDAD ANONIMA DE\\n\", \" TRANSPORTE AUTOMOTOR COMERCIAL E IND\\n\", \"Condición frente al IVA: IVA Responsable Inscripto Domicilio Comercial: Santo Domingo 3300 - Capital Federal, Ciudad de Buenos\\n\", \" Aires\\n\", \"Condición de venta: Contado\\n\", \"\\n\", \"\\n\", \"\\n\", \"\\n\", \" Alicuota\\n\", \"Código Producto / Servicio Cantidad U. medida Precio Unit. % Bonif Subtotal\\n\", \" IVA\\n\", \" Subtotal c/IVA\\n\", \"\\n\", \" Mantenimiento oposición contra marca 1,00 unidades 361581,00 0,00 361581,00 21% 437513,01\\n\", \" INTERBUS\\n\", \" Gastos por su orden Arancel INPI por 1,00 unidades 88400,00 0,00 88400,00 No 88400,00\\n\", \" mantenimiento oposición contra marca gravado\\n\", \" INTERBUS\\n\", \"\\n\", \"\\n\", \"\\n\", \"\\n\", \" Importe Neto No Gravado: $ 88400,00\\n\", \" Importe Otros Tributos: $ 0,00\\n\", \"\\n\", \" Importe Neto Gravado: $ 361581,00\\n\", \" IVA 27%: $ 0,00\\n\", \" IVA 21%: $ 75932,01\\n\", \" IVA 10.5%: $ 0,00\\n\", \" IVA 5%: $ 0,00\\n\", \" IVA 2.5%: $ 0,00\\n\", \" IVA 0%: $ 0,00\\n\", \" Importe Otros Tributos: $ 0,00\\n\", \" Importe Total: $ 525913,01\\n\", \" \\\"Servicios Profesionales\\n\", \" Abogada - Agente de Propiedad Industrial\\\"\\n\", \"\\n\", \" Pág. 1/1\\n\", \" CAE N°: 75343096608320\\n\", \" Fecha de Vto. de CAE: 31/08/2025\\n\", \" Comprobante Autorizado\\n\", \" Esta Agencia no se responsabiliza por los datos ingresados en el detalle de la operación\\n\", \"\\f DUPLICADO\\n\", \"\\n\", \" WITTHAUS MONICA GERTRUDIS A FACTURA\\n\", \" COD. 01\\n\", \" Punto de Venta: 00002 Comp. Nro: 00001153\\n\", \"Razón Social: WITTHAUS MONICA GERTRUDIS Fecha de Emisión: 21/08/2025\\n\", \"\\n\", \"Domicilio Comercial: Callao Av. 449 Piso:10 Dpto:B - Ciudad de CUIT: 27164558873\\n\", \" Buenos Aires Ingresos Brutos: 27-16455887-3 / Sede 901\\n\", \"Condición frente al IVA: IVA Responsable Inscripto Fecha de Inicio de Actividades: 01/01/1991\\n\", \"\\n\", \"Período Facturado Desde: 21/08/2025 Hasta: 21/08/2025 Fecha de Vto. para el pago: 21/08/2025\\n\", \"CUIT: 30546500086 Apellido y Nombre / Razón Social: LA NUEVA METROPOL SOCIEDAD ANONIMA DE\\n\", \" TRANSPORTE AUTOMOTOR COMERCIAL E IND\\n\", \"Condición frente al IVA: IVA Responsable Inscripto Domicilio Comercial: Santo Domingo 3300 - Capital Federal, Ciudad de Buenos\\n\", \" Aires\\n\", \"Condición de venta: Contado\\n\", \"\\n\", \"\\n\", \"\\n\", \"\\n\", \" Alicuota\\n\", \"Código Producto / Servicio Cantidad U. medida Precio Unit. % Bonif Subtotal\\n\", \" IVA\\n\", \" Subtotal c/IVA\\n\", \"\\n\", \" Mantenimiento oposición contra marca 1,00 unidades 361581,00 0,00 361581,00 21% 437513,01\\n\", \" INTERBUS\\n\", \" Gastos por su orden Arancel INPI por 1,00 unidades 88400,00 0,00 88400,00 No 88400,00\\n\", \" mantenimiento oposición contra marca gravado\\n\", \" INTERBUS\\n\", \"\\n\", \"\\n\", \"\\n\", \"\\n\", \" Importe Neto No Gravado: $ 88400,00\\n\", \" Importe Otros Tributos: $ 0,00\\n\", \"\\n\", \" Importe Neto Gravado: $ 361581,00\\n\", \" IVA 27%: $ 0,00\\n\", \" IVA 21%: $ 75932,01\\n\", \" IVA 10.5%: $ 0,00\\n\", \" IVA 5%: $ 0,00\\n\", \" IVA 2.5%: $ 0,00\\n\", \" IVA 0%: $ 0,00\\n\", \" Importe Otros Tributos: $ 0,00\\n\", \" Importe Total: $ 525913,01\\n\", \" \\\"Servicios Profesionales\\n\", \" Abogada - Agente de Propiedad Industrial\\\"\\n\", \"\\n\", \" Pág. 1/1\\n\", \" CAE N°: 75343096608320\\n\", \" Fecha de Vto. de CAE: 31/08/2025\\n\", \" Comprobante Autorizado\\n\", \" Esta Agencia no se responsabiliza por los datos ingresados en el detalle de la operación\\n\", \"\\f TRIPLICADO\\n\", \"\\n\", \" WITTHAUS MONICA GERTRUDIS A FACTURA\\n\", \" COD. 01\\n\", \" Punto de Venta: 00002 Comp. Nro: 00001153\\n\", \"Razón Social: WITTHAUS MONICA GERTRUDIS Fecha de Emisión: 21/08/2025\\n\", \"\\n\", \"Domicilio Comercial: Callao Av. 449 Piso:10 Dpto:B - Ciudad de CUIT: 27164558873\\n\", \" Buenos Aires Ingresos Brutos: 27-16455887-3 / Sede 901\\n\", \"Condición frente al IVA: IVA Responsable Inscripto Fecha de Inicio de Actividades: 01/01/1991\\n\", \"\\n\", \"Período Facturado Desde: 21/08/2025 Hasta: 21/08/2025 Fecha de Vto. para el pago: 21/08/2025\\n\", \"CUIT: 30546500086 Apellido y Nombre / Razón Social: LA NUEVA METROPOL SOCIEDAD ANONIMA DE\\n\", \" TRANSPORTE AUTOMOTOR COMERCIAL E IND\\n\", \"Condición frente al IVA: IVA Responsable Inscripto Domicilio Comercial: Santo Domingo 3300 - Capital Federal, Ciudad de Buenos\\n\", \" Aires\\n\", \"Condición de venta: Contado\\n\", \"\\n\", \"\\n\", \"\\n\", \"\\n\", \" Alicuota\\n\", \"Código Producto / Servicio Cantidad U. medida Precio Unit. % Bonif Subtotal\\n\", \" IVA\\n\", \" Subtotal c/IVA\\n\", \"\\n\", \" Mantenimiento oposición contra marca 1,00 unidades 361581,00 0,00 361581,00 21% 437513,01\\n\", \" INTERBUS\\n\", \" Gastos por su orden Arancel INPI por 1,00 unidades 88400,00 0,00 88400,00 No 88400,00\\n\", \" mantenimiento oposición contra marca gravado\\n\", \" INTERBUS\\n\", \"\\n\", \"\\n\", \"\\n\", \"\\n\", \" Importe Neto No Gravado: $ 88400,00\\n\", \" Importe Otros Tributos: $ 0,00\\n\", \"\\n\", \" Importe Neto Gravado: $ 361581,00\\n\", \" IVA 27%: $ 0,00\\n\", \" IVA 21%: $ 75932,01\\n\", \" IVA 10.5%: $ 0,00\\n\", \" IVA 5%: $ 0,00\\n\", \" IVA 2.5%: $ 0,00\\n\", \" IVA 0%: $ 0,00\\n\", \" Importe Otros Tributos: $ 0,00\\n\", \" Importe Total: $ 525913,01\\n\", \" \\\"Servicios Profesionales\\n\", \" Abogada - Agente de Propiedad Industrial\\\"\\n\", \"\\n\", \" Pág. 1/1\\n\", \" CAE N°: 75343096608320\\n\", \" Fecha de Vto. de CAE: 31/08/2025\\n\", \" Comprobante Autorizado\\n\", \" Esta Agencia no se responsabiliza por los datos ingresados en el detalle de la operación\\n\", \"\\f\"]",
+          "referencia": "00002",
+          "decimal_quantity": "1.0",
+          "porcentaje_de_iva": "0.00"
+        },
+        "id": 27601444,
+        "imputations": {
+          "auxiliar3": "LNM",
+          "auxiliar6": "1750",
+          "auxiliar4": "FAP",
+          "auxiliar5": "*",
+          "auxiliar1": "100602",
+          "auxiliar2": "NMRC",
+          "countable_account": "40203042"
+        },
+        "imputed": true,
+        "quantity": 1,
+        "unit_amount": "88400.00"
+      }
+    ],
+    "provider": {
+      "business_name": "WITTHAUS MONICA GERTRUDIS",
+      "configured": true,
+      "email": null,
+      "email2": null,
+      "id": 91711,
+      "imputations": {
+        "auxiliar6": "1750",
+        "auxiliar5": "*",
+        "auxiliar1": "100602",
+        "countable_account": "40203042"
+      },
+      "imputed": true,
+      "tax_id": "27164558873"
+    },
+    "provider_business_name": "WITTHAUS MONICA GERTRUDIS",
+    "provider_tax_id": "27164558873",
+    "taxes": [
+      {
+        "key": "iva_21",
+        "label": "IVA %21",
+        "amount": "75932.01"
+      }
+    ],
+    "total_amount": "525913.01"
+  },
+  {
+    "accounted": "pending",
+    "accounted_at": null,
+    "accounted_details": null,
+    "approval_status": "unassigned",
+    "assignments": [],
+    "auxiliary_documents": [],
+    "client": {},
+    "client_business_name": "LA NUEVA METROPOL S.A.T.A.S.I - LNM",
+    "client_tax_id": "30546500086",
+    "comments": [],
+    "created_at": "2025-10-27T14:08:53Z",
+    "currency": "ARS",
+    "date": "22/09/2025",
+    "document_url": "https://xpensify-invoices.s3.amazonaws.com/802/invoices/2025/10/27/4LL9NV105ZDvGw5Povob.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIA4QTUXZHCISLMY7HK%2F20251028%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20251028T193424Z&X-Amz-Expires=86400&X-Amz-SignedHeaders=host&X-Amz-Signature=baa578546671b76ca74b23231c8bb7851abbb3539b0e7cba6bfd94654bcb16ed",
+    "electronic_authorization_id": "75386057483686",
+    "expiration_date": "22/09/2025",
+    "extras": {
+      "type": "factura",
+      "subtype": "A",
+      "currency": "ARS",
+      "auxiliary": false,
+      "electronic": "false",
+      "round_amount": "0.00",
+      "situacion_iva": "Responsable inscripto",
+      "punto_de_venta": "0002",
+      "tipo_de_cambio": "1.00",
+      "discount_amount": "0.00",
+      "expiration_date": "22/09/2025",
+      "orden_de_compra": null,
+      "subtotal_sin_iva": "920332.20",
+      "condicion_de_venta": "CONTADO",
+      "electronic_authorization_id_expiration_date": "02/10/2025"
+    },
+    "id": 11508237,
+    "imputations": {
+      "auxiliar3": "LNM",
+      "auxiliar6": "2583",
+      "auxiliar4": "FAP",
+      "auxiliar5": "*",
+      "auxiliar1": "100600",
+      "auxiliar2": "NMRC",
+      "countable_account": "40203042"
+    },
+    "imputed": true,
+    "number": "00017393",
+    "origin": {
+      "source": "file_upload",
+      "receiver": null,
+      "sender": null,
+      "subject": null,
+      "uploader": "demometropol@xtract.app"
+    },
+    "paid_at": null,
+    "products": [
+      {
+        "amount": "424200.00",
+        "description": "Certificado de Persona Jurídica",
+        "discount_amount": "0.00",
+        "external_id": "Certificado de Persona Jurídica",
+        "extras": {
+          "decimal_quantity": "2.0"
+        },
+        "id": 27601693,
+        "imputations": {
+          "auxiliar3": "LNM",
+          "auxiliar6": "2583",
+          "auxiliar4": "FAP",
+          "auxiliar5": "*",
+          "auxiliar1": "100600",
+          "auxiliar2": "NMRC",
+          "countable_account": "40203042"
+        },
+        "imputed": true,
+        "quantity": 2,
+        "unit_amount": "212100.00"
+      },
+      {
+        "amount": "242400.00",
+        "description": "Certificado de Persona Física",
+        "discount_amount": "0.00",
+        "external_id": "Certificado de Persona Física",
+        "extras": {
+          "decimal_quantity": "2.0"
+        },
+        "id": 27601694,
+        "imputations": {
+          "auxiliar3": "LNM",
+          "auxiliar6": "2583",
+          "auxiliar4": "FAP",
+          "auxiliar5": "*",
+          "auxiliar1": "100600",
+          "auxiliar2": "NMRC",
+          "countable_account": "40203042"
+        },
+        "imputed": true,
+        "quantity": 2,
+        "unit_amount": "121200.00"
+      },
+      {
+        "amount": "253732.20",
+        "description": "Itoken",
+        "discount_amount": "0.00",
+        "external_id": "Itoken",
+        "extras": {
+          "decimal_quantity": "2.0"
+        },
+        "id": 27601695,
+        "imputations": {
+          "auxiliar3": "LNM",
+          "auxiliar6": "2583",
+          "auxiliar4": "FAP",
+          "auxiliar5": "*",
+          "auxiliar1": "100600",
+          "auxiliar2": "NMRC",
+          "countable_account": "40203042"
+        },
+        "imputed": true,
+        "quantity": 2,
+        "unit_amount": "126866.10"
+      }
+    ],
+    "provider": {
+      "business_name": "DIGILOGIX S.A",
+      "configured": true,
+      "email": null,
+      "email2": null,
+      "id": 100072,
+      "imputations": {
+        "auxiliar6": "2583",
+        "auxiliar5": "*",
+        "auxiliar1": "100600",
+        "countable_account": "40203042"
+      },
+      "imputed": true,
+      "tax_id": "30714128716"
+    },
+    "provider_business_name": "DIGILOGIX S.A",
+    "provider_tax_id": "30714128716",
+    "taxes": [
+      {
+        "key": "iva_21",
+        "label": "IVA %21",
+        "amount": "193269.76"
+      }
+    ],
+    "total_amount": "1113601.96"
+  }
+]

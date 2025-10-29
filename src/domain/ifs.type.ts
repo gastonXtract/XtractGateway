@@ -87,4 +87,5 @@ export interface IfsInvoiceLine {
   EditableInvoice: string;
   Irs1099TypeId: string;
   InternalIncomeType: number;
+  CPurchaseType: string; // ⬅️ NUEVO
 }

@@ -1,8 +1,10 @@
 // src/mapping/identities.ts
 const TAXID_TO_IDENTITY: Record<string, string> = {
   '30678867752': '1640',
-  '20217156875': '9',
-  '30657864117': '787'
+  '30549860865': '465',
+  '30657864117': '787',
+  '30657863676': '1160',
+  '27110225127': '975',
 };
 
 export function resolveSupplierIdentity(inv: {

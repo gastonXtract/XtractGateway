@@ -1,64 +1,143 @@
 // src/services/ifs/currencyRatesClient.ts
-import dayjs from 'dayjs';
-import customParseFormat from 'dayjs/plugin/customParseFormat.js';
-dayjs.extend(customParseFormat);
-
 import { ifsHttp } from '../../config/http.js';
 import type { IfsCurrencyRate } from '../../domain/ifs.type.js';
 
-// Formatea la fecha de entrada (DD/MM/YYYY, ISO o Date) a YYYY-MM-DD
-function toYMD(d: string | Date): string {
-  let parsed: dayjs.Dayjs;
-  if (typeof d === 'string') {
-    // intenta DD/MM/YYYY estricta y luego fallback genérico
-    const a = dayjs(d, 'DD/MM/YYYY', true);
-    parsed = a.isValid() ? a : dayjs(d);
-  } else {
-    parsed = dayjs(d);
-  }
-  return parsed.isValid() ? parsed.format('YYYY-MM-DD') : dayjs().format('YYYY-MM-DD');
+const esc = (v: unknown): string => String(v ?? '').trim().replace(/'/g, "''");
+
+function toDateYMD(d: string | Date | undefined): string {
+  const date = d instanceof Date ? d : (d ? new Date(d) : new Date());
+  if (isNaN(date.getTime())) return new Date().toISOString().slice(0, 10);
+  return date.toISOString().slice(0, 10);
 }
 
+function toYMDTime0(d: string | Date | undefined): string {
+  return `${toDateYMD(d)}T00:00:00`;
+}
+
+function toODataDateTimeLiteral(d: string | Date | undefined): string {
+  return `datetime'${toYMDTime0(d)}'`;
+}
+
+function toODataDateTimeOffsetLiteral(d: string | Date | undefined): string {
+  return `datetimeoffset'${toDateYMD(d)}T00:00:00Z'`;
+}
+
+function asArray<T>(maybe: any): T[] {
+  if (Array.isArray(maybe)) return maybe as T[];
+  if (maybe && typeof maybe === 'object') {
+    // OData v2/v4 variantes comunes
+    if (Array.isArray(maybe.value)) return maybe.value as T[];
+    if (maybe.value) return [maybe.value as T];
+    if (maybe.d?.results) return maybe.d.results as T[];
+    if (maybe.d) return [maybe.d as T];
+  }
+  return [];
+}
+
+/**
+ * Devuelve la última tasa válida (ValidFrom < fecha dada).
+ * Fallbacks:
+ *  1) ValidFrom lt 2025-04-09T00:00:00
+ *  2) ValidFrom lt datetime'2025-04-09T00:00:00'
+ *  3) ValidFrom lt datetimeoffset'2025-04-09T00:00:00Z'
+ *  4) Sin fecha (top 50) y filtro en memoria
+ *
+ * Nota: ParallelCurrRate se mapea desde "CurrencyRate" si existe.
+ */
 export async function getLatestCurrencyRate(params: {
-  company: string;      // ej: 'PIB'
-  currencyCode: string; // ej: 'ARS'
-  date: string | Date;  // fecha de la factura
+  company: string;
+  currencyCode: string;
+  date: string | Date;
 }): Promise<IfsCurrencyRate | null> {
-  const ymd = toYMD(params.date);
+  // Defensivo para TS y para armar filtros
+  const company = esc(params?.company ?? '');
+  const currency = esc(params?.currencyCode ?? '');
+  const date = params?.date;
 
-  // Importante: usamos el formato que mostraste (sin datetime'...')
-  const url =
+  const literal1 = toYMDTime0(date);               // 2025-04-09T00:00:00
+  const literal2 = toODataDateTimeLiteral(date);   // datetime'2025-04-09T00:00:00'
+  const literal3 = toODataDateTimeOffsetLiteral(date); // datetimeoffset'2025-04-09T00:00:00Z'
+
+  const candidates: string[] = [
     `/CurrencyRatesHandling.svc/CurrencyRateSet` +
-    `?$filter=Company eq '${params.company}' and CurrencyCode eq '${params.currencyCode}' and ValidFrom lt ${ymd}` +
-    `&$orderby=ValidFrom desc&$top=1`;
+      `?$filter=Company eq '${company}' and CurrencyCode eq '${currency}' and ValidFrom lt ${literal1}` +
+      `&$orderby=ValidFrom desc&$top=1`,
+    `/CurrencyRatesHandling.svc/CurrencyRateSet` +
+      `?$filter=Company eq '${company}' and CurrencyCode eq '${currency}' and ValidFrom lt ${literal2}` +
+      `&$orderby=ValidFrom desc&$top=1`,
+    `/CurrencyRatesHandling.svc/CurrencyRateSet` +
+      `?$filter=Company eq '${company}' and CurrencyCode eq '${currency}' and ValidFrom lt ${literal3}` +
+      `&$orderby=ValidFrom desc&$top=1`,
+    `/CurrencyRatesHandling.svc/CurrencyRateSet` +
+      `?$filter=Company eq '${company}' and CurrencyCode eq '${currency}'` +
+      `&$orderby=ValidFrom desc&$top=50`,
+  ];
 
-  const { data } = await ifsHttp.get(url);
+  let lastError: unknown = null;
 
-  // distintas formas posibles de payload en proyecciones IFS + OData
-  const row =
-    Array.isArray(data?.value) ? data.value[0]
-      : data?.value ?? data?.d?.results?.[0] ?? data?.d ?? null;
+  for (let i = 0; i < candidates.length; i++) {
+    try {
+      const candidate = candidates[i];
+      if (!candidate) { // <-- evita string | undefined
+        lastError = new Error(`URL candidate undefined en intento ${i + 1}`);
+        continue;
+      }
+      const url = candidate; // ya seguro string
 
-  if (!row) return null;
+      const { data } = await ifsHttp.get(url);
 
-  // Map explícito:
-  // - ParallelCurrRate se toma de "CurrencyRate" (según tu indicación)
-  // - Si el payload también trae ParallelDivFactor, lo usamos; si no, default 1
-  const out: IfsCurrencyRate = {
-    CurrRate: Number(row.CurrRate ?? 1),
-    DivFactor: Number(row.DivFactor ?? 1),
+      const list = asArray<any>(data);
 
-    // 👇 clave: mapeamos ParallelCurrRate DESDE "CurrencyRate"
-    ParallelCurrRate:
-      row.CurrencyRate !== undefined
-        ? Number(row.CurrencyRate)
-        : (row.ParallelCurrRate !== undefined ? Number(row.ParallelCurrRate) : undefined),
+      if (list.length === 0) {
+        lastError = new Error(`CurrencyRateSet vacío (intento ${i + 1})`);
+        continue;
+      }
 
-    ParallelDivFactor:
-      row.ParallelDivFactor !== undefined
-        ? Number(row.ParallelDivFactor)
-        : undefined,
-  };
+      // Si estamos en el último candidato, filtramos por fecha en memoria
+      let row: any | undefined = list[0];
+      if (i === candidates.length - 1) {
+        const cutoffMs = new Date(toYMDTime0(date)).getTime();
+        const parsed = list
+          .map(r => {
+            const t = new Date(r?.ValidFrom ?? '').getTime();
+            return { r, t };
+          })
+          .filter(x => Number.isFinite(x.t) && x.t < cutoffMs)
+          .sort((a, b) => b.t - a.t);
+        if (parsed.length === 0) {
+          lastError = new Error('No hay tasas con ValidFrom < fecha (fallback local)');
+          continue;
+        }
+        row = parsed[0]?.r;
+      }
 
-  return out;
+      if (!row) {
+        lastError = new Error(`Fila inválida en intento ${i + 1}`);
+        continue;
+      }
+
+      const out: IfsCurrencyRate = {
+        CurrRate: Number(row.CurrRate ?? 1),
+        DivFactor: Number(row.DivFactor ?? 1),
+        ParallelCurrRate:
+          (row.CurrencyRate !== undefined && row.CurrencyRate !== null)
+            ? Number(row.CurrencyRate)
+            : (row.ParallelCurrRate !== undefined && row.ParallelCurrRate !== null
+                ? Number(row.ParallelCurrRate)
+                : undefined),
+        ParallelDivFactor:
+          (row.ParallelDivFactor !== undefined && row.ParallelDivFactor !== null)
+            ? Number(row.ParallelDivFactor)
+            : undefined,
+      };
+
+      return out;
+    } catch (e) {
+      lastError = e;
+      continue;
+    }
+  }
+
+  // Si todos fallaron, devolvemos null (o puedes throw si preferís)
+  return null;
 }
