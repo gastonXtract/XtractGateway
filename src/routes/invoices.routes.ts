@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { bulkSubmitFromInvoicesHandler, getInvoiceMappedForIFS, submitInvoiceToIFS, submitInvoiceToIFSWithLine, submitInvoiceToIFSWithLineAndPosting, submitInvoiceToIFSWithLineAndTaxes } from '../controllers/invoices.controller.js';
+import { bulkSubmitFromInvoicesHandler, getInvoiceMappedForIFS, submitInvoiceToIFS, submitInvoiceToIFSWithLine, submitInvoiceToIFSWithLineAndPosting, submitInvoiceToIFSWithLineAndTaxes, submitInvoiceToIFSWithPerceptionsAndPdf, submitInvoiceToIFSWithPerceptionsLineAndPosting } from '../controllers/invoices.controller.js';
 
 export const invoicesRouter = Router();
 
@@ -20,4 +20,14 @@ invoicesRouter.post('/:id/ifs/submit-with-line-and-posting', submitInvoiceToIFSW
 invoicesRouter.post(
   '/ifs/bulk-submit-provided-from-file',
   bulkSubmitFromInvoicesHandler
+);
+
+invoicesRouter.post(
+  "/:id/ifs/submit-with-perceptions",
+   submitInvoiceToIFSWithPerceptionsLineAndPosting
+);
+
+invoicesRouter.post(
+  "/:id/ifs/submit-with-perceptions-and-pdf",
+  submitInvoiceToIFSWithPerceptionsAndPdf
 );

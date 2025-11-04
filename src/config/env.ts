@@ -3,8 +3,9 @@ import 'dotenv/config';
 export const env = {
   nodeEnv: process.env.NODE_ENV ?? 'development',
   xtract: {
-    baseUrl: process.env.XTRACT_BASE_URL ?? '',
-    apiKey: process.env.XTRACT_TOKEN ?? '',
+    // sin barra final y con /api/v1 incluido para evitar 'api/v1/api/v1'
+    baseUrl: (process.env.XTRACT_BASE_URL ?? 'https://api.xtract.app/api/v1').replace(/\/+$/, ''),
+    token: process.env.XTRACT_TOKEN ?? '',   // ← usar siempre Bearer con este token
   },
   ifs: {
     baseUrl: process.env.IFS_BASE_URL ?? '',
@@ -12,7 +13,6 @@ export const env = {
     basicUser: process.env.IFS_BASIC_USER ?? '',
     basicPass: process.env.IFS_BASIC_PASS ?? '',
     bearerToken: process.env.IFS_BEARER_TOKEN ?? '',
-    // IMPORTANTE: sólo fallback. Si lo dejás vacío, no se usará (cae a reglas anteriores).
     company: process.env.IFS_COMPANY ?? '',
   },
   app: {

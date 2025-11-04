@@ -1,23 +1,26 @@
-import axios from 'axios';
+// src/config/http.ts
+import axios, { AxiosHeaders } from 'axios';
 import axiosRetry from 'axios-retry';
 import { env } from './env.js';
 
-// --- XTRACT (Bearer opcional) ---
+// --- XTRACT (Bearer) ---
 export const xtractHttp = axios.create({
   baseURL: env.xtract.baseUrl,
   timeout: 30_000,
 });
-if (env.xtract.apiKey) {
-  xtractHttp.defaults.headers.common['Authorization'] = `Bearer ${env.xtract.apiKey}`;
-}
+xtractHttp.interceptors.request.use(cfg => {
+  if (!cfg.headers || !(cfg.headers instanceof AxiosHeaders)) {
+    cfg.headers = new AxiosHeaders(cfg.headers);
+  }
+  (cfg.headers as AxiosHeaders).set('Authorization', `Bearer ${env.xtract.token}`);
+  (cfg.headers as AxiosHeaders).set('Content-Type', 'application/json');
+  return cfg;
+});
 
-// --- IFS (SOLO BASIC AUTH) ---
+// --- IFS (BASIC) ---
 export const ifsHttp = axios.create({
   baseURL: env.ifs.baseUrl,
-  auth: {
-    username: env.ifs.basicUser,
-    password: env.ifs.basicPass,
-  },
+  auth: { username: env.ifs.basicUser, password: env.ifs.basicPass },
   timeout: 30_000,
 });
 

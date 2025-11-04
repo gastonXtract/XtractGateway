@@ -1,3 +1,4 @@
+// src/mapping/invoice.mapper.ts
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat.js';
 dayjs.extend(customParseFormat);
@@ -73,12 +74,23 @@ function pickIva27Amount(inv: XtractInvoice): number {
   return parseMoney(iva?.amount);
 }
 
-// NUEVO: IVA 21 para InvVatCurrAmt
+// IVA 21 para InvVatCurrAmt (si existe)
 function pickIva21Amount(inv: XtractInvoice): number {
   const taxes = (inv as any)?.taxes;
   if (!Array.isArray(taxes)) return 0;
   const iva = taxes.find((t: any) => String(t?.key ?? '').toLowerCase() === 'iva_21');
   return parseMoney(iva?.amount);
+}
+
+/** Suma algebraica de todos los taxes NO-IVA (percepciones IIBB + bucket IVA0 + otros conceptos) */
+function sumNonVatTaxes(inv: XtractInvoice): number {
+  const taxes = (inv as any)?.taxes;
+  if (!Array.isArray(taxes)) return 0;
+  const total = taxes
+    .filter((t: any) => !String(t?.key ?? '').toLowerCase().startsWith('iva_'))
+    .reduce((acc: number, t: any) => acc + parseMoney(t?.amount), 0);
+  // redondeo a 2 para evitar creep por FP
+  return Number(total.toFixed(2));
 }
 
 function computeAmounts(inv: XtractInvoice, ivaPct: number) {
@@ -128,42 +140,32 @@ export function mapXtractToIFS(params: {
   const invoiceDate = parseIsoOrToday(inv.date);
   const dueDate = parseIsoOrToday(inv.due_date);
 
-  // ArrivalDate = hoy (fecha de llegada/carga)
   const arrivalDate = dayjs().format(ISO);
-
-  // PayTermBaseDate = invoiceDate (como antes)
   const payTermBaseDate = invoiceDate;
 
   const { net } = computeAmounts(inv, ivaPct);
 
-  // ⚙️ Nuevos mapeos desde imputations
+  // Aux
   const seriesFromAux = inv.imputations?.auxiliar4?.toString().trim();
-
-  // ⛳ Identity: **sólo** desde auxiliar6 como string (sin fallback a rules)
   const identityFromAux = (inv.imputations?.auxiliar6 ?? '').toString().trim();
 
   const series = seriesFromAux || rules.SeriesId(inv).SeriesId;
   const invNo = rules.InvoiceNo(inv).InvoiceNo;
 
-  // Currency / language
   const currency = rules.Currency(inv).Currency;
   const language = rules.LanguageCode().LanguageCode;
 
-  // InvoiceType también sale de auxiliar4 (mismo valor que SeriesId)
   const invoiceType = seriesFromAux || rules.InvoiceType(inv).InvoiceType;
-
   const ncfRef = rules.NcfReference(inv).NcfReference;
 
   const creator = 'MAN_SUPP_INVOICE_API';
   const userId = 'XTRACT';
 
-  // Tipos de cambio desde IFS
   const currRate = rate?.CurrRate ?? 1;
   const divFactor = rate?.DivFactor ?? 1;
   const parallelRate = rate?.ParallelCurrRate ?? 0;
   const parallelDiv = rate?.ParallelDivFactor ?? 1;
 
-  // CAE (número) y vencimiento desde Xtract
   const authIdRaw =
     inv.electronic_authorization_id ??
     (inv as any)?.extras?.electronic_authorization_id ??
@@ -173,10 +175,8 @@ export function mapXtractToIFS(params: {
 
   const operationalKey = inv.extras?.subtype ?? 'A';
 
-  // SupplierAnalysis
   const payTermId = (recipient?.PayTermId ?? '').toString().trim();
 
-  // InvoiceRecipient (misma estrategia de siempre)
   const invoiceRecipient = (
     recipient?.InvoiceRecipient ??
     inv.provider_tax_id ??
@@ -187,30 +187,36 @@ export function mapXtractToIFS(params: {
   const accountingYear = Number(invoiceDate.slice(0, 4));
   const accountingPeriod = Number(invoiceDate.slice(5, 7));
 
-  // Totales desde Xtract — ⚠️ AHORA ASEGURAMOS NUMBER
+  // Totales del doc de Xtract
   const invTotalAmount = parseMoney(inv.total_amount ?? 0);
 
-  // IVA 27 para (VatCurrAmount / TotalTaxCurrAmount)
+  // IVA explícito
   const iva27Amt = pickIva27Amount(inv);
-
-  // IVA 21 para InvVatCurrAmt (si existe)
   const iva21Amt = pickIva21Amount(inv);
+
+  // Si hay percepciones/otros no-IVA, ajustamos Gross para NO incluirlas (evitamos duplicar al crear TaxItems)
+  const nonVatTaxes = sumNonVatTaxes(inv); // IIBB + otros conceptos con signo
+  const hasPerceptions = Math.abs(nonVatTaxes) > 0;
+
+  // Gross “según header”:
+  // - sin percepciones: total tal cual Xtract
+  // - con percepciones: net + IVA (= total - no-IVA), así cuando agregamos TaxItems, el total queda correcto
+  const grossWithoutPerceptions = Number((invTotalAmount - nonVatTaxes).toFixed(2));
 
   // InvActualNetCurrAmt = ActualNetCurrAmount (net)
   const invActualNetSameAsActualNet = net;
 
-  // CUIT del proveedor
   const vendorNo = inv.provider_tax_id ?? inv.client_tax_id ?? '';
 
-  // Armado del header
   const base: any = {
     ObjCreatedBy: 'XTRACT',
     Company: company,
     Identity: identityFromAux,
     PartyType: 'Supplier',
 
-    SeriesId: series,
-    InvoiceNo: invNo,
+    // ⚠️ tus overrides locales (si aplican):
+    SeriesId: 'COMPINT LNM', //series,'        // si querés forzar "COMPINT LNM", cambialo aquí
+    InvoiceNo: "", //invNo, //"", //invNo, // ""            // idem
     InvoiceDate: invoiceDate,
     DueDate: dueDate,
     Creator: creator,
@@ -219,14 +225,14 @@ export function mapXtractToIFS(params: {
     CurrRate: currRate,
     DivFactor: divFactor,
 
-    InvoiceType: invoiceType,
+    InvoiceType: 'COMPINT LNM', //invoiceType, //'COMPINT LNM', //, '
     LanguageCode: language,
 
-    // Montos
+    // Montos (IVA sí, percepciones NO cuando existan)
     InvActualNetCurrAmt: invActualNetSameAsActualNet,
-    InvVatCurrAmt: iva21Amt,
-    VatCurrAmount: iva27Amt,
-    TotalTaxCurrAmount: iva27Amt,
+    InvVatCurrAmt: iva21Amt,               // si corresponde
+    VatCurrAmount: iva27Amt,               // IVA 27 al header (mantener)
+    TotalTaxCurrAmount: iva27Amt,          // total taxes del header = IVA (las percepciones van como TaxItems)
     ActualNetCurrAmount: net,
     NetCurrAmount: net,
 
@@ -244,9 +250,10 @@ export function mapXtractToIFS(params: {
     CCaeNo: caeNo,
     CCaeDueDate: caeDue,
 
-    InvGrossCurrAmt: invTotalAmount,
-    GrossCurrAmount: invTotalAmount,
-    SumCurrAmount: invTotalAmount,
+    // 👇 Ajuste clave:
+    InvGrossCurrAmt: hasPerceptions ? grossWithoutPerceptions : invTotalAmount,
+    GrossCurrAmount:  hasPerceptions ? grossWithoutPerceptions : invTotalAmount,
+    SumCurrAmount:    hasPerceptions ? grossWithoutPerceptions : invTotalAmount,
 
     AuthId: '*',
     AmountMethod: '2',
@@ -259,7 +266,6 @@ export function mapXtractToIFS(params: {
     UserId: userId,
   };
 
-  // Solo setear PayTermId si tiene valor
   if (payTermId) base.PayTermId = payTermId;
 
   return base as IfsMappedInvoice;
