@@ -20,7 +20,8 @@ import {
 import type { IfsInvoiceLine, IfsMappedInvoice } from "../domain/ifs.type.js";
 import type { XtractInvoice } from "../domain/xtract.types.js";
 
-import { buildAccountingPostingBody, computePostingTaxTotals } from "../mapping/posting.mapper.js";
+// 👉 Solo el builder. SIN computePostingTaxTotals.
+import { buildAccountingPostingBody } from "../mapping/posting.mapper.js";
 import { sendAccountingPostingsMultipart } from "../services/ifs/accountingPostingsClient.js";
 
 import {
@@ -144,9 +145,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfNoPO(
   // 9) Línea base (IVA detectado o IVA 0). Detectar IVA en taxes.
   const taxesArr = Array.isArray((inv as any).taxes) ? (inv as any).taxes : [];
   const vat = taxesArr.find((t: any) =>
-    String(t?.key ?? "")
-      .toLowerCase()
-      .startsWith("iva_")
+    String(t?.key ?? "").toLowerCase().startsWith("iva_")
   );
   const vatPct = (() => {
     const k = String(vat?.key ?? "").toLowerCase();
@@ -231,7 +230,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfNoPO(
     );
   }
 
-  // 11) POSTINGS (multipart/mixed)
+  // 11) POSTINGS (multipart/mixed) — **UNA sola línea contable**
   const optionalVatCode = baseVatCode || "IVA_CF0";
   const postingJson = buildAccountingPostingBody({
     objkey,
@@ -240,41 +239,16 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfNoPO(
     optionalVatCode,
   });
 
-  // NUEVO: líneas contables adicionales cuando existan percepciones especiales
-  const totals = computePostingTaxTotals(inv);
-  const extraLines: any[] = [];
-
-  if (totals.vat21_27 > 0) {
-    // clonamos la base y ajustamos importes & texto
-    const ivaLine = { ...postingJson };
-    const v = totals.vat21_27.toFixed(4);
-    ivaLine.Text = "IVA crédito fiscal (21/27)";
-    ivaLine.CurrAmount = v;
-    ivaLine.DomAmount = v;
-    ivaLine.CurrAmountDebit = v;
-    ivaLine.DomAmountDebit = v;
-    // Tercera moneda: dejamos igual que la base
-    extraLines.push(ivaLine);
-  }
-
-  if (totals.specialPerceptions > 0) {
-    const percLine = { ...postingJson };
-    const v = totals.specialPerceptions.toFixed(4);
-    percLine.Text = "Percepciones no deducibles (IIBB/IVA 0)";
-    percLine.CurrAmount = v;
-    percLine.DomAmount = v;
-    percLine.CurrAmountDebit = v;
-    percLine.DomAmountDebit = v;
-    // Tercera moneda: dejamos igual que la base
-    extraLines.push(percLine);
-  }
-
   const {
     status: postingsStatus,
     data: postingsResp,
     ok: batchOk,
     okDetails,
-  } = await sendAccountingPostingsMultipart({ objkey, postingJson, extraLines });
+  } = await sendAccountingPostingsMultipart({
+    objkey,
+    postingJson,
+    extraLines: [], // ← sin líneas extra
+  });
 
   if (!batchOk) {
     const err = new Error(`Batch postings not OK (details=${okDetails})`);
@@ -300,12 +274,10 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfNoPO(
   );
 
   if (!invoiceIdValue) {
-    throw new Error(
-      "No se obtuvo el InvoiceId (value) del finishInvoice."
-    );
+    throw new Error("No se obtuvo el InvoiceId (value) del finishInvoice.");
   }
 
-  // 13) OBTENER url y filename del PDF desde Xtract
+  // 13) PDF desde Xtract
   const { url: fileUrl, filename } = await getInvoiceFileUrl(input.invoiceId);
   if (!fileUrl || !filename) {
     throw new Error("No se obtuvo url/filename desde Xtract file_url.");
@@ -337,20 +309,19 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfNoPO(
     throw new Error("CreateAndConnect no devolvió DocKeys completos.");
   }
 
-  // 15) Descargar PDF como binario
+  // 15) Subir PDF
   const pdfResp = await axios.get<ArrayBuffer>(fileUrl, {
     responseType: "arraybuffer",
     timeout: 120000,
   });
   const fileBuffer = Buffer.from(pdfResp.data);
 
-  // 16) Subir binario vía PATCH FileData
   await uploadOriginalFileData({
     docClass: ContextDocClass,
     docNo: ContextDocNo,
     docSheet: ContextDocSheet,
     docRev: ContextDocRev,
-    filename, // en claro; en el client se transforma a base64 para header
+    filename,
     fileBuffer,
   });
 

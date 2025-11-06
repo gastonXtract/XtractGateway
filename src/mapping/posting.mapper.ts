@@ -1,13 +1,10 @@
-// src/mapping/posting.mapper.ts
 import type { IfsMappedInvoice } from '../domain/ifs.type.js';
 import type { XtractInvoice } from '../domain/xtract.types.js';
-import { buildPerceptions } from './perceptions.mapper.js';
 
 // ───────────────────────────────────────────────────────────────────────────────
 // Helpers
 // ───────────────────────────────────────────────────────────────────────────────
 
-// TRUNCAR (no redondear) a `decimals`
 function toDecimalStrFloor(n: number | string | undefined | null, decimals = 4): string {
   const x = typeof n === 'string' ? Number(n) : Number(n ?? 0);
   if (!Number.isFinite(x)) return '0';
@@ -19,7 +16,6 @@ function toDecimalStrFloor(n: number | string | undefined | null, decimals = 4):
   return s === '' ? '0' : s;
 }
 
-// Parser robusto de dinero
 function money(raw: unknown): number {
   if (raw === null || raw === undefined) return 0;
   if (typeof raw === 'number') return Number.isFinite(raw) ? raw : 0;
@@ -32,19 +28,10 @@ function money(raw: unknown): number {
   return Number.isFinite(n) ? n : 0;
 }
 
-// ✅ Tomar SIEMPRE UNA sola “imputación” (si vienen arrays, toma la primera)
+// ✅ Una sola imputación
 function getFirstImputations(inv: XtractInvoice): any {
-  const tryNormalize = (val: any) => {
-    if (!val) return undefined;
-    if (Array.isArray(val)) return val.length > 0 ? val[0] : undefined;
-    if (typeof val === 'object') return val;
-    return undefined;
-  };
-  return (
-    tryNormalize((inv as any).imputations) ??
-    tryNormalize((inv as any)?.provider?.imputations) ??
-    {}
-  );
+  const norm = (v: any) => Array.isArray(v) ? v[0] : (typeof v === 'object' ? v : undefined);
+  return norm((inv as any).imputations) ?? norm((inv as any)?.provider?.imputations) ?? {};
 }
 
 function getSubtotalSinIva(inv: XtractInvoice): number {
@@ -52,7 +39,7 @@ function getSubtotalSinIva(inv: XtractInvoice): number {
 }
 
 // ───────────────────────────────────────────────────────────────────────────────
-// Tipos
+// Tipo
 // ───────────────────────────────────────────────────────────────────────────────
 type PostingBody = {
   ParentObjkey: string;
@@ -92,10 +79,9 @@ type PostingBody = {
 // Builder principal: **UNA sola línea contable**
 // ───────────────────────────────────────────────────────────────────────────────
 /**
- * Regla solicitada (APLICA A TODAS LAS FACTURAS):
- *   - CurrAmount = subtotal_sin_iva (de Xtract)
- *   - DomAmount, ThirdAmount, CurrAmountDebit, DomAmountDebit, ThirdAmountDebit = 0
- *   - Una sola imputación, una sola línea (LineRef = '1')
+ * - CurrAmount = subtotal_sin_iva (Xtract; si no viene → "0")
+ * - DomAmount, ThirdAmount, CurrAmountDebit, DomAmountDebit, ThirdAmountDebit = "0"
+ * - LineRef = "1"
  */
 export function buildAccountingPostingBody(params: {
   objkey: string;
@@ -105,7 +91,6 @@ export function buildAccountingPostingBody(params: {
 }): PostingBody {
   const { objkey, header, inv, optionalVatCode } = params;
 
-  // ✅ Forzar una sola imputación
   const imps: any = getFirstImputations(inv);
 
   const company  = String(imps.auxiliar3 ?? header.Company ?? '').trim();
@@ -114,7 +99,6 @@ export function buildAccountingPostingBody(params: {
   const codeC    = String(imps.auxiliar2 ?? '').trim();
   const identity = String(imps.auxiliar6 ?? header.Identity ?? '').trim();
 
-  // CurrAmount = subtotal_sin_iva (si no viene, cae a 0)
   const subtotal = getSubtotalSinIva(inv);
   const currAmountStr = toDecimalStrFloor(subtotal, 4);
 
@@ -123,8 +107,6 @@ export function buildAccountingPostingBody(params: {
     (inv.provider_business_name ?? '').toString().trim() ||
     (inv.client_business_name ?? '').toString().trim() ||
     'SIN_REFERENCIA';
-
-  const voucherDate = header.InvoiceDate;
 
   return {
     ParentObjkey: objkey,
@@ -138,7 +120,6 @@ export function buildAccountingPostingBody(params: {
     PartyType: 'Supplier',
     ...(optionalVatCode ? { OptionalCode: optionalVatCode } : {}),
 
-    // ⬇️ Montos según nueva regla
     CurrAmount: currAmountStr,
     DomAmount: currAmountStr,
     ThirdAmount: currAmountStr,
@@ -149,13 +130,12 @@ export function buildAccountingPostingBody(params: {
     Text: text,
     PostingType: 'MANUAL',
     VoucherType: 'I',
-    VoucherDate: voucherDate,
+    VoucherDate: header.InvoiceDate,
     UserGroup: 'CONTABILIDAD',
     Reference: 'MANUAL',
     VoucherCompany: company,
     AddInternal: false,
 
-    // 🔒 UNA sola línea contable
     LineRef: '1',
 
     CurrCode: header.Currency,
@@ -167,52 +147,4 @@ export function buildAccountingPostingBody(params: {
   };
 }
 
-// ───────────────────────────────────────────────────────────────────────────────
-// Utilidades existentes (conservadas por compatibilidad, no afectan el header)
-// ───────────────────────────────────────────────────────────────────────────────
-function isSpecialPerceptionCode(code?: string): boolean {
-  const c = String(code || '').toUpperCase();
-  return c === 'PIB_BACOMPRAS' || c === 'PIB_CABACOMPRAS' || c === 'IVA_CF0' || c === 'IVACF0' || c === 'IVACF_0';
-}
-
-export type PostingTaxTotals = {
-  vat21_27: number;
-  specialPerceptions: number;
-  anyPerception: boolean;
-  hasSpecialPerceptions: boolean;
-};
-
-export function computePostingTaxTotals(inv: XtractInvoice): PostingTaxTotals {
-  const perceps = buildPerceptions(inv);
-
-  let vat21_27 = 0;
-  let specialPerceptions = 0;
-  let hasSpecialPerceptions = false;
-
-  for (const p of perceps) {
-    const code = (p.vatCode || '').toUpperCase();
-
-    if (p.kind === 'vat' && (p.vatPct === 21 || p.vatPct === 27)) {
-      vat21_27 += Math.abs(Number(p.amount || 0));
-      continue;
-    }
-
-    if (isSpecialPerceptionCode(code)) {
-      hasSpecialPerceptions = true;
-      specialPerceptions += Math.abs(Number(p.amount || 0));
-      continue;
-    }
-  }
-
-  return {
-    vat21_27: Number(vat21_27.toFixed(2)),
-    specialPerceptions: Number(specialPerceptions.toFixed(2)),
-    anyPerception: perceps.length > 0,
-    hasSpecialPerceptions,
-  };
-}
-
-export function shouldUseSpecialPerceptionLogic(inv: XtractInvoice): boolean {
-  const totals = computePostingTaxTotals(inv);
-  return totals.hasSpecialPerceptions;
-}
+// Nota: No exportamos computePostingTaxTotals / shouldUseSpecialPerceptionLogic

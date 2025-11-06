@@ -5,8 +5,8 @@ type PostingBody = Record<string, any>;
 
 type SendPostingParams = {
   objkey: string;
-  postingJson: PostingBody;       // línea base (neto)
-  extraLines?: PostingBody[];     // líneas contables adicionales (opcional)
+  postingJson: PostingBody;       // línea base (única)
+  extraLines?: PostingBody[];     // NO usar para este flujo (vacío)
 };
 
 // Boundary FIJO solicitado
@@ -74,6 +74,7 @@ export async function sendAccountingPostingsMultipart(params: SendPostingParams)
   );
 
   // Part 2..N: Postings array (base + extras)
+  // ⚠️ Para este flujo, 'extraLines' debe venir vacío → solo 1 línea
   const allLines: PostingBody[] = [postingJson, ...extraLines];
 
   const postingParts = allLines.map((line) =>
