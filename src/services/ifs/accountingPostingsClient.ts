@@ -1,9 +1,12 @@
 import { ifsHttp } from '../../config/http.js';
 import { logger } from '../../utils/logger.js';
 
+type PostingBody = Record<string, any>;
+
 type SendPostingParams = {
   objkey: string;
-  postingJson: Record<string, any>;
+  postingJson: PostingBody;       // línea base (neto)
+  extraLines?: PostingBody[];     // líneas contables adicionales (opcional)
 };
 
 // Boundary FIJO solicitado
@@ -42,13 +45,12 @@ function buildHttpPart(
 function evaluateBatchOk(respBody: unknown): { ok: boolean; details: string } {
   try {
     const s = typeof respBody === 'string' ? respBody : JSON.stringify(respBody ?? '');
-    // Debe haber una creación (201 Created) del PostingsArray
-    const hasCreated = /HTTP\/1\.1\s+201\s+Created/i.test(s);
-    // Suele haber uno o dos 204 por SaveCheckOk (no estrictamente obligatorio, pero suma)
+    // Debe haber una creación (201 Created) del PostingsArray (al menos una)
+    const createdMatches = s.match(/HTTP\/1\.1\s+201\s+Created/gi) || [];
     const noContents = (s.match(/HTTP\/1\.1\s+204\s+No\s+Content/gi) || []).length;
 
-    if (hasCreated) {
-      return { ok: true, details: `created=1, noContent=${noContents}` };
+    if (createdMatches.length >= 1) {
+      return { ok: true, details: `created=${createdMatches.length}, noContent=${noContents}` };
     }
     return { ok: false, details: `created=0, noContent=${noContents}` };
   } catch {
@@ -57,36 +59,39 @@ function evaluateBatchOk(respBody: unknown): { ok: boolean; details: string } {
 }
 
 export async function sendAccountingPostingsMultipart(params: SendPostingParams) {
-  const { objkey, postingJson } = params;
+  const { objkey, postingJson, extraLines = [] } = params;
 
   // Part 1: SaveCheckOk { Init: true }
+  let contentId = 1;
   const part1 = buildHttpPart(
-    1,
+    contentId++,
     `POST SaveCheckOk HTTP/1.1`,
     {
-      // Alineado a tu Postman:
-      // Accept EXACTO: "application/json;odata.metadata=full;"
       Accept: 'application/json;odata.metadata=full;',
       'Content-Type': 'application/json;IEEE754Compatible=true',
     },
     { Init: true }
   );
 
-  // Part 2: Postings array
-  const part2 = buildHttpPart(
-    2,
-    `POST ManSuppInvoiceVirtualSet(Objkey='${objkey}')/ManSuppInvoicePostingsArray HTTP/1.1`,
-    {
-      Accept: 'application/json;odata.metadata=full;',
-      'Content-Type': 'application/json;IEEE754Compatible=true',
-      'X-IFS-Accept-Warnings': 'false',
-    },
-    postingJson
+  // Part 2..N: Postings array (base + extras)
+  const allLines: PostingBody[] = [postingJson, ...extraLines];
+
+  const postingParts = allLines.map((line) =>
+    buildHttpPart(
+      contentId++,
+      `POST ManSuppInvoiceVirtualSet(Objkey='${objkey}')/ManSuppInvoicePostingsArray HTTP/1.1`,
+      {
+        Accept: 'application/json;odata.metadata=full;',
+        'Content-Type': 'application/json;IEEE754Compatible=true',
+        'X-IFS-Accept-Warnings': 'false',
+      },
+      line
+    )
   );
 
-  // Part 3: SaveCheckOk { Init: false }
-  const part3 = buildHttpPart(
-    3,
+  // Última Part: SaveCheckOk { Init: false }
+  const partEnd = buildHttpPart(
+    contentId++,
     `POST SaveCheckOk HTTP/1.1`,
     {
       Accept: 'application/json;odata.metadata=full;',
@@ -98,11 +103,10 @@ export async function sendAccountingPostingsMultipart(params: SendPostingParams)
   const closing = `--${FIXED_BOUNDARY}--`;
 
   // Cuerpo final multipart (sin changeset)
-  const body = [part1, part2, part3, closing, ''].join('\r\n');
+  const body = [part1, ...postingParts, partEnd, closing, ''].join('\r\n');
 
   const url = `/ManualSupplierInvoiceAssistantHandling.svc/$batch`;
   const headers = {
-    // Igual que en Postman:
     Accept: 'application/json;odata.metadata=full;',
     'Content-Type': `multipart/mixed;boundary=${FIXED_BOUNDARY}`,
   };
@@ -113,7 +117,8 @@ export async function sendAccountingPostingsMultipart(params: SendPostingParams)
       url,
       headers,
       objkey,
-      postingJson,
+      baseLine: postingJson,
+      extraCount: extraLines.length,
       fixedBoundary: FIXED_BOUNDARY,
       bodyLength: body.length,
     },

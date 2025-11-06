@@ -1,4 +1,3 @@
-// src/mapping/rules.ts
 import { env } from '../config/env.js';
 import { resolveSupplierIdentity } from './identities.js';
 
@@ -34,6 +33,16 @@ export function determineCompany(
   return env.ifs.company;
 }
 
+// Normalizador simple
+const norm = (s?: string | null) => String(s ?? '').replace(/[\s_]+/g, '').toUpperCase();
+
+// Mapea SeriesId especial (COMPINTLNM -> "COMPINT LNM")
+function mapSeriesIdFromAux4(raw: string | undefined | null): string {
+  const n = norm(raw);
+  if (n === 'COMPINTLNM') return 'COMPINT LNM'; // ← orden correcto: L N M
+  return String(raw ?? '');
+}
+
 export const rules = {
   ObjCreatedBy: () => ({ ObjCreatedBy: 'XTRACT' as const }),
 
@@ -43,11 +52,18 @@ export const rules = {
   Identity: (s: any) => ({ Identity: resolveSupplierIdentity(s) }),
   PartyType: () => ({ PartyType: 'Supplier' as const }),
 
-  // SeriesId: imputations.auxiliar4 (ej. "FAP")
-  SeriesId: (s: any) => ({ SeriesId: s?.imputations?.auxiliar4 ?? '' }),
+  // SeriesId desde auxiliar4 con mapeo especial
+  SeriesId: (s: any) => {
+    const aux4 = s?.imputations?.auxiliar4;
+    return { SeriesId: mapSeriesIdFromAux4(aux4) };
+  },
 
-  // InvoiceNo "0037-00002428"
+  // InvoiceNo "0037-00002428" — pero vacío si auxiliar4 es COMPINTLNM
   InvoiceNo: (s: any) => {
+    const aux4 = s?.imputations?.auxiliar4;
+    if (norm(aux4) === 'COMPINTLNM') {
+      return { InvoiceNo: '' };
+    }
     const pto = s?.extras?.punto_de_venta;
     const nro = s?.number;
     if (!nro && !pto) return { InvoiceNo: '' };
@@ -56,8 +72,11 @@ export const rules = {
     return { InvoiceNo: `${pref}${padded}` };
   },
 
-  // InvoiceType = SeriesId (según tu ejemplo)
-  InvoiceType: (s: any) => ({ InvoiceType: s?.imputations?.auxiliar4 ?? '' }),
+  // InvoiceType = auxiliar4 con el mismo mapeo especial
+  InvoiceType: (s: any) => {
+    const aux4 = s?.imputations?.auxiliar4;
+    return { InvoiceType: mapSeriesIdFromAux4(aux4) };
+  },
 
   // Currency / Language
   Currency: (s: any) => ({ Currency: s.currency ?? 'ARS' }),

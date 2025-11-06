@@ -64,7 +64,11 @@ function parseMoney(raw: unknown): number {
 function sumTaxLines(inv: XtractInvoice): number {
   if (!Array.isArray(inv.products)) return 0;
   const isTax = (d?: string) => !!d && /IMPUEST|TASA|PERCEP|RETENC|IVA/i.test(d);
-  return round(inv.products.filter(p => isTax(p.description)).reduce((a, p) => a + toNumber(p.amount ?? p.unit_amount), 0));
+  return round(
+    inv.products
+      .filter(p => isTax(p.description))
+      .reduce((a, p) => a + toNumber(p.amount ?? p.unit_amount), 0)
+  );
 }
 
 function pickIva27Amount(inv: XtractInvoice): number {
@@ -74,7 +78,7 @@ function pickIva27Amount(inv: XtractInvoice): number {
   return parseMoney(iva?.amount);
 }
 
-// IVA 21 para InvVatCurrAmt (si existe)
+// IVA 21 para InvVatCurrAmt (cuando no hay percepciones)
 function pickIva21Amount(inv: XtractInvoice): number {
   const taxes = (inv as any)?.taxes;
   if (!Array.isArray(taxes)) return 0;
@@ -82,20 +86,75 @@ function pickIva21Amount(inv: XtractInvoice): number {
   return parseMoney(iva?.amount);
 }
 
-/** Suma algebraica de todos los taxes NO-IVA (percepciones IIBB + bucket IVA0 + otros conceptos) */
+/** Suma de TODOS los IVA_* excepto iva_0 / iva_0_bucket (algebraica) */
+function sumAllIvaExceptZero(inv: XtractInvoice): number {
+  const taxes = (inv as any)?.taxes;
+  if (!Array.isArray(taxes)) return 0;
+
+  const total = taxes
+    .filter((t: any) => {
+      const k = String(t?.key ?? '').toLowerCase();
+      return k.startsWith('iva_') && k !== 'iva_0' && k !== 'iva_0_bucket';
+    })
+    .reduce((acc: number, t: any) => acc + parseMoney(t?.amount), 0);
+
+  return Number(total.toFixed(2));
+}
+
+/** Percepciones IIBB para header (sumamos SOLO estas dos en valor absoluto) */
+function pickIibbAmounts(inv: XtractInvoice): { iibbBsAs: number; iibbCaba: number; sum: number } {
+  const taxes = (inv as any)?.taxes;
+  if (!Array.isArray(taxes)) return { iibbBsAs: 0, iibbCaba: 0, sum: 0 };
+
+  const getAmtAbs = (key: string) => {
+    const t = taxes.find((tt: any) => String(tt?.key ?? '').toLowerCase() === key);
+    return Math.abs(parseMoney(t?.amount));
+  };
+
+  const iibbBsAs = getAmtAbs('percepciones_iibb_bs_as'); // PIB_BACOMPRAS
+  const iibbCaba = getAmtAbs('percepciones_iibb_caba');  // PIB_CABACOMPRAS
+  const sum = Number((iibbBsAs + iibbCaba).toFixed(2));
+  return { iibbBsAs, iibbCaba, sum };
+}
+
+/** ¿La factura tiene percepciones IIBB (Bs.As. o CABA)? */
+function hasIibbPerceptions(inv: XtractInvoice): boolean {
+  const taxes = (inv as any)?.taxes;
+  if (!Array.isArray(taxes)) return false;
+  return taxes.some((t: any) => {
+    const k = String(t?.key ?? '').toLowerCase();
+    return k === 'percepciones_iibb_bs_as' || k === 'percepciones_iibb_caba';
+  });
+}
+
+/** Suma algebraica del "bucket IVA 0": todos los no-IVA y no-percepciones (puede ser negativo) */
+function sumIva0BucketOthers(inv: XtractInvoice): number {
+  const taxes = (inv as any)?.taxes;
+  if (!Array.isArray(taxes)) return 0;
+  const total = taxes
+    .filter((t: any) => {
+      const k = String(t?.key ?? '').toLowerCase();
+      return !k.startsWith('iva_') && !k.startsWith('percepciones_');
+    })
+    .reduce((acc: number, t: any) => acc + parseMoney(t?.amount), 0);
+  return Number(total.toFixed(2));
+}
+
+/** Suma algebraica de todos los taxes NO-IVA (para ajustar el bruto) */
 function sumNonVatTaxes(inv: XtractInvoice): number {
   const taxes = (inv as any)?.taxes;
   if (!Array.isArray(taxes)) return 0;
   const total = taxes
     .filter((t: any) => !String(t?.key ?? '').toLowerCase().startsWith('iva_'))
     .reduce((acc: number, t: any) => acc + parseMoney(t?.amount), 0);
-  // redondeo a 2 para evitar creep por FP
   return Number(total.toFixed(2));
 }
 
 function computeAmounts(inv: XtractInvoice, ivaPct: number) {
   const totalDoc = inv.total_amount ?? 0;
-  const subtotalFromExtras = inv.extras?.subtotal_sin_iva ? toNumber(inv.extras.subtotal_sin_iva) : undefined;
+  const subtotalFromExtras = inv.extras?.subtotal_sin_iva
+    ? toNumber(inv.extras.subtotal_sin_iva)
+    : undefined;
   const taxLines = sumTaxLines(inv);
 
   if (subtotalFromExtras !== undefined && Number.isFinite(subtotalFromExtras)) {
@@ -107,7 +166,11 @@ function computeAmounts(inv: XtractInvoice, ivaPct: number) {
 
   if (Array.isArray(inv.products) && inv.products.length > 0) {
     const isTax = (d?: string) => !!d && /IMPUEST|TASA|PERCEP|RETENC|IVA/i.test(d);
-    const net = round(inv.products.filter(p => !isTax(p.description)).reduce((a, p) => a + toNumber(p.amount ?? p.unit_amount), 0));
+    const net = round(
+      inv.products
+        .filter(p => !isTax(p.description))
+        .reduce((a, p) => a + toNumber(p.amount ?? p.unit_amount), 0)
+    );
     if (net > 0) {
       const iva = calcIVAFromBase(net, ivaPct);
       const tot = round(taxLines > 0 ? net + taxLines : net + iva);
@@ -145,17 +208,15 @@ export function mapXtractToIFS(params: {
 
   const { net } = computeAmounts(inv, ivaPct);
 
-  // Aux
-  const seriesFromAux = inv.imputations?.auxiliar4?.toString().trim();
-  const identityFromAux = (inv.imputations?.auxiliar6 ?? '').toString().trim();
-
-  const series = seriesFromAux || rules.SeriesId(inv).SeriesId;
+  // Series / Type / No desde rules (ya manejan "COMPINT LNM" y "" en InvoiceNo)
+  const series = rules.SeriesId(inv).SeriesId;
+  const invoiceType = rules.InvoiceType(inv).InvoiceType;
   const invNo = rules.InvoiceNo(inv).InvoiceNo;
+
+  const identityFromAux = (inv.imputations?.auxiliar6 ?? '').toString().trim();
 
   const currency = rules.Currency(inv).Currency;
   const language = rules.LanguageCode().LanguageCode;
-
-  const invoiceType = seriesFromAux || rules.InvoiceType(inv).InvoiceType;
   const ncfRef = rules.NcfReference(inv).NcfReference;
 
   const creator = 'MAN_SUPP_INVOICE_API';
@@ -187,24 +248,34 @@ export function mapXtractToIFS(params: {
   const accountingYear = Number(invoiceDate.slice(0, 4));
   const accountingPeriod = Number(invoiceDate.slice(5, 7));
 
-  // Totales del doc de Xtract
+  // Totales desde Xtract
   const invTotalAmount = parseMoney(inv.total_amount ?? 0);
 
-  // IVA explícito
+  // IVA explícito (para otros campos de header)
   const iva27Amt = pickIva27Amount(inv);
-  const iva21Amt = pickIva21Amount(inv);
+  const iva21Only = pickIva21Amount(inv);
 
-  // Si hay percepciones/otros no-IVA, ajustamos Gross para NO incluirlas (evitamos duplicar al crear TaxItems)
-  const nonVatTaxes = sumNonVatTaxes(inv); // IIBB + otros conceptos con signo
-  const hasPerceptions = Math.abs(nonVatTaxes) > 0;
+  // Detectar percepciones IIBB (Bs.As./CABA)
+  const hasIibb = hasIibbPerceptions(inv);
+  const { sum: iibbSum } = pickIibbAmounts(inv);
 
-  // Gross “según header”:
-  // - sin percepciones: total tal cual Xtract
-  // - con percepciones: net + IVA (= total - no-IVA), así cuando agregamos TaxItems, el total queda correcto
+  // Suma IVA no-0 + bucket iva_0 (otros conceptos)
+  const ivaTotalExceptZero = sumAllIvaExceptZero(inv);
+  const iva0Bucket = sumIva0BucketOthers(inv); // algebraica (puede ser negativa)
+
+  // Ajuste de bruto: quitamos no-IVA cuando existan (para no duplicar con TaxItems)
+  const nonVatTaxes = sumNonVatTaxes(inv);
   const grossWithoutPerceptions = Number((invTotalAmount - nonVatTaxes).toFixed(2));
 
-  // InvActualNetCurrAmt = ActualNetCurrAmount (net)
+  // Neto ↔ header
   const invActualNetSameAsActualNet = net;
+
+  // Regla pedida SOLO para facturas con percepciones IIBB:
+  //   InvVatCurrAmt = (IVA_* excepto 0) + (IIBB Bs.As. + IIBB CABA en ABS) + (bucket IVA 0 algebraico)
+  //   Ejemplo: 4594.40 + 510.49 + 646.41 + 166.88 = 5918.18
+  const invVatForHeader = hasIibb
+    ? Number((ivaTotalExceptZero + iibbSum + iva0Bucket).toFixed(2))
+    : iva21Only;
 
   const vendorNo = inv.provider_tax_id ?? inv.client_tax_id ?? '';
 
@@ -214,9 +285,8 @@ export function mapXtractToIFS(params: {
     Identity: identityFromAux,
     PartyType: 'Supplier',
 
-    // ⚠️ tus overrides locales (si aplican):
-    SeriesId: 'COMPINT LNM', //series,'        // si querés forzar "COMPINT LNM", cambialo aquí
-    InvoiceNo: "", //invNo, //"", //invNo, // ""            // idem
+    SeriesId: series,
+    InvoiceNo: invNo,
     InvoiceDate: invoiceDate,
     DueDate: dueDate,
     Creator: creator,
@@ -225,20 +295,19 @@ export function mapXtractToIFS(params: {
     CurrRate: currRate,
     DivFactor: divFactor,
 
-    InvoiceType: 'COMPINT LNM', //invoiceType, //'COMPINT LNM', //, '
+    InvoiceType: invoiceType,
     LanguageCode: language,
 
-    // Montos (IVA sí, percepciones NO cuando existan)
+    // Montos del header
     InvActualNetCurrAmt: invActualNetSameAsActualNet,
-    InvVatCurrAmt: iva21Amt,               // si corresponde
-    VatCurrAmount: iva27Amt,               // IVA 27 al header (mantener)
-    TotalTaxCurrAmount: iva27Amt,          // total taxes del header = IVA (las percepciones van como TaxItems)
+    InvVatCurrAmt: invVatForHeader, // ← NUEVA REGLA
+    VatCurrAmount: iva27Amt,
+    TotalTaxCurrAmount: iva27Amt,
     ActualNetCurrAmount: net,
     NetCurrAmount: net,
 
     Currency: currency,
-    NcfReference: ncfRef,
-
+    NcfReference: ncfRef, // conservamos tu línea tal como la pasaste
     PayTermBaseDate: payTermBaseDate,
     InvoiceRecipient: invoiceRecipient,
 
@@ -250,10 +319,10 @@ export function mapXtractToIFS(params: {
     CCaeNo: caeNo,
     CCaeDueDate: caeDue,
 
-    // 👇 Ajuste clave:
-    InvGrossCurrAmt: hasPerceptions ? grossWithoutPerceptions : invTotalAmount,
-    GrossCurrAmount:  hasPerceptions ? grossWithoutPerceptions : invTotalAmount,
-    SumCurrAmount:    hasPerceptions ? grossWithoutPerceptions : invTotalAmount,
+    // Quitamos percepciones/otros del bruto si existen (para no duplicar TaxItems)
+    InvGrossCurrAmt: (hasIibb || nonVatTaxes !== 0) ? grossWithoutPerceptions : invTotalAmount,
+    GrossCurrAmount:  (hasIibb || nonVatTaxes !== 0) ? grossWithoutPerceptions : invTotalAmount,
+    SumCurrAmount:    (hasIibb || nonVatTaxes !== 0) ? grossWithoutPerceptions : invTotalAmount,
 
     AuthId: '*',
     AmountMethod: '2',
