@@ -37,3 +37,5 @@ invoicesRouter.post(
   '/ifs/bulk-submit-with-perceptions-and-pdf',
   bulkSubmitWithPerceptionsAndPdf
 );
+
+//invoicesRouter.post('/:id/ifs/submit-with-perceptions-pdf-and-post', submitWithPerceptionsPdfAndPost);

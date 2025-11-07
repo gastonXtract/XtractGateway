@@ -35,7 +35,10 @@ import {
   saveSourceLineTaxItems,
 } from "../services/ifs/sourceLinesClient.js";
 
-import { createAndConnectDocument, type CreateAndConnectBody } from "../services/ifs/documentHomeClient.js";
+import {
+  createAndConnectDocument,
+  type CreateAndConnectBody,
+} from "../services/ifs/documentHomeClient.js";
 import { uploadOriginalFileData } from "../services/ifs/documentRevisionHandlingClient.js";
 
 type Input = {
@@ -159,10 +162,10 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfNoPO(
     vatPct === 27
       ? "IVA_CF27"
       : vatPct === 21
-        ? "IVA_CF21"
-        : vatPct === 10.5
-          ? "IVA_CF10_5"
-          : "IVA_CF0";
+      ? "IVA_CF21"
+      : vatPct === 10.5
+      ? "IVA_CF10_5"
+      : "IVA_CF0";
 
   const baseVatAmount = toNumber(vat?.amount ?? 0);
 
@@ -251,10 +254,11 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfNoPO(
   });
 
   if (!batchOk) {
-    const err = new Error(`Batch postings not OK (details=${okDetails})`);
-    (err as any).status = postingsStatus;
-    (err as any).batchDetails = okDetails;
-    (err as any).batchRaw = postingsResp;
+    const err = new Error(`Batch postings not OK (details=${okDetails})`) as any;
+    err.status = postingsStatus;
+    err.batchDetails = okDetails;
+    err.batchRaw = postingsResp;
+    err.objkey = objkey; // por si querés loguearlo en el catch
     throw err;
   }
 
@@ -340,6 +344,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfNoPO(
   return {
     invoiceNo,
     objkey,
+    identity: String(header.Identity ?? "").trim(), // ← agregado
     postStatus,
     patchStatus,
     lineStatus: rLine.status,

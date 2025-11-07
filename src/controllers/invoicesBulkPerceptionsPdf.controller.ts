@@ -61,13 +61,10 @@ function computeInvoiceNoForReport(inv: any): string {
 }
 
 function getVendorNo(inv: any): string {
-  return (
-    String(inv?.provider_tax_id ?? inv?.client_tax_id ?? '').trim()
-  );
+  return String(inv?.provider_tax_id ?? inv?.client_tax_id ?? '').trim();
 }
 
 function extractIfsError(err: any): string {
-  // Intenta distintas estructuras comunes
   const d = err?.response?.data;
   if (typeof d === 'string') return d;
 
@@ -76,22 +73,18 @@ function extractIfsError(err: any): string {
     if (d.error?.message) return String(d.error.message);
     if (d.ErrorMessage) return String(d.ErrorMessage);
     if (d.Message) return String(d.Message);
-    // a veces viene un batch como texto dentro:
     const asStr = JSON.stringify(d);
-    // busca un "HTTP/1.1 4xx ..." o "error" con texto
     const m = asStr.match(/HTTP\/1\.1\s+\d{3}\s+[^\r\n]+/i);
     if (m) return m[0];
     return asStr;
   }
 
-  // fallback
   return err?.message || 'Error desconocido de IFS';
 }
 
 // -------- controller --------
 export async function bulkSubmitWithPerceptionsAndPdf(req: Request, res: Response) {
   const payload = req.body ?? {};
-  // Aceptar "Invoices" o "invoices"
   const ids: unknown = payload.Invoices ?? payload.invoices;
 
   if (!Array.isArray(ids) || ids.length === 0) {
@@ -107,13 +100,13 @@ export async function bulkSubmitWithPerceptionsAndPdf(req: Request, res: Respons
     invoiceNo?: string;
     invoiceDate?: string;
     identity?: string;
-    vendorNo?: string;      // <- nro de proveedor
+    vendorNo?: string;
     totalAmount?: number;
     objkey?: string;
     finishStatus?: number;
     ifsStatus?: number;
-    ifsError?: string;      // <- mensaje de error IFS cuando falla
-    error?: string;         // <- mensaje local (fallback)
+    ifsError?: string;
+    error?: string;
   }> = [];
 
   let okCount = 0;
@@ -139,7 +132,6 @@ export async function bulkSubmitWithPerceptionsAndPdf(req: Request, res: Respons
     try {
       inv = await getInvoiceById(id);
     } catch (preErr: any) {
-      // Si ni siquiera podemos leer Xtract, devolvemos error pero seguimos el loop
       failCount++;
       results.push({
         id,
@@ -155,7 +147,7 @@ export async function bulkSubmitWithPerceptionsAndPdf(req: Request, res: Respons
     // Datos para el reporte (éxito o error)
     const identityFromAux = (inv?.imputations?.auxiliar6 ?? '').toString().trim();
     const identityFromRules = rules.Identity(inv).Identity;
-    const identity = identityFromAux || identityFromRules;
+    const identityXtract = identityFromAux || identityFromRules;
 
     const invoiceDate = parseIsoOrToday(inv?.date);
     const totalAmount = parseMoney(inv?.total_amount ?? 0);
@@ -174,10 +166,10 @@ export async function bulkSubmitWithPerceptionsAndPdf(req: Request, res: Respons
         ok: true,
         invoiceNo,
         invoiceDate,
-        identity,
+        identity: submitRes.identity || identityXtract, // ← Identity desde el usecase (fallback Xtract)
         vendorNo,
         totalAmount,
-        objkey: submitRes.objkey,
+        objkey: submitRes.objkey,                      // ← Objkey del usecase
         finishStatus: submitRes.finishStatus,
       });
     } catch (err: any) {
@@ -191,17 +183,16 @@ export async function bulkSubmitWithPerceptionsAndPdf(req: Request, res: Respons
         'BULK submit-with-perceptions-and-pdf - ERROR procesando id'
       );
 
-      // Continuar con la siguiente
       results.push({
         id,
         ok: false,
-        invoiceNo,     // <- devolver aun en error
-        invoiceDate,   // (lo pediste solo para ok, pero lo dejamos por consistencia)
-        identity,
-        vendorNo,      // <- nro de proveedor solicitado
+        invoiceNo,
+        invoiceDate,
+        identity: identityXtract, // en error devolvemos la de Xtract
+        vendorNo,
         totalAmount,
         ifsStatus,
-        ifsError,      // <- mensaje textual de IFS
+        ifsError,
         error: err?.message || 'Fallo desconocido al procesar la factura',
       });
     }

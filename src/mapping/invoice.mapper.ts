@@ -71,19 +71,24 @@ function sumTaxLines(inv: XtractInvoice): number {
   );
 }
 
-function pickIva27Amount(inv: XtractInvoice): number {
+function pickTaxAmount(inv: XtractInvoice, keys: string[]): number {
   const taxes = (inv as any)?.taxes;
   if (!Array.isArray(taxes)) return 0;
-  const iva = taxes.find((t: any) => String(t?.key ?? '').toLowerCase() === 'iva_27');
-  return parseMoney(iva?.amount);
+  const norm = (k: any) => String(k ?? '').trim().toLowerCase().replace(/\s+/g, '');
+  const hit = taxes.find((t: any) => keys.includes(norm(t?.key)));
+  return parseMoney(hit?.amount);
 }
 
-// IVA 21 para InvVatCurrAmt (cuando no hay percepciones)
+function pickIva27Amount(inv: XtractInvoice): number {
+  return pickTaxAmount(inv, ['iva_27', 'iva27', 'iva%27']);
+}
+
 function pickIva21Amount(inv: XtractInvoice): number {
-  const taxes = (inv as any)?.taxes;
-  if (!Array.isArray(taxes)) return 0;
-  const iva = taxes.find((t: any) => String(t?.key ?? '').toLowerCase() === 'iva_21');
-  return parseMoney(iva?.amount);
+  return pickTaxAmount(inv, ['iva_21', 'iva21', 'iva%21']);
+}
+
+function pickIva0Amount(inv: XtractInvoice): number {
+  return pickTaxAmount(inv, ['iva_0', 'iva0', 'ivacf0', 'iva_cf0', 'iva%0']);
 }
 
 /** Suma de TODOS los IVA_* excepto iva_0 / iva_0_bucket (algebraica) */
@@ -111,8 +116,8 @@ function pickIibbAmounts(inv: XtractInvoice): { iibbBsAs: number; iibbCaba: numb
     return Math.abs(parseMoney(t?.amount));
   };
 
-  const iibbBsAs = getAmtAbs('percepciones_iibb_bs_as'); // PIB_BACOMPRAS
-  const iibbCaba = getAmtAbs('percepciones_iibb_caba');  // PIB_CABACOMPRAS
+  const iibbBsAs = getAmtAbs('percepciones_iibb_bs_as');
+  const iibbCaba = getAmtAbs('percepciones_iibb_caba');
   const sum = Number((iibbBsAs + iibbCaba).toFixed(2));
   return { iibbBsAs, iibbCaba, sum };
 }
@@ -148,6 +153,13 @@ function sumNonVatTaxes(inv: XtractInvoice): number {
     .filter((t: any) => !String(t?.key ?? '').toLowerCase().startsWith('iva_'))
     .reduce((acc: number, t: any) => acc + parseMoney(t?.amount), 0);
   return Number(total.toFixed(2));
+}
+
+function hasVat0(inv: XtractInvoice): boolean {
+  return pickIva0Amount(inv) !== 0;
+}
+function hasVat21or27(inv: XtractInvoice): boolean {
+  return pickIva21Amount(inv) !== 0 || pickIva27Amount(inv) !== 0;
 }
 
 function computeAmounts(inv: XtractInvoice, ivaPct: number) {
@@ -208,7 +220,7 @@ export function mapXtractToIFS(params: {
 
   const { net } = computeAmounts(inv, ivaPct);
 
-  // Series / Type / No desde rules (ya manejan "COMPINT LNM" y "" en InvoiceNo)
+  // Series / Type / No desde rules
   const series = rules.SeriesId(inv).SeriesId;
   const invoiceType = rules.InvoiceType(inv).InvoiceType;
   const invNo = rules.InvoiceNo(inv).InvoiceNo;
@@ -224,6 +236,7 @@ export function mapXtractToIFS(params: {
 
   const currRate = rate?.CurrRate ?? 1;
   const divFactor = rate?.DivFactor ?? 1;
+  // ↑ si ya tenés ParallelCurrRate/ParallelDivFactor en el tipo, dejalo como estaba:
   const parallelRate = rate?.ParallelCurrRate ?? 0;
   const parallelDiv = rate?.ParallelDivFactor ?? 1;
 
@@ -251,31 +264,61 @@ export function mapXtractToIFS(params: {
   // Totales desde Xtract
   const invTotalAmount = parseMoney(inv.total_amount ?? 0);
 
-  // IVA explícito (para otros campos de header)
+  // IVA explícito
   const iva27Amt = pickIva27Amount(inv);
-  const iva21Only = pickIva21Amount(inv);
+  const iva21Amt = pickIva21Amount(inv);
+  const iva0Amt  = pickIva0Amount(inv);
 
-  // Detectar percepciones IIBB (Bs.As./CABA)
+  // Percepciones
   const hasIibb = hasIibbPerceptions(inv);
   const { sum: iibbSum } = pickIibbAmounts(inv);
 
-  // Suma IVA no-0 + bucket iva_0 (otros conceptos)
+  // Sumas auxiliares
   const ivaTotalExceptZero = sumAllIvaExceptZero(inv);
-  const iva0Bucket = sumIva0BucketOthers(inv); // algebraica (puede ser negativa)
-
-  // Ajuste de bruto: quitamos no-IVA cuando existan (para no duplicar con TaxItems)
+  const iva0Bucket = sumIva0BucketOthers(inv); // algebraico (no-IVA / no-percepciones)
   const nonVatTaxes = sumNonVatTaxes(inv);
-  const grossWithoutPerceptions = Number((invTotalAmount - nonVatTaxes).toFixed(2));
 
-  // Neto ↔ header
+  // Neto ↔ header default
   const invActualNetSameAsActualNet = net;
 
-  // Regla pedida SOLO para facturas con percepciones IIBB:
-  //   InvVatCurrAmt = (IVA_* excepto 0) + (IIBB Bs.As. + IIBB CABA en ABS) + (bucket IVA 0 algebraico)
-  //   Ejemplo: 4594.40 + 510.49 + 646.41 + 166.88 = 5918.18
-  const invVatForHeader = hasIibb
-    ? Number((ivaTotalExceptZero + iibbSum + iva0Bucket).toFixed(2))
-    : iva21Only;
+  // “IVA 0 efectivo”: explícito si viene, si no tomá el bucket
+  const iva0Effective = (iva0Amt !== 0 ? iva0Amt : iva0Bucket);
+
+  // Caso MIXTO: coexisten IVA 21/27 y “IVA 0 efectivo”
+  const isMixedVat = (iva21Amt !== 0 || iva27Amt !== 0) && (iva0Effective !== 0);
+
+  // Montos del header
+  let header_InvVatCurrAmt: number;
+  let header_InvActualNetCurrAmt: number;
+  let header_InvGrossCurrAmt: number;
+
+  if (isMixedVat) {
+    // InvVatCurrAmt = IVA alto + IVA 0 efectivo
+    const ivaHigh = Number((iva21Amt + iva27Amt).toFixed(2));
+    header_InvVatCurrAmt = Number((ivaHigh + iva0Effective).toFixed(2));
+
+    // InvActualNetCurrAmt = subtotal_sin_iva
+    const subtotalFromExtras = parseMoney(inv.extras?.subtotal_sin_iva ?? 0);
+    header_InvActualNetCurrAmt = subtotalFromExtras || invActualNetSameAsActualNet;
+
+    // InvGrossCurrAmt = total_amount (sin limpiar)
+    header_InvGrossCurrAmt = invTotalAmount;
+  } else {
+    // Lógica ya probada:
+    // - Con percepciones: IVA_except_0 + |IIBB| + bucket IVA0
+    // - Sin percepciones: IVA 21 (fallback original)
+    header_InvVatCurrAmt = hasIibb
+      ? Number((ivaTotalExceptZero + iibbSum + iva0Bucket).toFixed(2))
+      : iva21Amt;
+
+    header_InvActualNetCurrAmt = invActualNetSameAsActualNet;
+
+    // Si hay no-IVA/percepciones, limpiamos el bruto para no duplicar con TaxItems
+    const grossWithoutPerceptions = Number((invTotalAmount - nonVatTaxes).toFixed(2));
+    header_InvGrossCurrAmt = (hasIibb || nonVatTaxes !== 0)
+      ? grossWithoutPerceptions
+      : invTotalAmount;
+  }
 
   const vendorNo = inv.provider_tax_id ?? inv.client_tax_id ?? '';
 
@@ -289,7 +332,7 @@ export function mapXtractToIFS(params: {
     InvoiceNo: invNo,
     InvoiceDate: invoiceDate,
     DueDate: dueDate,
-    Creator: creator,
+    Creator: 'MAN_SUPP_INVOICE_API',
     ArrivalDate: arrivalDate,
 
     CurrRate: currRate,
@@ -299,15 +342,15 @@ export function mapXtractToIFS(params: {
     LanguageCode: language,
 
     // Montos del header
-    InvActualNetCurrAmt: invActualNetSameAsActualNet,
-    InvVatCurrAmt: invVatForHeader, // ← NUEVA REGLA
-    VatCurrAmount: iva27Amt,
-    TotalTaxCurrAmount: iva27Amt,
-    ActualNetCurrAmount: net,
-    NetCurrAmount: net,
+    InvActualNetCurrAmt: header_InvActualNetCurrAmt,
+    InvVatCurrAmt:       header_InvVatCurrAmt,
+    VatCurrAmount:       iva27Amt,
+    TotalTaxCurrAmount:  iva27Amt,
+    ActualNetCurrAmount: header_InvActualNetCurrAmt,
+    NetCurrAmount:       header_InvActualNetCurrAmt,
 
     Currency: currency,
-    NcfReference: ncfRef, // conservamos tu línea tal como la pasaste
+    NcfReference: ncfRef,
     PayTermBaseDate: payTermBaseDate,
     InvoiceRecipient: invoiceRecipient,
 
@@ -319,10 +362,10 @@ export function mapXtractToIFS(params: {
     CCaeNo: caeNo,
     CCaeDueDate: caeDue,
 
-    // Quitamos percepciones/otros del bruto si existen (para no duplicar TaxItems)
-    InvGrossCurrAmt: (hasIibb || nonVatTaxes !== 0) ? grossWithoutPerceptions : invTotalAmount,
-    GrossCurrAmount:  (hasIibb || nonVatTaxes !== 0) ? grossWithoutPerceptions : invTotalAmount,
-    SumCurrAmount:    (hasIibb || nonVatTaxes !== 0) ? grossWithoutPerceptions : invTotalAmount,
+    // Bruto según escenario
+    InvGrossCurrAmt: header_InvGrossCurrAmt,
+    GrossCurrAmount: header_InvGrossCurrAmt,
+    SumCurrAmount:   header_InvGrossCurrAmt,
 
     AuthId: '*',
     AmountMethod: '2',
@@ -332,7 +375,7 @@ export function mapXtractToIFS(params: {
 
     VendorNo: vendorNo,
     TaxCurrRate: 1,
-    UserId: userId,
+    UserId: 'XTRACT',
   };
 
   if (payTermId) base.PayTermId = payTermId;
