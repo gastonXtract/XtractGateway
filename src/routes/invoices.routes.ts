@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { bulkSubmitFromInvoicesHandler, getInvoiceMappedForIFS, submitInvoiceToIFS, submitInvoiceToIFSWithLine, submitInvoiceToIFSWithLineAndPosting, submitInvoiceToIFSWithLineAndTaxes, submitInvoiceToIFSWithPerceptionsAndPdf, submitInvoiceToIFSWithPerceptionsLineAndPosting } from '../controllers/invoices.controller.js';
 import { submitInvoiceToIFSWithPerceptionsPdf_AndContab} from '../controllers/invoicesBulkPerceptionsPdf.controller.js';
+import { batchSubmitWithPerceptionsPdfAndContab } from '../controllers/batchSubmit.controller.js';
 
 export const invoicesRouter = Router();
 
@@ -37,4 +38,9 @@ invoicesRouter.post(
 invoicesRouter.post(
   '/:id/ifs/submit-with-perceptions-and-pdf-and-contab',
   submitInvoiceToIFSWithPerceptionsPdf_AndContab
+);
+
+invoicesRouter.post(
+  "/ifs/contabilize-invoice",
+  batchSubmitWithPerceptionsPdfAndContab
 );
