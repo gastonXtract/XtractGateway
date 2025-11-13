@@ -52,6 +52,7 @@ export interface IfsMappedInvoice {
   SumCurrAmount: number;
   VendorNo: string;
   TaxCurrRate: number;
+  PoRefNumber?: string; // número de OC normalizado (solo si hay OC)
 }
 
 // 🔹 NUEVO: payload de línea (según planilla)

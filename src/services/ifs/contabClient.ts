@@ -8,7 +8,7 @@ export type ContabPayload = {
   SeriesId: string | null;
   InvoiceNo: string;          // Puede ir "" si COMPINT LNM
   VoucherDate: string;        // ISO: YYYY-MM-DD (InvoiceDate)
-  UserGroup?: 'CONTABILIDAD';
+  UserGroup?: 'CTAS A PAGAR';
   VoucherType?: 'I';
   VoucherNo?: number | null;
   AccountingYear?: number;
@@ -20,7 +20,7 @@ export type ContabPayload = {
 export async function contabilizarInvoice(body: ContabPayload): Promise<{ status: number; data: any }> {
   const url = `/ManualSupplierInvoiceHandling.svc/PostInvoices`;
   const payload: ContabPayload = {
-    UserGroup: 'CONTABILIDAD',
+    UserGroup: 'CTAS A PAGAR',
     VoucherType: 'I',
     VoucherNo: null,
     AccountingYear: 2025,

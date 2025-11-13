@@ -1,4 +1,3 @@
-// src/mapping/posting.mapper.ts
 import type { IfsMappedInvoice } from '../domain/ifs.type.js';
 import type { XtractInvoice } from '../domain/xtract.types.js';
 
@@ -96,6 +95,10 @@ function hasVat21or27(inv: XtractInvoice): boolean {
   });
 }
 
+function norm(s?: string | null) {
+  return String(s ?? '').replace(/[\s_]+/g, '').toUpperCase();
+}
+
 // ───────────────────────────────────────────────────────────────────────────────
 // Tipo
 // ───────────────────────────────────────────────────────────────────────────────
@@ -150,6 +153,9 @@ type PostingBody = {
  * - NetCurrAmount = total_sin_iva (fallback a subtotal_sin_iva)
  * - ThirdAmount / ThirdAmountDebit = "0"
  * - LineRef = "1"
+ *
+ * 🔸 Excepción SOLO para COMPINTLNM:
+ *   - NetCurrAmount = TOTAL DE LA FACTURA (inv.total_amount)
  */
 export function buildAccountingPostingBody(params: {
   objkey: string;
@@ -178,6 +184,11 @@ export function buildAccountingPostingBody(params: {
     (inv.client_business_name ?? '').toString().trim() ||
     'SIN_REFERENCIA';
 
+  // Detectar COMPINTLNM
+  const aux4 = String((inv as any)?.imputations?.auxiliar4 ?? '').trim();
+  const isCompIntLnm = norm(aux4) === 'COMPINTLNM';
+  const totalFactura = money((inv as any)?.total_amount ?? 0);
+
   // ── SIN PERCEPCIONES
   if (iibbSum === 0) {
     // Agregar IVA_CF0 compuesto cuando hay IVA 21/27 y el compuesto != 0
@@ -185,7 +196,7 @@ export function buildAccountingPostingBody(params: {
     const baseNum = subtotal + (addIvaCf0 ? ivaCf0Composite : 0);
     const baseStr = toDecimalStrFloor(baseNum, 4);
 
-    return {
+    const body: PostingBody = {
       ParentObjkey: objkey,
       Company: company,
       CodeA: codeA,
@@ -218,6 +229,12 @@ export function buildAccountingPostingBody(params: {
       ParallelDivFactor: toDecimalStrFloor(header.ParallelDivFactor ?? 1, 4),
       RequiredString: 'S;S;S;S;S;S;S;S;S;K;K;K;N;',
     };
+
+    // ⬅️ Excepción SOLO para COMPINTLNM: NetCurrAmount = total de la factura
+    if (isCompIntLnm) {
+      body.NetCurrAmount = toDecimalStrFloor(totalFactura, 4);
+    }
+    return body;
   }
 
   // ── CON PERCEPCIONES
@@ -225,7 +242,7 @@ export function buildAccountingPostingBody(params: {
   if (ivaCf0Composite !== 0) baseForAmounts += ivaCf0Composite; // admite negativos
   const baseStr = toDecimalStrFloor(baseForAmounts, 4);
 
-  return {
+  const body: PostingBody = {
     ParentObjkey: objkey,
     Company: company,
     CodeA: codeA,
@@ -258,4 +275,14 @@ export function buildAccountingPostingBody(params: {
     ParallelDivFactor: toDecimalStrFloor(header.ParallelDivFactor ?? 1, 4),
     RequiredString: 'S;S;S;S;S;S;S;S;S;K;K;K;N;',
   };
+
+  // ⬅️ Excepción SOLO para COMPINTLNM: NetCurrAmount = total de la factura
+  if (isCompIntLnm) {
+    body.NetCurrAmount = toDecimalStrFloor(totalFactura, 4);
+    body.CurrAmount = toDecimalStrFloor(totalFactura, 4);
+    body.DomAmount = toDecimalStrFloor(totalFactura, 4);
+    body.DomAmountDebit = toDecimalStrFloor(totalFactura, 4);
+    body.NonDeductTaxCurrAmount = toDecimalStrFloor(totalFactura, 4);
+  }
+  return body;
 }

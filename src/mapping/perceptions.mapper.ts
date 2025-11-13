@@ -4,12 +4,12 @@ import type { IfsMappedInvoice } from "../domain/ifs.type.js";
 
 /** Percepción unificada */
 export type PerceptionItem = {
-  key: string;         // ej: "percepciones_iibb_bs_as" | "iva_27" | "iva_0_bucket"
+  key: string;         // ej: "percepciones_iibb_bs_as" | "iva_27" | "iva_0_bucket" | "percepcion_iva"
   label: string;       // texto legible
   amount: number;      // suma algebraica (puede ser negativo en iva_0_bucket)
   kind: "percepcion" | "vat" | "iva0bucket";
   vatPct?: number;     // solo para VAT
-  vatCode?: string;    // ej IVA_CF27 | IVA_CF0
+  vatCode?: string;    // ej IVA_CF27 | IVA_CF0 | PERC_IVA3
 };
 
 const money = (v: any) => {
@@ -24,6 +24,30 @@ const money = (v: any) => {
   return Number.isFinite(n) ? n : 0;
 };
 
+const norm = (s?: string) =>
+  String(s ?? "")
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "");
+
+/** Normaliza separadores para poder buscar prefijos sin depender de _ / - / espacios */
+const normalizeSeparators = (s?: string) =>
+  norm(s).replace(/[\s_-]+/g, "_");
+
+/** ¿Es una Percepción IVA? (key o label) */
+const isPercepcionIva = (key?: string, label?: string) => {
+  const nk = normalizeSeparators(key);
+  const nl = normalizeSeparators(label);
+  // Claves tipo: "percepcion_iva", "percepcion_iva_rg_2048", etc.
+  if (nk.startsWith("percepcion_iva")) return true;
+  // Labels tipo: "Percepción IVA", "Percepcion IVA RG 2048", etc.
+  if (nl.startsWith("percepcion_iva")) return true;
+  // Compat: algunos podrían venir como "percepciones_iva" en label
+  if (nl.startsWith("percepciones_iva")) return true;
+  return false;
+};
+
 export function extractTaxesArray(inv: XtractInvoice): Array<{ key: string; label: string; amount: number }> {
   const taxes = (inv as any)?.taxes;
   if (!Array.isArray(taxes)) return [];
@@ -36,9 +60,9 @@ export function extractTaxesArray(inv: XtractInvoice): Array<{ key: string; labe
 
 /** Regla de TaxCode a partir del key de percepción */
 export function mapKeyToTaxCode(key: string, ivaPct?: number): string {
-  const k = key.toLowerCase();
+  const k = norm(key);
 
-  // IVA
+  // IVA (VAT)
   if (k === "iva_27") return "IVA_CF27";
   if (k === "iva_21") return "IVA_CF21";
   if (k === "iva_10_5" || k === "iva_105" || k === "iva_10,5") return "IVA_CF10_5";
@@ -49,15 +73,19 @@ export function mapKeyToTaxCode(key: string, ivaPct?: number): string {
   if (k === "percepciones_iibb_bs_as") return "PIB_BACOMPRAS";
   if (k === "percepciones_iibb_caba")  return "PIB_CABACOMPRAS";
 
+  // Percepción IVA específica (nuevo): aceptamos prefijos tipo "percepcion_iva_*"
+  if (normalizeSeparators(key).startsWith("percepcion_iva")) return "PERC_IVA3";
+
   // Fallback genérico
   return "TAX_OTHER";
 }
 
 /** Tipo de impuesto (IFS requiere fijo "Tax") */
 export function deriveDeductiblePct(key: string): number {
-  const k = key.toLowerCase();
+  const k = norm(key);
   if (k.startsWith("iva_") && k !== "iva_0_bucket") return 100; // IVA 27/21/10.5 deducible
   if (k.startsWith("percepciones_")) return 0;                   // percepciones no deducibles
+  if (normalizeSeparators(key).startsWith("percepcion_iva")) return 0; // Percepción IVA no deducible
   if (k === "iva_0_bucket") return 0;                            // bucket IVA 0% no deducible
   return 0;
 }
@@ -66,7 +94,7 @@ export function deriveTaxType(_key: string): "Tax" {
   return "Tax";
 }
 
-/** Construye percepciones a partir del array taxes: IVA explícito + bucket 0 + percepciones_* */
+/** Construye percepciones a partir del array taxes: IVA explícito + bucket 0 + percepciones_* + Percepción IVA */
 export function buildPerceptions(inv: XtractInvoice): PerceptionItem[] {
   const taxes = extractTaxesArray(inv);
   if (taxes.length === 0) return [];
@@ -74,7 +102,7 @@ export function buildPerceptions(inv: XtractInvoice): PerceptionItem[] {
   // 1) IVA explícito
   const vats: PerceptionItem[] = [];
   for (const t of taxes) {
-    const k = t.key.toLowerCase();
+    const k = norm(t.key);
     if (k.startsWith("iva_")) {
       const pct =
         k === "iva_27" ? 27 :
@@ -94,25 +122,32 @@ export function buildPerceptions(inv: XtractInvoice): PerceptionItem[] {
     }
   }
 
-  // 2) Percepciones explícitas
+  // 2) Percepciones explícitas (IIBB, etc.) + Percepción IVA (nuevo)
   const perceps: PerceptionItem[] = [];
   for (const t of taxes) {
-    const k = t.key.toLowerCase();
-    if (k.startsWith("percepciones_")) {
-      perceps.push({
-        key: k,
-        label: t.label || k,
+    const k = norm(t.key);
+    const lbl = norm(t.label);
+
+    const percIva = isPercepcionIva(t.key, t.label);
+    if (k.startsWith("percepciones_") || percIva) {
+      const base = {
+        key: percIva ? "percepcion_iva" : k,
+        label: t.label || (percIva ? "Percepción IVA" : k),
         amount: Math.abs(t.amount),
-        kind: "percepcion",
-      });
+        kind: "percepcion" as const,
+      };
+      // exactOptionalPropertyTypes: incluir vatCode solo si aplica
+      perceps.push(percIva ? { ...base, vatCode: "PERC_IVA3" } : base);
     }
   }
 
   // 3) IVA 0 bucket: suma ALGEBRAICA de los "otros" conceptos
   const othersSum = taxes
     .filter(t => {
-      const kk = t.key.toLowerCase();
-      return !kk.startsWith("iva_") && !kk.startsWith("percepciones_");
+      const kk = norm(t.key);
+      const isPercIva = isPercepcionIva(t.key, t.label);
+      // Excluir IVA_* y percepciones (incluye Percepción IVA por tratarla como percepcion)
+      return !kk.startsWith("iva_") && !kk.startsWith("percepciones_") && !isPercIva;
     })
     .reduce((acc, t) => acc + t.amount, 0);
 
@@ -161,6 +196,7 @@ export function buildRequiredTaxItemPayload(args: {
   // Reglas específicas
   const codeU = (taxCode || "").toUpperCase();
   const isIIBB = codeU === "PIB_BACOMPRAS" || codeU === "PIB_CABACOMPRAS";
+  const isPercIva = codeU === "PERC_IVA3";
   const isVat21 = p.kind === "vat" && p.vatPct === 21;
   const isVat27 = p.kind === "vat" && p.vatPct === 27;
   const isVat0  = codeU === "IVA_CF0" || p.kind === "iva0bucket";
@@ -176,8 +212,8 @@ export function buildRequiredTaxItemPayload(args: {
   let TotalTaxDomAmount = 0;
   let TotalTaxParallelAmount = 0;
 
-  if (isIIBB) {
-    // PIB_* → Solo Total + NonDed = amount; Tax* = 0
+  if (isIIBB || isPercIva) {
+    // Percepciones (IIBB y Percepción IVA) → no deducibles
     TotalTaxCurrAmount = amount;
     TotalTaxDomAmount = amount;
     TotalTaxParallelAmount = 0;
@@ -189,7 +225,7 @@ export function buildRequiredTaxItemPayload(args: {
     TaxDomAmount = 0;
     TaxParallelAmount = 0;
   } else if (isVat21 || isVat27) {
-    // IVA 21/27 → Total, TaxCurr, TaxDom = amount; Parallel = 0; NonDed = 0
+    // IVA 21/27 → deducible
     TotalTaxCurrAmount = amount;
     TotalTaxDomAmount = amount;
     TotalTaxParallelAmount = 0;
@@ -201,13 +237,12 @@ export function buildRequiredTaxItemPayload(args: {
     NonDedTaxCurrAmount = 0;
     NonDedTaxDomAmount = 0;
   } else if (isVat0) {
-    // IVA 0 (bucket) → Total y Dom = amount; Parallel = 0; NonDed = amount;
-    // ❗ Ajuste solicitado: TaxCurrAmount = 0 (antes era = amount)
+    // IVA 0 (bucket) → Total/DOM y NonDed = amount; TaxCurr=0
     TotalTaxCurrAmount = amount;
     TotalTaxDomAmount = amount;
     TotalTaxParallelAmount = 0;
 
-    TaxCurrAmount = 0;      // ← cambio solicitado
+    TaxCurrAmount = 0;
     TaxDomAmount = amount;
     TaxParallelAmount = 0;
 

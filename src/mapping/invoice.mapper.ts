@@ -4,12 +4,29 @@ import customParseFormat from 'dayjs/plugin/customParseFormat.js';
 dayjs.extend(customParseFormat);
 
 import type { XtractInvoice } from '../domain/xtract.types.js';
-import type { IfsMappedInvoice, IfsCurrencyRate, IfsInvoiceRecipient } from '../domain/ifs.type.js';
+import type {
+  IfsMappedInvoice,
+  IfsCurrencyRate,
+  IfsInvoiceRecipient,
+} from '../domain/ifs.type.js';
 import { rules } from './rules.js';
 import { calcIVAFromBase, calcIVADesdeTotalConIVA, round } from '../utils/math.js';
 
 const ISO = 'YYYY-MM-DD';
 
+export type PurchaseOrderInfo = {
+  OrderNo: string;
+  Company: string;
+  VendorNo: string;
+  PayTermId: string;
+  Objstate?: string | null;
+  CurrencyCode?: string | null;
+  VendorName?: string | null;
+};
+
+// ───────────────────────────────────────────────────────────────────────────────
+// Utils
+// ───────────────────────────────────────────────────────────────────────────────
 function parseToIso(d?: string | Date | null): string | undefined {
   if (!d) return undefined;
   if (typeof d === 'string') {
@@ -30,7 +47,6 @@ const toNumber = (n: any): number => {
   return Number.isFinite(v) ? v : 0;
 };
 
-// Parser robusto de montos (soporta signos y formatos locales)
 function parseMoney(raw: unknown): number {
   if (raw === null || raw === undefined) return 0;
   if (typeof raw === 'number') return Number.isFinite(raw) ? raw : 0;
@@ -38,7 +54,6 @@ function parseMoney(raw: unknown): number {
   let s = String(raw).trim();
   if (!s) return 0;
 
-  // EU/AR: -1.234.567,89
   const euLike = /^-?\d{1,3}(\.\d{3})+(,\d+)?$/;
   if (euLike.test(s)) {
     s = s.replace(/\./g, '').replace(',', '.');
@@ -46,7 +61,6 @@ function parseMoney(raw: unknown): number {
     return Number.isFinite(n) ? n : 0;
   }
 
-  // US: -1,234,567.89
   const usThousands = /^-?\d{1,3}(,\d{3})+(\.\d+)?$/;
   if (usThousands.test(s)) {
     s = s.replace(/,/g, '');
@@ -155,13 +169,6 @@ function sumNonVatTaxes(inv: XtractInvoice): number {
   return Number(total.toFixed(2));
 }
 
-function hasVat0(inv: XtractInvoice): boolean {
-  return pickIva0Amount(inv) !== 0;
-}
-function hasVat21or27(inv: XtractInvoice): boolean {
-  return pickIva21Amount(inv) !== 0 || pickIva27Amount(inv) !== 0;
-}
-
 function computeAmounts(inv: XtractInvoice, ivaPct: number) {
   const totalDoc = inv.total_amount ?? 0;
   const subtotalFromExtras = inv.extras?.subtotal_sin_iva
@@ -202,15 +209,43 @@ function computeAmounts(inv: XtractInvoice, ivaPct: number) {
   return { net, iva, taxLines, tot: Number(totalDoc) || 0 };
 }
 
+function norm(v?: string | null) {
+  return String(v ?? '').replace(/[\s_]+/g, '').toUpperCase();
+}
+
+// Detectar OC en varias ubicaciones habituales
+function getOcRaw(inv: XtractInvoice): string {
+  const cands = [
+    (inv as any)?.orden_de_compra,
+    (inv as any)?.extras?.orden_de_compra,
+    (inv as any)?.extras?.oc,
+    (inv as any)?.purchase_order,
+    (inv as any)?.extras?.purchase_order,
+    (inv as any)?.imputations?.auxiliar5,
+  ];
+  const v = cands.find(x => x !== undefined && x !== null && String(x).trim() !== '');
+  return String(v ?? '').trim();
+}
+
+/** Normaliza el número de OC: deja solo dígitos y remueve ceros a la izquierda */
+function normalizeOcNumber(raw: string): string {
+  const digits = String(raw || '').replace(/\D+/g, '');
+  return digits.replace(/^0+/, '') || digits;
+}
+
+// ───────────────────────────────────────────────────────────────────────────────
+// Mapper principal
+// ───────────────────────────────────────────────────────────────────────────────
 export function mapXtractToIFS(params: {
   inv: XtractInvoice;
   rate: IfsCurrencyRate | null;
-  recipient: IfsInvoiceRecipient | null;
+  recipient: IfsInvoiceRecipient | null; // ← Debe venir del API correcto
   ivaPct: number;
-  montoEsNeto: boolean; // compat
+  montoEsNeto: boolean;
   company: string;
+  poRef?: PurchaseOrderInfo | null;       // ← Datos de OC (Company/VendorNo/PayTerm)
 }): IfsMappedInvoice {
-  const { inv, rate, recipient, ivaPct, company } = params;
+  const { inv, rate, recipient, ivaPct, company, poRef } = params;
 
   const invoiceDate = parseIsoOrToday(inv.date);
   const dueDate = parseIsoOrToday(inv.due_date);
@@ -220,12 +255,9 @@ export function mapXtractToIFS(params: {
 
   const { net } = computeAmounts(inv, ivaPct);
 
-  // Series / Type / No desde rules
   const series = rules.SeriesId(inv).SeriesId;
   const invoiceType = rules.InvoiceType(inv).InvoiceType;
   const invNo = rules.InvoiceNo(inv).InvoiceNo;
-
-  const identityFromAux = (inv.imputations?.auxiliar6 ?? '').toString().trim();
 
   const currency = rules.Currency(inv).Currency;
   const language = rules.LanguageCode().LanguageCode;
@@ -236,7 +268,6 @@ export function mapXtractToIFS(params: {
 
   const currRate = rate?.CurrRate ?? 1;
   const divFactor = rate?.DivFactor ?? 1;
-  // ↑ si ya tenés ParallelCurrRate/ParallelDivFactor en el tipo, dejalo como estaba:
   const parallelRate = rate?.ParallelCurrRate ?? 0;
   const parallelDiv = rate?.ParallelDivFactor ?? 1;
 
@@ -249,83 +280,111 @@ export function mapXtractToIFS(params: {
 
   const operationalKey = inv.extras?.subtype ?? 'A';
 
-  const payTermId = (recipient?.PayTermId ?? '').toString().trim();
-
-  const invoiceRecipient = (
-    recipient?.InvoiceRecipient ??
-    inv.provider_tax_id ??
-    inv.client_tax_id ??
-    ''
-  ).toString().trim();
-
-  const accountingYear = Number(invoiceDate.slice(0, 4));
-  const accountingPeriod = Number(invoiceDate.slice(5, 7));
-
-  // Totales desde Xtract
   const invTotalAmount = parseMoney(inv.total_amount ?? 0);
 
-  // IVA explícito
   const iva27Amt = pickIva27Amount(inv);
   const iva21Amt = pickIva21Amount(inv);
   const iva0Amt  = pickIva0Amount(inv);
 
-  // Percepciones
   const hasIibb = hasIibbPerceptions(inv);
   const { sum: iibbSum } = pickIibbAmounts(inv);
 
-  // Sumas auxiliares
   const ivaTotalExceptZero = sumAllIvaExceptZero(inv);
-  const iva0Bucket = sumIva0BucketOthers(inv); // algebraico (no-IVA / no-percepciones)
+  const iva0Bucket = sumIva0BucketOthers(inv);
   const nonVatTaxes = sumNonVatTaxes(inv);
 
-  // Neto ↔ header default
-  const invActualNetSameAsActualNet = net;
+  const aux4 = String((inv as any)?.imputations?.auxiliar4 ?? '').trim();
+  const isCompIntLnm = norm(aux4) === 'COMPINTLNM';
 
-  // “IVA 0 efectivo”: explícito si viene, si no tomá el bucket
-  const iva0Effective = (iva0Amt !== 0 ? iva0Amt : iva0Bucket);
-
-  // Caso MIXTO: coexisten IVA 21/27 y “IVA 0 efectivo”
-  const isMixedVat = (iva21Amt !== 0 || iva27Amt !== 0) && (iva0Effective !== 0);
-
-  // Montos del header
   let header_InvVatCurrAmt: number;
   let header_InvActualNetCurrAmt: number;
   let header_InvGrossCurrAmt: number;
 
-  if (isMixedVat) {
-    // InvVatCurrAmt = IVA alto + IVA 0 efectivo
+  const invActualNetSameAsActualNet = net;
+  const iva0Effective = (iva0Amt !== 0 ? iva0Amt : iva0Bucket);
+  const isMixedVat = (iva21Amt !== 0 || iva27Amt !== 0) && (iva0Effective !== 0);
+
+  if (isCompIntLnm) {
+    header_InvVatCurrAmt       = 0;
+    header_InvActualNetCurrAmt = invTotalAmount;
+    header_InvGrossCurrAmt     = invTotalAmount;
+  } else if (isMixedVat) {
     const ivaHigh = Number((iva21Amt + iva27Amt).toFixed(2));
     header_InvVatCurrAmt = Number((ivaHigh + iva0Effective).toFixed(2));
-
-    // InvActualNetCurrAmt = subtotal_sin_iva
     const subtotalFromExtras = parseMoney(inv.extras?.subtotal_sin_iva ?? 0);
     header_InvActualNetCurrAmt = subtotalFromExtras || invActualNetSameAsActualNet;
-
-    // InvGrossCurrAmt = total_amount (sin limpiar)
     header_InvGrossCurrAmt = invTotalAmount;
   } else {
-    // Lógica ya probada:
-    // - Con percepciones: IVA_except_0 + |IIBB| + bucket IVA0
-    // - Sin percepciones: IVA 21 (fallback original)
     header_InvVatCurrAmt = hasIibb
       ? Number((ivaTotalExceptZero + iibbSum + iva0Bucket).toFixed(2))
       : iva21Amt;
 
     header_InvActualNetCurrAmt = invActualNetSameAsActualNet;
 
-    // Si hay no-IVA/percepciones, limpiamos el bruto para no duplicar con TaxItems
     const grossWithoutPerceptions = Number((invTotalAmount - nonVatTaxes).toFixed(2));
     header_InvGrossCurrAmt = (hasIibb || nonVatTaxes !== 0)
       ? grossWithoutPerceptions
       : invTotalAmount;
   }
 
-  const vendorNo = inv.provider_tax_id ?? inv.client_tax_id ?? '';
+  const ocRaw = getOcRaw(inv);
+  const hasOC = !!ocRaw;
+  const ocNormalized = hasOC ? normalizeOcNumber(ocRaw) : '';
+
+  let headerCompany =
+    String(company ?? '').trim() ||
+    String((inv as any)?.extras?.company ?? '').trim() ||
+    String((inv as any)?.company ?? '').trim();
+
+  let headerVendorNo = (inv.provider_tax_id ?? inv.client_tax_id ?? '').toString().trim();
+
+  let headerPayTermId = (recipient?.PayTermId ?? '').toString().trim();
+
+  const identityByRules = (rules.Identity(inv).Identity ?? '').toString().trim();
+  const identityFromRecipient = (recipient as any)?.SupplierId
+    ? String((recipient as any).SupplierId).trim()
+    : '';
+  let identityForHeader =
+    identityByRules ||
+    identityFromRecipient ||
+    (inv.imputations?.auxiliar6 ?? '').toString().trim();
+
+  if (hasOC && poRef && poRef.OrderNo) {
+    const poCompany   = String(poRef.Company ?? '').trim();
+    const poVendorNo  = String(poRef.VendorNo ?? '').trim();
+    const poPayTermId = String(poRef.PayTermId ?? '').trim();
+
+    if (poCompany) headerCompany = poCompany;
+    if (poVendorNo) {
+      identityForHeader = poVendorNo;   // Identity en IFS para OC = VendorNo
+      headerVendorNo    = poVendorNo;   // VendorNo en header = VendorNo OC
+    }
+    if (poPayTermId !== '') headerPayTermId = poPayTermId;
+  }
+
+  if (!headerCompany) {
+    headerCompany =
+      String(company ?? '').trim() ||
+      String((inv as any)?.extras?.company ?? '').trim() ||
+      String((inv as any)?.company ?? '').trim();
+  }
+  if (!identityForHeader) {
+    identityForHeader =
+      identityByRules ||
+      identityFromRecipient ||
+      (inv.imputations?.auxiliar6 ?? '').toString().trim();
+  }
+
+  const vatCurrAmountCompat = isCompIntLnm ? 0 : pickIva27Amount(inv);
+  const totalTaxCurrAmountCompat = isCompIntLnm ? 0 : pickIva27Amount(inv);
+
+  // ✅ InvoiceRecipient: SOLO desde API (param `recipient`) — si no vino, mandamos vacío.
+  const invoiceRecipientStrict = String(recipient?.InvoiceRecipient ?? '').trim();
 
   const base: any = {
     ObjCreatedBy: 'XTRACT',
-    Company: company,
-    Identity: identityFromAux,
+    Company: headerCompany,
+    Identity: identityForHeader,
     PartyType: 'Supplier',
 
     SeriesId: series,
@@ -341,28 +400,30 @@ export function mapXtractToIFS(params: {
     InvoiceType: invoiceType,
     LanguageCode: language,
 
-    // Montos del header
     InvActualNetCurrAmt: header_InvActualNetCurrAmt,
     InvVatCurrAmt:       header_InvVatCurrAmt,
-    VatCurrAmount:       iva27Amt,
-    TotalTaxCurrAmount:  iva27Amt,
+
+    VatCurrAmount:       vatCurrAmountCompat,
+    TotalTaxCurrAmount:  totalTaxCurrAmountCompat,
+
     ActualNetCurrAmount: header_InvActualNetCurrAmt,
     NetCurrAmount:       header_InvActualNetCurrAmt,
 
     Currency: currency,
     NcfReference: ncfRef,
     PayTermBaseDate: payTermBaseDate,
-    InvoiceRecipient: invoiceRecipient,
 
-    ParallelCurrRate: parallelRate,
-    ParallelDivFactor: parallelDiv,
+    // ← estrictamente del API (o vacío)
+    InvoiceRecipient: invoiceRecipientStrict,
 
-    OperationalKey: operationalKey,
+    ParallelCurrRate: rate?.ParallelCurrRate ?? 0,
+    ParallelDivFactor: rate?.ParallelDivFactor ?? 1,
+
+    OperationalKey: 'A',
 
     CCaeNo: caeNo,
     CCaeDueDate: caeDue,
 
-    // Bruto según escenario
     InvGrossCurrAmt: header_InvGrossCurrAmt,
     GrossCurrAmount: header_InvGrossCurrAmt,
     SumCurrAmount:   header_InvGrossCurrAmt,
@@ -370,15 +431,21 @@ export function mapXtractToIFS(params: {
     AuthId: '*',
     AmountMethod: '2',
 
-    AccountingYear: accountingYear,
-    AccountingPeriod: accountingPeriod,
+    AccountingYear: Number(invoiceDate.slice(0, 4)),
+    AccountingPeriod: Number(invoiceDate.slice(5, 7)),
 
-    VendorNo: vendorNo,
+    VendorNo: headerVendorNo,
     TaxCurrRate: 1,
-    UserId: 'XTRACT',
+    UserId: userId,
   };
 
-  if (payTermId) base.PayTermId = payTermId;
+  if (headerPayTermId !== undefined && headerPayTermId !== null && String(headerPayTermId).trim() !== '') {
+    base.PayTermId = headerPayTermId;
+  }
+
+  if (hasOC && ocNormalized) {
+    base.PoRefNumber = ocNormalized;
+  }
 
   return base as IfsMappedInvoice;
 }

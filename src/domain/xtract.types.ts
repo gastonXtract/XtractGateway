@@ -1,5 +1,3 @@
-// src/domain/xtract.types.ts
-
 export interface XtractInvoice {
   id: number;
   currency: string;           // "ARS"
@@ -11,6 +9,7 @@ export interface XtractInvoice {
   client_tax_id?: string;
   provider_business_name?: string;
   provider_tax_id?: string;
+  orden_de_compra: string;
 
   number?: string;
 

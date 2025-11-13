@@ -30,17 +30,17 @@ export async function getInvoiceMappedForIFS(req: Request, res: Response) {
     const input = {
       invoiceId: id,
       ...(company ? { companyOverride: company } : {}),
-      ...(typeof ivaPct === 'number' ? { ivaPctOverride: ivaPct } : {}),
-      ...(typeof montoEsNeto === 'boolean' ? { montoEsNetoOverride: montoEsNeto } : {}),
+      ...(typeof ivaPct === "number" ? { ivaPctOverride: ivaPct } : {}),
+      ...(typeof montoEsNeto === "boolean" ? { montoEsNetoOverride: montoEsNeto } : {}),
     };
 
     const result = await processInvoiceNoPO(input as any);
     return res.status(200).json(result);
   } catch (err: any) {
-    logger.error({ err }, 'Error in GET /invoices/:id/ifs');
+    logger.error({ err: err?.message, stack: err?.stack }, "Error in GET /invoices/:id/ifs");
     return res.status(400).json({
-      error: 'BAD_REQUEST',
-      message: err?.message ?? 'Invalid input or processing error',
+      error: "BAD_REQUEST",
+      message: err?.message ?? "Invalid input or processing error",
     });
   }
 }

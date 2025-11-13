@@ -12,7 +12,7 @@ type BatchItemResult = {
   ifsInvoiceId?: number;     // InvoiceId (value) que devuelve finishInvoice
   company?: string;          // Compañía determinada
   identity?: string;         // Supplier Identity
-  contabStatus?: number;     // HTTP status de la contabilización
+  contabStatus?: number | null; // ← puede ser null en flujo CON OC (sin contab)
   xtractAccounted?: string;  // "completed" | "with_errors"
   status: "success" | "error";
   error?: string;
@@ -61,8 +61,8 @@ export async function batchSubmitWithPerceptionsPdfAndContab(
         ifsInvoiceId: Number(r.invoiceIdValue),
         company,
         identity: r.identity,
-        contabStatus: r.contabStatus,
-        xtractAccounted: r.xtractAccounted, // "completed"
+        contabStatus: r.contabStatus ?? null,   // ← compatible con el tipo
+        xtractAccounted: r.xtractAccounted,     // "completed"
         status: "success",
       });
     } catch (err: any) {
