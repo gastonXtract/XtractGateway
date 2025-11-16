@@ -38,6 +38,7 @@ export interface XtractInvoice {
     auxiliar4?: string;       // "FAP" / etc (SeriesId)
     auxiliar5?: string;
     auxiliar6?: string;       // Identity
+    auxiliar8?: string;
     countable_account?: string;
   } | null;
 

@@ -11,7 +11,7 @@ import { getInvoiceRecipient } from "../services/ifs/supplierAnalysisClient.js";
 import { determineCompany, rules } from "../mapping/rules.js";
 import { env } from "../config/env.js";
 import { mapXtractToIFS } from "../mapping/invoice.mapper.js";
-import { buildIfsInvoiceLine } from "../mapping/line.mapper.js";
+import { buildIfsInvoiceLine, resolveVatFromXtractTaxes } from "../mapping/line.mapper.js";
 import {
   createVirtualInvoice,
   updateVirtualInvoice,
@@ -395,36 +395,26 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
       (header as any).GrossCurrAmount ??
       (toNumber(header.InvActualNetCurrAmt) + toNumber(header.InvVatCurrAmt));
 
-    // Base VAT para la línea
-    let baseVatCode = "IVA_CF0";
-    let vatPct = 0;
-    let baseVatAmount = 0;
+    // Resolver IVA desde taxes de Xtract (soporta iva_105 → IVACF_10.5)
+    const taxesArr = Array.isArray((inv as any).taxes) ? (inv as any).taxes : [];
+    const { code: resolvedVatCode, pct: resolvedVatPct, amount: resolvedVatAmount } =
+      resolveVatFromXtractTaxes(taxesArr);
+
+    // Base de línea por defecto
     let netForLine = toNumber(header.NetCurrAmount);
+    let vatCodeForLine = resolvedVatCode;
+    let vatPctForLine = resolvedVatPct;
+    let vatAmountForLine = resolvedVatAmount;
+    let totalTaxForLine = resolvedVatAmount;
 
-    const isCompInt = isCompIntLnm; // misma regla
-
+    const isCompInt = isCompIntLnm;
     if (isCompInt) {
       // Línea única IMPTR (toma bruto)
-      baseVatCode = "IMPTR";
-      vatPct = 0;
-      baseVatAmount = 0;
+      vatCodeForLine = "IMPTR";
+      vatPctForLine = 0;
+      vatAmountForLine = 0;
+      totalTaxForLine = 0;
       netForLine = toNumber(headerGross);
-    } else {
-      const taxesArr = Array.isArray((inv as any).taxes) ? (inv as any).taxes : [];
-      const vat = taxesArr.find((t: any) => String(t?.key ?? "").toLowerCase().startsWith("iva_"));
-      vatPct = (() => {
-        const k = String(vat?.key ?? "").toLowerCase();
-        if (k === "iva_27") return 27;
-        if (k === "iva_21") return 21;
-        if (k.includes("10")) return 10.5;
-        return 0;
-      })();
-      baseVatCode =
-        vatPct === 27 ? "IVA_CF27" :
-        vatPct === 21 ? "IVA_CF21" :
-        vatPct === 10.5 ? "IVA_CF10_5" : "IVA_CF0";
-      baseVatAmount = toNumber(vat?.amount ?? 0);
-      netForLine = toNumber(header.NetCurrAmount);
     }
 
     // 2) Crear línea base (siempre, tanto con OC como sin OC)
@@ -432,16 +422,19 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
       objkey,
       header,
       {
-        vatCode: baseVatCode,
-        vatPercentage: vatPct,
-        vatAmountOverride: isCompInt ? 0 : baseVatAmount,
-        totalTaxAmountOverride: isCompInt ? 0 : baseVatAmount,
+        vatCode: vatCodeForLine,                // p.ej. IVACF_10.5
+        vatPercentage: vatPctForLine,          // p.ej. 10.5
+        vatAmountOverride: vatAmountForLine,   // monto IVA
+        totalTaxAmountOverride: totalTaxForLine, // otros impuestos (percepciones en IVA_CF0)
         netAmountOverride: netForLine,
         description: isCompInt
           ? "COMPINT LNM - línea única IMPTR (monto total)"
-          : vatPct
-            ? `Línea base percepciones (IVA ${vatPct}%)`
+          : vatPctForLine
+            ? `Línea base percepciones (IVA ${vatPctForLine}%)`
             : "Línea base percepciones (IVA 0%)",
+        // ⇒ seteo de CPurchaseType: auxiliar8 si HAY OC, "02" si NO OC (el builder lo resuelve)
+        hasOC,
+        cpurchaseTypeFromAux8: String(inv?.imputations?.auxiliar8 ?? "").trim(),
       }
     );
 
@@ -453,9 +446,9 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
         objkey,
         lineStatus: rLine.status,
         lineObjkey,
-        baseVatCode,
-        baseVatPct: vatPct,
-        baseVatAmount,
+        vatCodeForLine,
+        vatPctForLine,
+        vatAmountForLine,
         netForLine,
         isCompIntLnm: isCompInt,
       },
@@ -607,10 +600,9 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
     }
 
     // ========= FLUJO SIN OC =========
-    // (igual que antes)
 
     // Postings
-    const optionalVatCode = isCompInt ? "IMPTR" : (baseVatCode || "IVA_CF0");
+    const optionalVatCode = isCompInt ? "IMPTR" : (vatCodeForLine || "IVA_CF0");
     const postingJson = buildAccountingPostingBody({ objkey, header, inv, optionalVatCode });
 
     const { status: postingsStatus, data: postingsResp, ok: batchOk, okDetails } =

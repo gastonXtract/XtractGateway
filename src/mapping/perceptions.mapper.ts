@@ -65,7 +65,7 @@ export function mapKeyToTaxCode(key: string, ivaPct?: number): string {
   // IVA (VAT)
   if (k === "iva_27") return "IVA_CF27";
   if (k === "iva_21") return "IVA_CF21";
-  if (k === "iva_10_5" || k === "iva_105" || k === "iva_10,5") return "IVA_CF10_5";
+  if (k === "iva_10_5" || k === "iva_105" || k === "iva_10,5") return "IVA_CF10.5";
   if (k === "iva_0" || k === "iva_0_bucket" || ivaPct === 0) return "IVA_CF0";
   if (k.startsWith("iva_") && typeof ivaPct === "number") return `IVA_CF${String(ivaPct).replace(".", "_")}`;
 
