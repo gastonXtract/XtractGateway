@@ -88,8 +88,8 @@ function sumTaxLines(inv: XtractInvoice): number {
 function pickTaxAmount(inv: XtractInvoice, keys: string[]): number {
   const taxes = (inv as any)?.taxes;
   if (!Array.isArray(taxes)) return 0;
-  const norm = (k: any) => String(k ?? '').trim().toLowerCase().replace(/\s+/g, '');
-  const hit = taxes.find((t: any) => keys.includes(norm(t?.key)));
+  const normKey = (k: any) => String(k ?? '').trim().toLowerCase().replace(/\s+/g, '');
+  const hit = taxes.find((t: any) => keys.includes(normKey(t?.key)));
   return parseMoney(hit?.amount);
 }
 
@@ -261,7 +261,10 @@ export function mapXtractToIFS(params: {
 
   const currency = rules.Currency(inv).Currency;
   const language = rules.LanguageCode().LanguageCode;
-  const ncfRef = rules.NcfReference(inv).NcfReference;
+
+  // ⚠️ NcfReference limitado a 40 caracteres
+  const rawNcfRef = rules.NcfReference(inv).NcfReference;
+  const ncfRef = String(rawNcfRef ?? '').trim().slice(0, 40);
 
   const creator = 'MAN_SUPP_INVOICE_API';
   const userId = 'XTRACT';
@@ -410,7 +413,7 @@ export function mapXtractToIFS(params: {
     NetCurrAmount:       header_InvActualNetCurrAmt,
 
     Currency: currency,
-    NcfReference: ncfRef,
+    NcfReference: ncfRef,           // ← ya viene limitado a 40 chars
     PayTermBaseDate: payTermBaseDate,
 
     // ← estrictamente del API (o vacío)
@@ -421,7 +424,7 @@ export function mapXtractToIFS(params: {
 
     OperationalKey: 'A',
 
-    CCaeNo: caeNo,
+    CCaeNo: isCompIntLnm ? '0' : caeNo,
     CCaeDueDate: caeDue,
 
     InvGrossCurrAmt: header_InvGrossCurrAmt,

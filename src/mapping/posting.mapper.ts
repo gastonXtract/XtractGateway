@@ -27,10 +27,15 @@ function money(raw: unknown): number {
   return Number.isFinite(n) ? n : 0;
 }
 
-// ✅ Una sola imputación
+// ✅ Una sola imputación “genérica” (factura / proveedor)
 function getFirstImputations(inv: XtractInvoice): any {
-  const norm = (v: any) => Array.isArray(v) ? (v[0] ?? undefined) : (typeof v === 'object' ? v : undefined);
-  return norm((inv as any).imputations) ?? norm((inv as any)?.provider?.imputations) ?? {};
+  const norm = (v: any) =>
+    Array.isArray(v) ? (v[0] ?? undefined) : (typeof v === 'object' ? v : undefined);
+  return (
+    norm((inv as any).imputations) ??
+    norm((inv as any)?.provider?.imputations) ??
+    {}
+  );
 }
 
 function getSubtotalSinIva(inv: XtractInvoice): number {
@@ -47,7 +52,9 @@ type TaxEntry = { key?: unknown; amount?: unknown };
 
 // SUMA percepciones IIBB CABA + Bs.As. (solo percepciones)
 function sumIibbPerceptions(inv: XtractInvoice): number {
-  const taxes: TaxEntry[] = Array.isArray((inv as any)?.taxes) ? ((inv as any).taxes as TaxEntry[]) : [];
+  const taxes: TaxEntry[] = Array.isArray((inv as any)?.taxes)
+    ? ((inv as any).taxes as TaxEntry[])
+    : [];
   const keys = new Set(['percepciones_iibb_caba', 'percepciones_iibb_bs_as']);
   let total = 0;
   for (const t of taxes) {
@@ -64,12 +71,20 @@ function sumIibbPerceptions(inv: XtractInvoice): number {
  * Admite montos negativos (ajustes).
  */
 function getCompositeIvaCf0Amount(inv: XtractInvoice): number {
-  const taxes: TaxEntry[] = Array.isArray((inv as any)?.taxes) ? ((inv as any).taxes as TaxEntry[]) : [];
+  const taxes: TaxEntry[] = Array.isArray((inv as any)?.taxes)
+    ? ((inv as any).taxes as TaxEntry[])
+    : [];
   let total = 0;
   for (const t of taxes) {
     const k = String(t?.key ?? '').trim().toLowerCase().replace(/\s+/g, '');
     const isPerception = k.startsWith('percepciones'); // p.ej., percepciones_iibb_caba
-    const isVat21or27 = k === 'iva_21' || k === 'iva21' || k === 'iva%21' || k === 'iva_27' || k === 'iva27' || k === 'iva%27';
+    const isVat21or27 =
+      k === 'iva_21' ||
+      k === 'iva21' ||
+      k === 'iva%21' ||
+      k === 'iva_27' ||
+      k === 'iva27' ||
+      k === 'iva%27';
     if (!isPerception && !isVat21or27) {
       total += money(t?.amount ?? 0); // puede ser negativo
     }
@@ -79,24 +94,69 @@ function getCompositeIvaCf0Amount(inv: XtractInvoice): number {
 
 // Detectores de IVA 0 y 21/27
 function hasVat0(inv: XtractInvoice): boolean {
-  const taxes: TaxEntry[] = Array.isArray((inv as any)?.taxes) ? ((inv as any).taxes as TaxEntry[]) : [];
+  const taxes: TaxEntry[] = Array.isArray((inv as any)?.taxes)
+    ? ((inv as any).taxes as TaxEntry[])
+    : [];
   return taxes.some((t: TaxEntry) => {
     const k = String(t?.key ?? '').trim().toLowerCase().replace(/\s+/g, '');
     // variantes comunes detectadas en fuentes
-    return k === 'iva_0' || k === 'iva0' || k === 'ivacf0' || k === 'iva_cf0' || k === 'iva%0';
+    return (
+      k === 'iva_0' ||
+      k === 'iva0' ||
+      k === 'ivacf0' ||
+      k === 'iva_cf0' ||
+      k === 'iva%0'
+    );
   });
 }
 
 function hasVat21or27(inv: XtractInvoice): boolean {
-  const taxes: TaxEntry[] = Array.isArray((inv as any)?.taxes) ? ((inv as any).taxes as TaxEntry[]) : [];
+  const taxes: TaxEntry[] = Array.isArray((inv as any)?.taxes)
+    ? ((inv as any).taxes as TaxEntry[])
+    : [];
   return taxes.some((t: TaxEntry) => {
     const k = String(t?.key ?? '').trim().toLowerCase().replace(/\s+/g, '');
-    return k === 'iva_21' || k === 'iva21' || k === 'iva%21' || k === 'iva_27' || k === 'iva27' || k === 'iva%27';
+    return (
+      k === 'iva_21' ||
+      k === 'iva21' ||
+      k === 'iva%21' ||
+      k === 'iva_27' ||
+      k === 'iva27' ||
+      k === 'iva%27'
+    );
   });
 }
 
 function norm(s?: string | null) {
   return String(s ?? '').replace(/[\s_]+/g, '').toUpperCase();
+}
+
+// 🔹 Busca el producto correspondiente a las imputaciones + monto y devuelve su descripción
+function getProductDescriptionForImps(
+  inv: XtractInvoice,
+  imps: any,
+  itemAmount?: number,
+): string {
+  const products: any[] = Array.isArray((inv as any).products)
+    ? ((inv as any).products as any[])
+    : [];
+
+  if (!products.length || itemAmount === undefined) return '';
+
+  const targetAmount = money(itemAmount);
+
+  const matched = products.find(p => {
+    const pImps = p.imputations || {};
+    return (
+      money(p.amount) === targetAmount &&
+      String(pImps.auxiliar1 ?? '') === String(imps.auxiliar1 ?? '') &&
+      String(pImps.auxiliar2 ?? '') === String(imps.auxiliar2 ?? '') &&
+      String(pImps.auxiliar3 ?? '') === String(imps.auxiliar3 ?? '') &&
+      String(pImps.countable_account ?? '') === String(imps.countable_account ?? '')
+    );
+  });
+
+  return (matched?.description ?? '').toString().trim();
 }
 
 // ───────────────────────────────────────────────────────────────────────────────
@@ -139,62 +199,66 @@ type PostingBody = {
 };
 
 // ───────────────────────────────────────────────────────────────────────────────
-// Builder principal: **UNA sola línea contable**
+// Builder principal
 // ───────────────────────────────────────────────────────────────────────────────
-/**
- * Reglas:
- * - Si NO hay percepciones:
- *      base = subtotal_sin_iva
- *      y si coexisten (IVA 21 o 27) **y** (ivaCf0Composite !== 0)
- *      ⇒ base += ivaCf0Composite
- *      NonDeductTaxCurrAmount = 0
- * - Si hay percepciones:
- *      base = subtotal_sin_iva + SUM(percepciones) + ivaCf0Composite (si ≠ 0)
- * - NetCurrAmount = total_sin_iva (fallback a subtotal_sin_iva)
- * - ThirdAmount / ThirdAmountDebit = "0"
- * - LineRef = "1"
- *
- * 🔸 Excepción SOLO para COMPINTLNM:
- *   - NetCurrAmount = TOTAL DE LA FACTURA (inv.total_amount)
- */
+
 export function buildAccountingPostingBody(params: {
   objkey: string;
   header: IfsMappedInvoice;
   inv: XtractInvoice;
   optionalVatCode?: string;
+  /** Monto específico de la línea (p.ej. amount del producto) */
+  itemAmount?: number;
+  /** Imputaciones específicas (p.ej. imputations del producto) */
+  itemImputations?: any;
+  /** LineRef explícito (1, 2, 3, ...) */
+  lineRef?: string;
 }): PostingBody {
-  const { objkey, header, inv, optionalVatCode } = params;
+  const { objkey, header, inv, optionalVatCode, itemAmount, itemImputations, lineRef } = params;
 
-  const imps: any = getFirstImputations(inv);
+  // Imputaciones: si viene itemImputations (producto), usamos eso; si no, la lógica anterior
+  const imps: any = itemImputations ?? getFirstImputations(inv);
 
-  const company  = String(imps.auxiliar3 ?? header.Company ?? '').trim();
-  const codeA    = String(imps.countable_account ?? '').trim();
-  const codeB    = String(imps.auxiliar1 ?? '').trim();
-  const codeC    = String(imps.auxiliar2 ?? '').trim();
+  const company = String(imps.auxiliar3 ?? header.Company ?? '').trim();
+  const codeA = String(imps.countable_account ?? '').trim();
+  const codeB = String(imps.auxiliar1 ?? '').trim();
+  const codeC = String(imps.auxiliar2 ?? '').trim();
   const identity = String(imps.auxiliar6 ?? header.Identity ?? '').trim();
 
-  const subtotal        = getSubtotalSinIva(inv);
-  const totalSinIva     = getTotalSinIva(inv);
-  const iibbSum         = sumIibbPerceptions(inv);
+  const subtotal = getSubtotalSinIva(inv);
+  const totalSinIva = getTotalSinIva(inv);
+  const iibbSum = sumIibbPerceptions(inv);
   const ivaCf0Composite = getCompositeIvaCf0Amount(inv);
 
-  const text =
-    (header.NcfReference ?? '').toString().trim() ||
-    (inv.provider_business_name ?? '').toString().trim() ||
-    (inv.client_business_name ?? '').toString().trim() ||
-    'SIN_REFERENCIA';
-
-  // Detectar COMPINTLNM
+  // Detectar COMPINTLNM a nivel factura (como antes)
   const aux4 = String((inv as any)?.imputations?.auxiliar4 ?? '').trim();
   const isCompIntLnm = norm(aux4) === 'COMPINTLNM';
   const totalFactura = money((inv as any)?.total_amount ?? 0);
 
-  // ── SIN PERCEPCIONES
-  if (iibbSum === 0) {
-    // Agregar IVA_CF0 compuesto cuando hay IVA 21/27 y el compuesto != 0
-    const addIvaCf0 = hasVat21or27(inv) && ivaCf0Composite !== 0;
-    const baseNum = subtotal + (addIvaCf0 ? ivaCf0Composite : 0);
-    const baseStr = toDecimalStrFloor(baseNum, 4);
+  const hasItemAmount =
+    typeof itemAmount === 'number' && Number.isFinite(itemAmount) && itemAmount !== 0;
+
+  // ─────────────────────────────────────────────────────────────
+  // MODO: línea por producto
+  //   - NetCurrAmount = amount del producto
+  //   - CurrAmount / DomAmount / DomAmountDebit = amount del producto
+  //   - NonDeductTaxCurrAmount = 0 por ahora
+  //   - Text = descripción del producto
+  // ─────────────────────────────────────────────────────────────
+  if (hasItemAmount) {
+    const baseStr = toDecimalStrFloor(itemAmount!, 4);
+
+    const productDescription =
+      getProductDescriptionForImps(inv, imps, itemAmount) || ''; // << descripción del producto
+    const infoContableText = String(imps.auxiliar7 ?? '').toString().trim();
+
+    const text =
+      productDescription || // prioridad: descripción del producto
+      infoContableText ||
+      (header.NcfReference ?? '').toString().trim() ||
+      (inv.provider_business_name ?? '').toString().trim() ||
+      (inv.client_business_name ?? '').toString().trim() ||
+      'SIN_REFERENCIA';
 
     const body: PostingBody = {
       ParentObjkey: objkey,
@@ -205,14 +269,14 @@ export function buildAccountingPostingBody(params: {
       Identity: identity,
       PartyType: 'Supplier',
       ...(optionalVatCode ? { OptionalCode: optionalVatCode } : {}),
-      CurrAmount:       baseStr,
-      DomAmount:        baseStr,
-      ThirdAmount:      '0',
-      //CurrAmountDebit:  baseStr,
-      DomAmountDebit:   baseStr,
+      CurrAmount: baseStr,
+      DomAmount: baseStr,
+      ThirdAmount: '0',
+      //CurrAmountDebit: baseStr,
+      DomAmountDebit: baseStr,
       ThirdAmountDebit: '0',
-      NetCurrAmount:            toDecimalStrFloor(totalSinIva, 4),
-      NonDeductTaxCurrAmount:   '0',
+      NetCurrAmount: baseStr,
+      NonDeductTaxCurrAmount: '0',
       Text: text,
       PostingType: 'MANUAL',
       VoucherType: 'I',
@@ -226,11 +290,65 @@ export function buildAccountingPostingBody(params: {
       CurrRate: '1',
       DivFactor: '1',
       ParallelCurrRate: '0.0008',
-      ParallelDivFactor: toDecimalStrFloor(header.ParallelDivFactor ?? 1, 4),
+      ParallelDivFactor: toDecimalStrFloor((header as any).ParallelDivFactor ?? 1, 4),
       RequiredString: 'S;S;S;S;S;S;S;S;S;K;K;K;N;',
     };
 
-    // ⬅️ Excepción SOLO para COMPINTLNM: NetCurrAmount = total de la factura
+    return body;
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // MODO ANTERIOR (1 sola línea por factura)
+  //   - Text = info contable (auxiliar7) si existe, sino NCF / proveedor / cliente
+  // ─────────────────────────────────────────────────────────────
+  const infoContableText = String(imps.auxiliar7 ?? '').toString().trim();
+  const globalText =
+    infoContableText ||
+    (header.NcfReference ?? '').toString().trim() ||
+    (inv.provider_business_name ?? '').toString().trim() ||
+    (inv.client_business_name ?? '').toString().trim() ||
+    'SIN_REFERENCIA';
+
+  // ── SIN PERCEPCIONES
+  if (iibbSum === 0) {
+    const addIvaCf0 = hasVat21or27(inv) && ivaCf0Composite !== 0;
+    const baseNum = subtotal + (addIvaCf0 ? ivaCf0Composite : 0);
+    const baseStr = toDecimalStrFloor(baseNum, 4);
+
+    const body: PostingBody = {
+      ParentObjkey: objkey,
+      Company: company,
+      CodeA: codeA,
+      CodeB: codeB,
+      CodeC: codeC,
+      Identity: identity,
+      PartyType: 'Supplier',
+      ...(optionalVatCode ? { OptionalCode: optionalVatCode } : {}),
+      CurrAmount: baseStr,
+      DomAmount: baseStr,
+      ThirdAmount: '0',
+      //CurrAmountDebit:  baseStr,
+      DomAmountDebit: baseStr,
+      ThirdAmountDebit: '0',
+      NetCurrAmount: toDecimalStrFloor(totalSinIva, 4),
+      NonDeductTaxCurrAmount: '0',
+      Text: globalText,
+      PostingType: 'MANUAL',
+      VoucherType: 'I',
+      VoucherDate: header.InvoiceDate,
+      UserGroup: 'CONTABILIDAD',
+      Reference: 'MANUAL',
+      VoucherCompany: company,
+      AddInternal: false,
+      LineRef: lineRef ?? '1',
+      CurrCode: header.Currency,
+      CurrRate: '1',
+      DivFactor: '1',
+      ParallelCurrRate: '0.0008',
+      ParallelDivFactor: toDecimalStrFloor((header as any).ParallelDivFactor ?? 1, 4),
+      RequiredString: 'S;S;S;S;S;S;S;S;S;K;K;K;N;',
+    };
+
     if (isCompIntLnm) {
       body.NetCurrAmount = toDecimalStrFloor(totalFactura, 4);
     }
@@ -251,15 +369,15 @@ export function buildAccountingPostingBody(params: {
     Identity: identity,
     PartyType: 'Supplier',
     ...(optionalVatCode ? { OptionalCode: optionalVatCode } : {}),
-    CurrAmount:       baseStr,
-    DomAmount:        baseStr,
-    ThirdAmount:      '0',
+    CurrAmount: baseStr,
+    DomAmount: baseStr,
+    ThirdAmount: '0',
     //CurrAmountDebit:  baseStr,
-    DomAmountDebit:   baseStr,
+    DomAmountDebit: baseStr,
     ThirdAmountDebit: '0',
-    NetCurrAmount:            toDecimalStrFloor(totalSinIva, 4),
-    NonDeductTaxCurrAmount:   toDecimalStrFloor(iibbSum, 4),
-    Text: text,
+    NetCurrAmount: toDecimalStrFloor(totalSinIva, 4),
+    NonDeductTaxCurrAmount: toDecimalStrFloor(iibbSum, 4),
+    Text: globalText,
     PostingType: 'MANUAL',
     VoucherType: 'I',
     VoucherDate: header.InvoiceDate,
@@ -267,16 +385,15 @@ export function buildAccountingPostingBody(params: {
     Reference: 'MANUAL',
     VoucherCompany: company,
     AddInternal: false,
-    LineRef: '1',
+    LineRef: lineRef ?? '1',
     CurrCode: header.Currency,
     CurrRate: '1',
     DivFactor: '1',
     ParallelCurrRate: '0.0008',
-    ParallelDivFactor: toDecimalStrFloor(header.ParallelDivFactor ?? 1, 4),
+    ParallelDivFactor: toDecimalStrFloor((header as any).ParallelDivFactor ?? 1, 4),
     RequiredString: 'S;S;S;S;S;S;S;S;S;K;K;K;N;',
   };
 
-  // ⬅️ Excepción SOLO para COMPINTLNM: NetCurrAmount = total de la factura
   if (isCompIntLnm) {
     body.NetCurrAmount = toDecimalStrFloor(totalFactura, 4);
     body.CurrAmount = toDecimalStrFloor(totalFactura, 4);

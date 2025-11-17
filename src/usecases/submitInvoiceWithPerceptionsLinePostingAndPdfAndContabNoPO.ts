@@ -339,9 +339,10 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
     if (pt) header.PayTermId = pt;
   }
 
-  // Detectar regla COMPINTLNM
-  const aux4 = String(inv?.imputations?.auxiliar4 ?? "").trim();
-  const isCompIntLnm = norm(aux4) === "COMPINTLNM";
+  // ───────── Regla COMPINT*: COMPINTLNM / COMPINTCLI / COMPINTLSM, etc. ─────────
+  const aux4Raw = String(inv?.imputations?.auxiliar4 ?? "").trim();
+  const aux4Norm = norm(aux4Raw);
+  const isCompInt = aux4Norm.startsWith("COMPINT");
 
   logger.info(
     {
@@ -349,7 +350,9 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
       company: header.Company || effectiveCompany,
       identityFromHeader: header.Identity,
       identityForLookup,
-      isCompIntLnm,
+      aux4Raw,
+      aux4Norm,
+      isCompInt,
       hasOC,
       ocNormalized,
       headerPreview: {
@@ -407,7 +410,6 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
     let vatAmountForLine = resolvedVatAmount;
     let totalTaxForLine = resolvedVatAmount;
 
-    const isCompInt = isCompIntLnm;
     if (isCompInt) {
       // Línea única IMPTR (toma bruto)
       vatCodeForLine = "IMPTR";
@@ -418,6 +420,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
     }
 
     // 2) Crear línea base (siempre, tanto con OC como sin OC)
+    const compForDesc = String(header.Company || effectiveCompany || "").trim();
     const baseLinePayload: IfsInvoiceLine = buildIfsInvoiceLine(
       objkey,
       header,
@@ -428,7 +431,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
         totalTaxAmountOverride: totalTaxForLine, // otros impuestos (percepciones en IVA_CF0)
         netAmountOverride: netForLine,
         description: isCompInt
-          ? "COMPINT LNM - línea única IMPTR (monto total)"
+          ? `COMPINT ${compForDesc || ""} - línea única IMPTR (monto total)`
           : vatPctForLine
             ? `Línea base percepciones (IVA ${vatPctForLine}%)`
             : "Línea base percepciones (IVA 0%)",
@@ -450,14 +453,14 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
         vatPctForLine,
         vatAmountForLine,
         netForLine,
-        isCompIntLnm: isCompInt,
+        isCompInt,
       },
       "SUBMIT – STEP P2A - Línea base OK"
     );
 
     if (!lineObjkey) throw new Error("No se obtuvo Objkey de la línea base (requerido para SourceLines).");
 
-    // 3) PERCEPCIONES (omitidas si COMPINTLNM)
+    // 3) PERCEPCIONES (omitidas si COMPINT*)
     if (!isCompInt) {
       const perceptions: PerceptionItem[] = buildPerceptions(inv as XtractInvoice);
       if (perceptions.length > 0) {
@@ -481,8 +484,8 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
       }
     } else {
       logger.info(
-        { objkey, reason: "COMPINTLNM" },
-        "SUBMIT – STEP P2C - Percepciones OMITIDAS por regla COMPINTLNM"
+        { objkey, aux4Raw, aux4Norm },
+        "SUBMIT – STEP P2C - Percepciones OMITIDAS por regla COMPINT*"
       );
     }
 
@@ -601,21 +604,115 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
 
     // ========= FLUJO SIN OC =========
 
-    // Postings
     const optionalVatCode = isCompInt ? "IMPTR" : (vatCodeForLine || "IVA_CF0");
-    const postingJson = buildAccountingPostingBody({ objkey, header, inv, optionalVatCode });
 
-    const { status: postingsStatus, data: postingsResp, ok: batchOk, okDetails } =
-      await sendAccountingPostingsMultipart({ objkey, postingJson, extraLines: [] });
+    // Tomamos las infos contables de productos si existen
+    const productsArr: any[] = Array.isArray((inv as any).products)
+      ? (inv as any).products
+      : [];
 
-    if (!batchOk) {
-      const err: any = new Error(`Batch postings not OK (details=${okDetails})`);
-      err.status = postingsStatus;
-      err.batchDetails = okDetails;
-      err.batchRaw = postingsResp;
-      err.objkey = objkey;
-      throw err;
+    const postingsResults: Array<{
+      index: number;
+      status: number;
+      ok: boolean;
+      okDetails: string;
+    }> = [];
+
+    if (productsArr.length > 0) {
+      // 🔁 Una llamada a sendAccountingPostingsMultipart por cada info contable (producto)
+      for (let idx = 0; idx < productsArr.length; idx++) {
+        const prod = productsArr[idx];
+        const amountNum = toNumber(prod?.amount ?? prod?.unit_amount ?? 0);
+
+        if (!amountNum) {
+          logger.warn(
+            { idx, productId: prod?.id, rawAmount: prod?.amount, unit_amount: prod?.unit_amount },
+            "POSTINGS – Producto con amount 0 / inválido, se omite"
+          );
+          continue;
+        }
+
+        // Imputaciones del producto; si no tiene, caemos a imputations de factura/proveedor
+        const impsForProd =
+          (prod?.imputations && Object.keys(prod.imputations).length > 0)
+            ? prod.imputations
+            : ((inv as any).imputations ??
+               (inv as any)?.provider?.imputations ??
+               {});
+
+        const postingJson = buildAccountingPostingBody({
+          objkey,
+          header,
+          inv,
+          optionalVatCode,
+          itemAmount: amountNum,
+          itemImputations: impsForProd,
+          lineRef: String(idx + 1),
+        });
+
+        const res = await sendAccountingPostingsMultipart({
+          objkey,
+          postingJson,
+          extraLines: [],
+        });
+
+        postingsResults.push({
+          index: idx,
+          status: res.status,
+          ok: res.ok,
+          okDetails: res.okDetails,
+        });
+
+        if (!res.ok) {
+          const err: any = new Error(
+            `Batch postings not OK for item #${idx + 1} (details=${res.okDetails})`
+          );
+          err.status = res.status;
+          err.batchDetails = res.okDetails;
+          err.batchRaw = res.data;
+          err.objkey = objkey;
+          err.itemIndex = idx;
+          throw err;
+        }
+      }
+
+      if (postingsResults.length === 0) {
+        throw new Error("No se generó ninguna línea de postings a partir de los productos.");
+      }
+    } else {
+      // Fallback: comportamiento anterior (1 sola info contable global)
+      const postingJson = buildAccountingPostingBody({
+        objkey,
+        header,
+        inv,
+        optionalVatCode,
+      });
+
+      const res = await sendAccountingPostingsMultipart({
+        objkey,
+        postingJson,
+        extraLines: [],
+      });
+
+      postingsResults.push({
+        index: 0,
+        status: res.status,
+        ok: res.ok,
+        okDetails: res.okDetails,
+      });
+
+      if (!res.ok) {
+        const err: any = new Error(`Batch postings not OK (details=${res.okDetails})`);
+        err.status = res.status;
+        err.batchDetails = res.okDetails;
+        err.batchRaw = res.data;
+        err.objkey = objkey;
+        throw err;
+      }
     }
+
+    const lastPosting = postingsResults[postingsResults.length - 1];
+    const postingsStatus = lastPosting?.status ?? 0;
 
     // Finish → InvoiceId
     const rFinish1 = await finishInvoice({
@@ -627,7 +724,12 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
     invoiceIdValue = String(rFinish1?.data?.value ?? "").trim();
 
     logger.info(
-      { postingsStatus, finishStatus: rFinish1.status, invoiceIdValue },
+      {
+        postingsStatus,
+        postingsResults,
+        finishStatus: rFinish1.status,
+        invoiceIdValue,
+      },
       "SUBMIT – STEP P3 - Finish OK (InvoiceId obtenido)"
     );
     if (!invoiceIdValue) throw new Error("No se obtuvo el InvoiceId (value) del finishInvoice.");

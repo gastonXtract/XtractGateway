@@ -47,8 +47,8 @@ export function resolveVatFromXtractTaxes(
  * - netAmountOverride: permite setear la base (Net/Gross/NetDom/ActualNet) de la línea.
  *
  * Además:
- * - Si `hasOC === true`, CPurchaseType = `cpurchaseTypeFromAux8` (si viene vacío → '02').
- * - Si `hasOC === false`, CPurchaseType = '02'.
+ * - CPurchaseType se toma de imputations.auxiliar8 de Xtract (cpurchaseTypeFromAux8).
+ *   Si viene vacío o no viene, se usa '02' como valor por defecto.
  *
  * Tips IVA:
  *  - Para IVA 10.5% usá:
@@ -72,9 +72,9 @@ export function buildIfsInvoiceLine(
     /** PartDescription */
     description?: string;
 
-    /** Indica si la factura tiene OC */
+    /** Indica si la factura tiene OC (se mantiene solo por compatibilidad) */
     hasOC?: boolean;
-    /** Valor de Xtract imputations.auxiliar8 cuando hay OC */
+    /** Valor de Xtract imputations.auxiliar8 */
     cpurchaseTypeFromAux8?: string | null | undefined;
   }
 ): IfsInvoiceLine {
@@ -105,10 +105,13 @@ export function buildIfsInvoiceLine(
       ? opts.totalTaxAmountOverride
       : hdr.VatCurrAmount;
 
-  // CPurchaseType según OC/auxiliar8
-  const hasOC = Boolean(opts?.hasOC);
-  const aux8 = String(opts?.cpurchaseTypeFromAux8 ?? '').trim();
-  const cPurchaseType = hasOC ? (aux8 || '02') : '02';
+  // CPurchaseType según auxiliar8 de Xtract (si no viene, '02')
+  const aux8Raw = opts?.cpurchaseTypeFromAux8;
+  const aux8 =
+    typeof aux8Raw === 'string'
+      ? aux8Raw.trim()
+      : String(aux8Raw ?? '').trim();
+  const cPurchaseType = aux8 || '02';
 
   return {
     ParentObjkey: objkey,
@@ -149,7 +152,7 @@ export function buildIfsInvoiceLine(
     Irs1099TypeId: '78',
     InternalIncomeType: 24,
 
-    // Regla solicitada:
+    // Regla solicitada: CPurchaseType viene de auxiliar8 (Xtract), default '02'
     CPurchaseType: cPurchaseType,
   };
 }
