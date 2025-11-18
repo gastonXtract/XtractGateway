@@ -2,7 +2,7 @@
 import type { XtractInvoice } from "../domain/xtract.types.js";
 import type { IfsMappedInvoice } from "../domain/ifs.type.js";
 
-/** Percepción unificada */
+/** Percepción / impuesto unificado */
 export type PerceptionItem = {
   key: string;         // ej: "percepciones_iibb_bs_as" | "iva_27" | "iva_0_bucket" | "percepcion_iva"
   label: string;       // texto legible
@@ -67,7 +67,9 @@ export function mapKeyToTaxCode(key: string, ivaPct?: number): string {
   if (k === "iva_21") return "IVA_CF21";
   if (k === "iva_10_5" || k === "iva_105" || k === "iva_10,5") return "IVA_CF10.5";
   if (k === "iva_0" || k === "iva_0_bucket" || ivaPct === 0) return "IVA_CF0";
-  if (k.startsWith("iva_") && typeof ivaPct === "number") return `IVA_CF${String(ivaPct).replace(".", "_")}`;
+  if (k.startsWith("iva_") && typeof ivaPct === "number") {
+    return `IVA_CF${String(ivaPct).replace(".", "_")}`;
+  }
 
   // IIBB (percepciones)
   if (k === "percepciones_iibb_bs_as") return "PIB_BACOMPRAS";
@@ -80,7 +82,7 @@ export function mapKeyToTaxCode(key: string, ivaPct?: number): string {
   return "TAX_OTHER";
 }
 
-/** Tipo de impuesto (IFS requiere fijo "Tax") */
+/** Porcentaje deducible (IFS) a partir del key */
 export function deriveDeductiblePct(key: string): number {
   const k = norm(key);
   if (k.startsWith("iva_") && k !== "iva_0_bucket") return 100; // IVA 27/21/10.5 deducible
@@ -126,7 +128,6 @@ export function buildPerceptions(inv: XtractInvoice): PerceptionItem[] {
   const perceps: PerceptionItem[] = [];
   for (const t of taxes) {
     const k = norm(t.key);
-    const lbl = norm(t.label);
 
     const percIva = isPercepcionIva(t.key, t.label);
     if (k.startsWith("percepciones_") || percIva) {
@@ -136,7 +137,6 @@ export function buildPerceptions(inv: XtractInvoice): PerceptionItem[] {
         amount: Math.abs(t.amount),
         kind: "percepcion" as const,
       };
-      // exactOptionalPropertyTypes: incluir vatCode solo si aplica
       perceps.push(percIva ? { ...base, vatCode: "PERC_IVA3" } : base);
     }
   }
@@ -146,7 +146,7 @@ export function buildPerceptions(inv: XtractInvoice): PerceptionItem[] {
     .filter(t => {
       const kk = norm(t.key);
       const isPercIva = isPercepcionIva(t.key, t.label);
-      // Excluir IVA_* y percepciones (incluye Percepción IVA por tratarla como percepcion)
+      // Excluir IVA_* y percepciones (incluye Percepción IVA)
       return !kk.startsWith("iva_") && !kk.startsWith("percepciones_") && !isPercIva;
     })
     .reduce((acc, t) => acc + t.amount, 0);
@@ -185,21 +185,44 @@ export function buildRequiredTaxItemPayload(args: {
   const deductiblePct = deriveDeductiblePct(p.key);
 
   // base para IVA = neto; percepciones y bucket IVA 0 → base 0
-  const net = Number(header.NetCurrAmount ?? header.InvActualNetCurrAmt ?? header.ActualNetCurrAmount ?? 0) || 0;
+  const net = Number(
+    header.NetCurrAmount ??
+    header.InvActualNetCurrAmt ??
+    header.ActualNetCurrAmount ??
+    0
+  ) || 0;
+
   const baseCurr = p.kind === "vat" && (taxPct === 21 || taxPct === 27) ? net : 0;
   const baseDom = baseCurr;
   const baseParallel = 0;
 
-  // monto natural
+  // monto natural de la percepción / impuesto
   const amount = Number((p.amount ?? 0).toFixed(2));
 
-  // Reglas específicas
   const codeU = (taxCode || "").toUpperCase();
-  const isIIBB = codeU === "PIB_BACOMPRAS" || codeU === "PIB_CABACOMPRAS";
+
+  // === FLAGS ESPECÍFICOS ===
+  const isIIBB =
+    codeU === "PIB_BACOMPRAS" ||
+    codeU === "PIB_CABACOMPRAS";
+
   const isPercIva = codeU === "PERC_IVA3";
-  const isVat21 = p.kind === "vat" && p.vatPct === 21;
-  const isVat27 = p.kind === "vat" && p.vatPct === 27;
-  const isVat0  = codeU === "IVA_CF0" || p.kind === "iva0bucket";
+
+  const isVat21 =
+    codeU === "IVA_CF21" ||
+    (p.kind === "vat" && p.vatPct === 21);
+
+  const isVat27 =
+    codeU === "IVA_CF27" ||
+    (p.kind === "vat" && p.vatPct === 27);
+
+  const isVat105 =
+    codeU === "IVA_CF10.5" ||
+    (p.kind === "vat" && p.vatPct === 10.5);
+
+  const isVat0 =
+    codeU === "IVA_CF0" ||
+    p.kind === "iva0bucket";
 
   let TaxCurrAmount = 0;
   let TaxDomAmount = 0;
@@ -212,20 +235,26 @@ export function buildRequiredTaxItemPayload(args: {
   let TotalTaxDomAmount = 0;
   let TotalTaxParallelAmount = 0;
 
+  // ===================== REGLAS =====================
+
   if (isIIBB || isPercIva) {
-    // Percepciones (IIBB y Percepción IVA) → no deducibles
+    // PIB_BACOMPRAS / PIB_CABACOMPRAS / PERC_IVA3
+    // 👉 TaxCurrAmount y Total* van con el amount de la percepción
     TotalTaxCurrAmount = amount;
     TotalTaxDomAmount = amount;
     TotalTaxParallelAmount = 0;
 
-    NonDedTaxCurrAmount = amount;
+    TaxCurrAmount = amount;
+    TaxDomAmount = amount;
+    TaxParallelAmount = 0;
+
+    // Las tratamos como no deducibles
+    NonDedTaxCurrAmount = 0, //amount;
     NonDedTaxDomAmount = amount;
 
-    TaxCurrAmount = 0;
-    TaxDomAmount = 0;
-    TaxParallelAmount = 0;
-  } else if (isVat21 || isVat27) {
-    // IVA 21/27 → deducible
+  } else if (isVat21 || isVat27 || isVat105) {
+    // IVA 21 / 27 / 10.5
+    // 👉 TaxCurrAmount va con el amount del IVA (deducible)
     TotalTaxCurrAmount = amount;
     TotalTaxDomAmount = amount;
     TotalTaxParallelAmount = 0;
@@ -236,22 +265,23 @@ export function buildRequiredTaxItemPayload(args: {
 
     NonDedTaxCurrAmount = 0;
     NonDedTaxDomAmount = 0;
+
   } else if (isVat0) {
-    // IVA 0 (bucket) → Total/DOM y NonDed = amount; TaxCurr=0
+    // IVA 0 (bucket) → mantenemos lógica de bucket
     TotalTaxCurrAmount = amount;
     TotalTaxDomAmount = amount;
     TotalTaxParallelAmount = 0;
 
-    TaxCurrAmount = 0;
+    TaxCurrAmount = amount;
     TaxDomAmount = amount;
     TaxParallelAmount = 0;
 
-    NonDedTaxCurrAmount = amount;
+    NonDedTaxCurrAmount = 0;
     NonDedTaxDomAmount = amount;
+
   } else {
-    // Otros (p.ej. IVA 10.5 o taxes desconocidos) → conservador
-    const taxIsVatButNot21or27 = p.kind === "vat" && !(p.vatPct === 21 || p.vatPct === 27);
-    const curr = taxIsVatButNot21or27 ? 0 : amount;
+    // Otros impuestos (ej: IVA raros o taxes desconocidos) → conservador
+    const curr = amount;
 
     TaxCurrAmount = curr;
     TaxDomAmount = curr;
@@ -279,7 +309,7 @@ export function buildRequiredTaxItemPayload(args: {
     Company: company,
     TransactionCompany: transactionCompany,
 
-    // Ajustables si tu planilla mapea algo específico:
+    // Ajustables con tu planilla si necesitás
     SourceRef2: "*",
     SourceRef3: "*",
     SourceRef4: "*",
