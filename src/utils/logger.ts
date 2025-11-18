@@ -9,7 +9,17 @@ const logsDir = path.resolve(process.cwd(), 'logs');
 if (!fs.existsSync(logsDir)) {
   fs.mkdirSync(logsDir, { recursive: true });
 }
+
 const logFilePath = path.join(logsDir, 'app.log');
+
+// === 🔥 LIMPIAR LOG AL INICIAR LA APLICACIÓN ===
+// Borra el contenido del archivo para empezar desde cero en cada arranque
+try {
+  fs.writeFileSync(logFilePath, '', { flag: 'w' });
+  console.log('🧹 app.log limpiado al iniciar la aplicación.');
+} catch (err) {
+  console.error('⚠️ No se pudo limpiar app.log:', err);
+}
 
 // === Config común para ambos pretty (consola y archivo) ===
 const prettyBaseOptions = {
@@ -35,7 +45,7 @@ const fileTransport: TransportSingleOptions = {
     ...prettyBaseOptions,
     colorize: false,
     destination: logFilePath, // escribe en ./logs/app.log
-    mkdir: true,              // crea la carpeta si no existe
+    mkdir: true,
   },
 };
 
@@ -54,6 +64,7 @@ export default logger;
 process.on('uncaughtException', err => {
   logger.error({ err: (err as any)?.stack || err }, 'UNCAUGHT_EXCEPTION');
 });
+
 process.on('unhandledRejection', reason => {
   logger.error(
     { reason: reason instanceof Error ? reason.stack || reason.message : reason },

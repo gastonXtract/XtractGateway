@@ -3,11 +3,11 @@ import { ifsHttp } from '../../config/http.js';
 
 export type ContabPayload = {
   Company: string;
-  InvoiceId: number | string; // Id que devuelve el finish (value)
+  InvoiceId: number | string;     // Id que devuelve el finish (value)
   Identity: string;
   SeriesId: string | null;
-  InvoiceNo: string;          // Puede ir "" si COMPINT LNM
-  VoucherDate: string;        // ISO: YYYY-MM-DD (InvoiceDate)
+  InvoiceNo: string;              // Puede ir "" si COMPINT
+  VoucherDate: string;            // Ahora SIEMPRE fecha actual (YYYY-MM-DD)
   UserGroup?: 'CTAS A PAGAR';
   VoucherType?: 'I';
   VoucherNo?: number | null;
@@ -17,8 +17,23 @@ export type ContabPayload = {
   Objstate?: 'Preliminary' | string;
 };
 
-export async function contabilizarInvoice(body: ContabPayload): Promise<{ status: number; data: any }> {
+/**
+ * Devuelve la fecha del día en formato YYYY-MM-DD (zona local Argentina)
+ */
+function today(): string {
+  const d = new Date();
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+export async function contabilizarInvoice(
+  body: ContabPayload
+): Promise<{ status: number; data: any }> {
   const url = `/ManualSupplierInvoiceHandling.svc/PostInvoices`;
+
+  // 🔥 Siempre sobreescribir VoucherDate con fecha actual
   const payload: ContabPayload = {
     UserGroup: 'CTAS A PAGAR',
     VoucherType: 'I',
@@ -27,11 +42,18 @@ export async function contabilizarInvoice(body: ContabPayload): Promise<{ status
     AdvInv: 'false',
     AuthorizeForPay: 'No',
     Objstate: 'Preliminary',
+
     ...body,
+
+    // Así vos le pases otra fecha, siempre la reemplazamos
+    VoucherDate: today(),
   };
 
   const resp = await ifsHttp.post(url, payload, {
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
     validateStatus: () => true,
   });
 
@@ -41,5 +63,6 @@ export async function contabilizarInvoice(body: ContabPayload): Promise<{ status
     err.data = resp.data;
     throw err;
   }
+
   return { status: resp.status, data: resp.data };
 }
