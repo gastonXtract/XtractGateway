@@ -297,7 +297,9 @@ export function mapXtractToIFS(params: {
   const nonVatTaxes = sumNonVatTaxes(inv);
 
   const aux4 = String((inv as any)?.imputations?.auxiliar4 ?? '').trim();
-  const isCompIntLnm = norm(aux4) === 'COMPINTLNM';
+  const aux4Norm = norm(aux4);
+  const isCompIntLnm = aux4Norm === 'COMPINTLNM';
+  const isCompIntAny = aux4Norm.startsWith('COMPINT'); // 👈 cualquier COMPINT* (LNM, EGS, etc.)
 
   let header_InvVatCurrAmt: number;
   let header_InvActualNetCurrAmt: number;
@@ -424,7 +426,8 @@ export function mapXtractToIFS(params: {
 
     OperationalKey: 'A',
 
-    CCaeNo: isCompIntLnm ? '0' : caeNo,
+    // 👇 Ajuste: para cualquier COMPINT* mandamos CCaeNo = '0'
+    CCaeNo: isCompIntAny ? '0' : caeNo,
     CCaeDueDate: caeDue,
 
     InvGrossCurrAmt: header_InvGrossCurrAmt,

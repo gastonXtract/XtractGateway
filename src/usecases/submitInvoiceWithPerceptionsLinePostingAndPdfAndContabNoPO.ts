@@ -75,6 +75,11 @@ function norm(s?: string | null) {
     .toUpperCase();
 }
 
+// Fecha actual en formato YYYY-MM-DD para VoucherDate
+function todayIsoDate(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
 // Detectar OC en Xtract (con varios campos candidatos)
 function getOcRaw(inv: XtractInvoice): string {
   const cands = [
@@ -508,12 +513,58 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
       if (!invoiceIdValue) throw new Error("No se obtuvo el InvoiceId (value) del finishInvoice.");
 
       // 5) Conciliación por OC (matching)
-      const ocResult = await runOcMatchingFlow({
-        header,
-        inv,
-        invoiceIdValue: Number(invoiceIdValue),
-      });
-      logger.info({ ocResult }, "SUBMIT-OC – STEP M - Matching flow OK");
+      try {
+        const ocResult = await runOcMatchingFlow({
+          header,
+          inv,
+          invoiceIdValue: Number(invoiceIdValue),
+        });
+        logger.info({ ocResult }, "SUBMIT-OC – STEP M - Matching flow OK");
+      } catch (e: any) {
+        // Caso específico: sin líneas de OC para conciliar
+        if (e?.code === "NO_MATCHING_LINES") {
+          const msgNoLines =
+            "IFS: la factura quedó en estado PRELIMINAR sin líneas de OC para conciliar. Verificar orden de compra.";
+
+          logger.warn(
+            {
+              invoiceId: input.invoiceId,
+              invoiceIdValue,
+              objkey,
+              errCode: e.code,
+              errMsg: e.message,
+            },
+            "SUBMIT-OC – NO_MATCHING_LINES, se corta flujo antes de CONTAB"
+          );
+
+          try {
+            await putXtract(input.invoiceId, {
+              accounted: "with_errors",
+              message: msgNoLines,
+              integration_response: {
+                message: msgNoLines,
+                code: "NO_MATCHING_LINES",
+              },
+            });
+          } catch (putErr: any) {
+            logger.error(
+              {
+                invoiceId: input.invoiceId,
+                putErr: putErr?.message,
+              },
+              "XTRACT PUT accounted=with_errors (NO_MATCHING_LINES) FAILED"
+            );
+          }
+
+          // Re-lanzamos para que el caller sepa que esta factura falló por NO_MATCHING_LINES
+          const errToThrow: any = new Error(msgNoLines);
+          errToThrow.code = "NO_MATCHING_LINES";
+          throw errToThrow;
+        }
+
+        // Otros errores de matching se manejan por el catch general
+        throw e;
+      }
 
       // 6) PDF → CreateAndConnect + upload
       const { url: fileUrl, filename } = await getInvoiceFileUrl(input.invoiceId);
@@ -549,7 +600,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
         "SUBMIT-OC – STEP PDF - FileData PATCH OK"
       );
 
-      // 7) Contabilización IFS (OC)
+      // 7) Contabilización IFS (OC) → VoucherDate = hoy
       const invoiceNoForContabOC = isCompInt ? "" : (header.InvoiceNo ?? "");
       const contabPayloadOC = {
         Company: header.Company || effectiveCompany,
@@ -557,7 +608,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
         Identity: String(header.Identity ?? "").trim(),
         SeriesId: header.SeriesId ?? null,
         InvoiceNo: invoiceNoForContabOC || "",
-        VoucherDate: (header as any).InvoiceDate || (inv?.date ?? ""),
+        VoucherDate: todayIsoDate(),
       };
       logger.info({ step: "OC-CONTAB", contabPayloadOC }, "SUBMIT-OC – Datos enviados a contabilizarInvoice");
 
@@ -768,7 +819,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
       "SUBMIT – STEP P5 - FileData PATCH OK"
     );
 
-    // Contabilización IFS
+    // Contabilización IFS (sin OC) → VoucherDate = hoy
     const invoiceNoForContab = isCompInt ? "" : (header.InvoiceNo ?? "");
     const contabRes = await contabilizarInvoice({
       Company: header.Company || effectiveCompany,
@@ -776,7 +827,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
       Identity: String(header.Identity ?? "").trim(),
       SeriesId: header.SeriesId ?? null,
       InvoiceNo: invoiceNoForContab || "",
-      VoucherDate: (header as any).InvoiceDate || (inv?.date ?? ""),
+      VoucherDate: todayIsoDate(),
     });
     logger.info({ contabStatus: contabRes.status }, "SUBMIT – STEP P6 - Contabilización OK");
 
@@ -815,14 +866,33 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
       flow: "NO_OC",
     };
   } catch (err: any) {
-    const msg = extractIfsError(err);
-    logger.error({ invoiceId: input.invoiceId, objkey, err: msg }, "SUBMIT – ERROR");
+    // Mensaje específico si viene del caso NO_MATCHING_LINES
+    let msg: string;
+    if (err?.code === "NO_MATCHING_LINES") {
+      msg =
+        "IFS: la factura quedó en estado PRELIMINAR sin líneas de OC para conciliar. Verificar orden de compra.";
+    } else {
+      msg = extractIfsError(err);
+    }
+
+    logger.error(
+      {
+        invoiceId: input.invoiceId,
+        objkey,
+        errMsg: msg,
+        errCode: err?.code,
+      },
+      "SUBMIT – ERROR"
+    );
 
     try {
       await putXtract(input.invoiceId, {
         accounted: "with_errors",
         message: msg,
-        integration_response: { message: msg },
+        integration_response: {
+          message: msg,
+          code: err?.code ?? "GENERIC_ERROR",
+        },
       });
     } catch (putErr: any) {
       logger.error({ invoiceId: input.invoiceId, putErr: putErr?.message }, "XTRACT PUT accounted=with_errors FAILED");

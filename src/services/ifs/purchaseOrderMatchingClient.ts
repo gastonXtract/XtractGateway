@@ -177,24 +177,54 @@ export async function getMatchingLines(p: MatchingPipelineParams) {
 
   try {
     const { data, status, headers } = await ifsHttp.get(url);
+
+    const valueArray = Array.isArray((data as any)?.value) ? (data as any).value : [];
+
     logger.info(
       {
         status,
         headersPreview: JSON.parse(preview(headers)),
-        dataPreview: Array.isArray(data?.value)
-          ? { count: data.value.length, first: data.value[0] }
-          : JSON.parse(preview(data)),
+        dataPreview: valueArray.length
+          ? { count: valueArray.length, first: valueArray[0] }
+          : { count: 0 },
       },
       "OC-MATCH ◀ RESPONSE MatchingPipeLine"
     );
+
+    // 🚫 Si no hay líneas de OC para conciliar → cortamos el flujo aquí.
+    if (!valueArray.length) {
+      const err: any = new Error(
+        "La factura no tiene líneas de OC para conciliar en IFS. La factura quedó en estado preliminar."
+      );
+      err.code = "NO_MATCHING_LINES";
+      err.status = status;
+      err.data = data;
+
+      logger.warn(
+        {
+          status,
+          message: "Sin líneas de OC para conciliar (MatchingPipeLine devolvió 0 registros).",
+        },
+        "OC-MATCH ⚠ NO_MATCHING_LINES"
+      );
+
+      // Este throw debe ser capturado por el usecase, que actualizará Xtract
+      // (accounted: with_errors, mensaje de error, etc.).
+      throw err;
+    }
+
     return { status, data };
   } catch (err: any) {
     logger.error(
       {
         urlPreview: url.length > 1200 ? url.slice(0, 1200) + " …(+truncated)" : url,
         errMsg: err?.message,
-        status: err?.response?.status,
-        dataPreview: JSON.parse(preview(err?.response?.data)),
+        status: err?.response?.status ?? err?.status,
+        dataPreview: err?.response?.data
+          ? JSON.parse(preview(err.response.data))
+          : err?.data
+          ? JSON.parse(preview(err.data))
+          : undefined,
       },
       "OC-MATCH ✖ ERROR MatchingPipeLine"
     );
