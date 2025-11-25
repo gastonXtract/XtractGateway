@@ -17,7 +17,7 @@ const ISO = 'YYYY-MM-DD';
 export type PurchaseOrderInfo = {
   OrderNo: string;
   Company: string;
-  VendorNo: string;
+  VendorNo: string;   // ← VendorNo del verifica OC
   PayTermId: string;
   Objstate?: string | null;
   CurrencyCode?: string | null;
@@ -38,6 +38,7 @@ function parseToIso(d?: string | Date | null): string | undefined {
   const c = dayjs(d);
   return c.isValid() ? c.format(ISO) : undefined;
 }
+
 const parseIsoOrToday = (d?: string | Date | null) => parseToIso(d) ?? dayjs().format(ISO);
 
 const toNumber = (n: any): number => {
@@ -262,17 +263,16 @@ export function mapXtractToIFS(params: {
   const currency = rules.Currency(inv).Currency;
   const language = rules.LanguageCode().LanguageCode;
 
-  // ⚠️ NcfReference limitado a 40 caracteres
-  const rawNcfRef = rules.NcfReference(inv).NcfReference;
-  const ncfRef = String(rawNcfRef ?? '').trim().slice(0, 40);
+  // OC / flags básicos
+  const ocRaw = getOcRaw(inv);
+  const hasOC = !!ocRaw;
+  const ocNormalized = hasOC ? normalizeOcNumber(ocRaw) : '';
 
   const creator = 'MAN_SUPP_INVOICE_API';
   const userId = 'XTRACT';
 
   const currRate = rate?.CurrRate ?? 1;
   const divFactor = rate?.DivFactor ?? 1;
-  const parallelRate = rate?.ParallelCurrRate ?? 0;
-  const parallelDiv = rate?.ParallelDivFactor ?? 1;
 
   const authIdRaw =
     inv.electronic_authorization_id ??
@@ -280,8 +280,6 @@ export function mapXtractToIFS(params: {
     '';
   const caeNo = String(authIdRaw ?? '').trim();
   const caeDue = parseIsoOrToday(inv.extras?.electronic_authorization_id_expiration_date);
-
-  const operationalKey = inv.extras?.subtype ?? 'A';
 
   const invTotalAmount = parseMoney(inv.total_amount ?? 0);
 
@@ -332,17 +330,12 @@ export function mapXtractToIFS(params: {
       : invTotalAmount;
   }
 
-  const ocRaw = getOcRaw(inv);
-  const hasOC = !!ocRaw;
-  const ocNormalized = hasOC ? normalizeOcNumber(ocRaw) : '';
-
   let headerCompany =
     String(company ?? '').trim() ||
     String((inv as any)?.extras?.company ?? '').trim() ||
     String((inv as any)?.company ?? '').trim();
 
   let headerVendorNo = (inv.provider_tax_id ?? inv.client_tax_id ?? '').toString().trim();
-
   let headerPayTermId = (recipient?.PayTermId ?? '').toString().trim();
 
   const identityByRules = (rules.Identity(inv).Identity ?? '').toString().trim();
@@ -354,16 +347,20 @@ export function mapXtractToIFS(params: {
     identityFromRecipient ||
     (inv.imputations?.auxiliar6 ?? '').toString().trim();
 
+  // Ajustes especiales cuando hay OC y tenemos poRef (verifica OC)
   if (hasOC && poRef && poRef.OrderNo) {
     const poCompany   = String(poRef.Company ?? '').trim();
-    const poVendorNo  = String(poRef.VendorNo ?? '').trim();
+    const poVendorNo  = String(poRef.VendorNo ?? '').trim(); // ← VendorNo del verifica OC
     const poPayTermId = String(poRef.PayTermId ?? '').trim();
 
     if (poCompany) headerCompany = poCompany;
+
     if (poVendorNo) {
-      identityForHeader = poVendorNo;   // Identity en IFS para OC = VendorNo
-      headerVendorNo    = poVendorNo;   // VendorNo en header = VendorNo OC
+      // Identity en header para facturas con OC = VendorNo del verifica OC
+      identityForHeader = poVendorNo;
+      headerVendorNo    = poVendorNo;
     }
+
     if (poPayTermId !== '') headerPayTermId = poPayTermId;
   }
 
@@ -380,10 +377,59 @@ export function mapXtractToIFS(params: {
       (inv.imputations?.auxiliar6 ?? '').toString().trim();
   }
 
+  // ─────────────────────────────────────────────
+  // NCF_REFERENCE para facturas CON OC:
+  //   NCF_REFERENCE = OC_normalizada – Nº de Remito – VendorNo
+  //   OC:       ocNormalized
+  //   Remito:   inv.extras.remito o inv.remito
+  //   VendorNo: poRef.VendorNo (si hay OC), sino headerVendorNo
+  //
+  // NUEVA REGLA COMPINT:
+  //   Si es COMPINT* (auxiliar4 comienza con "COMPINT") y hay extras.numero_de_cliente,
+  //   se concatena al final: " - numero_de_cliente".
+  //
+  // Siempre truncado a 40 caracteres.
+  // ─────────────────────────────────────────────
+  const remitoRaw =
+    (inv as any)?.extras?.remito ??
+    (inv as any)?.remito ??
+    '';
+  const remito = String(remitoRaw ?? '').trim();
+
+  const vendorNoForNcf =
+    hasOC && poRef?.VendorNo
+      ? String(poRef.VendorNo).trim()
+      : headerVendorNo;
+
+  // número de cliente desde extras
+  const numeroClienteRaw =
+    (inv as any)?.extras?.numero_de_cliente ??
+    '';
+  const numeroCliente = String(numeroClienteRaw ?? '').trim();
+
+  let ncfRef: string;
+  if (hasOC && ocNormalized && remito && vendorNoForNcf) {
+    // Factura con OC → NCF_REFERENCE = OC - Remito - VendorNo
+    ncfRef = `${ocNormalized} - ${remito} - ${vendorNoForNcf}`;
+  } else {
+    const rawNcfFromRules = rules.NcfReference(inv).NcfReference;
+    ncfRef = String(rawNcfFromRules ?? '').trim();
+  }
+
+  // 🔹 Regla extra para COMPINT*: si hay numero_de_cliente lo agregamos
+  if (isCompIntAny && numeroCliente) {
+    ncfRef = ncfRef
+      ? `${ncfRef} - ${numeroCliente}`
+      : numeroCliente;
+  }
+
+  // límite IFS
+  ncfRef = ncfRef.slice(0, 40);
+
   const vatCurrAmountCompat = isCompIntLnm ? 0 : pickIva27Amount(inv);
   const totalTaxCurrAmountCompat = isCompIntLnm ? 0 : pickIva27Amount(inv);
 
-  // ✅ InvoiceRecipient: SOLO desde API (param `recipient`) — si no vino, mandamos vacío.
+  // ✅ InvoiceRecipient: SOLO desde API (param `recipient`)
   const invoiceRecipientStrict = String(recipient?.InvoiceRecipient ?? '').trim();
 
   const base: any = {
@@ -415,10 +461,9 @@ export function mapXtractToIFS(params: {
     NetCurrAmount:       header_InvActualNetCurrAmt,
 
     Currency: currency,
-    NcfReference: ncfRef,           // ← ya viene limitado a 40 chars
+    NcfReference: ncfRef,
     PayTermBaseDate: payTermBaseDate,
 
-    // ← estrictamente del API (o vacío)
     InvoiceRecipient: invoiceRecipientStrict,
 
     ParallelCurrRate: rate?.ParallelCurrRate ?? 0,
@@ -445,7 +490,11 @@ export function mapXtractToIFS(params: {
     UserId: userId,
   };
 
-  if (headerPayTermId !== undefined && headerPayTermId !== null && String(headerPayTermId).trim() !== '') {
+  if (
+    headerPayTermId !== undefined &&
+    headerPayTermId !== null &&
+    String(headerPayTermId).trim() !== ''
+  ) {
     base.PayTermId = headerPayTermId;
   }
 

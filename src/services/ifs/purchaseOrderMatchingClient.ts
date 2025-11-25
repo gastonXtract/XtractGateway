@@ -30,17 +30,23 @@ export async function sendDataToPurchase(body: SendDataToPurchaseBody) {
   try {
     const { data, status, headers } = await ifsHttp.post(url, body);
     logger.info(
-      { status, headersPreview: JSON.parse(preview(headers)), dataPreview: JSON.parse(preview(data)) },
+      {
+        status,
+        headersPreview: JSON.parse(preview(headers)),
+        dataPreview: JSON.parse(preview(data)),
+      },
       "OC-MATCH ◀ RESPONSE SendDataToPurchase"
     );
     return { status, data };
   } catch (err: any) {
+    const rawData = err?.response?.data;
     logger.error(
       {
         url,
         errMsg: err?.message,
         status: err?.response?.status,
-        dataPreview: JSON.parse(preview(err?.response?.data)),
+        // ⚠ no intentamos parsear a JSON si puede venir "undefined" o texto raro
+        dataPreview: rawData !== undefined ? preview(rawData) : undefined,
       },
       "OC-MATCH ✖ ERROR SendDataToPurchase"
     );
@@ -80,32 +86,56 @@ export async function createMatchingHeader(body: MatchingHeaderBody) {
     { url, bodyPreview: JSON.parse(preview(body)) },
     "OC-MATCH ▶ REQUEST MatchingHeader"
   );
+
   try {
-    const { data, status, headers } = await ifsHttp.post(url, body);
-    const objkey: string = data?.Objkey ?? data?.keyref ?? "";
+    const { data, status, headers } = await ifsHttp.post(url, body, {
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json;odata.metadata=minimal",
+      },
+      validateStatus: () => true,
+    });
+
+    // 🚫 IMPORTANTE: no parsear el preview, porque puede venir truncado
     logger.info(
       {
         status,
-        objkey,
-        headersPreview: JSON.parse(preview(headers)),
-        dataPreview: JSON.parse(preview(data)),
+        headersPreview: preview(headers), // antes: JSON.parse(preview(headers))
+        dataPreview: preview(data),       // antes: JSON.parse(preview(data))
       },
       "OC-MATCH ◀ RESPONSE MatchingHeader"
     );
+
+    if (status < 200 || status >= 300) {
+      const err: any = new Error(`IFS MatchingHeader returned status ${status}`);
+      err.status = status;
+      err.data = data;
+      throw err;
+    }
+
+    const objkey: string = (data as any)?.Objkey ?? (data as any)?.keyref ?? "";
     return { status, data, objkey };
   } catch (err: any) {
+    const status = err?.response?.status ?? err?.status;
+    const rawData = err?.response?.data ?? err?.data;
+
     logger.error(
       {
         url,
         errMsg: err?.message,
-        status: err?.response?.status,
-        dataPreview: JSON.parse(preview(err?.response?.data)),
+        status,
+        // También sin JSON.parse aquí
+        dataPreview: rawData !== undefined ? preview(rawData) : undefined,
+        headersPreview: err?.response?.headers
+          ? preview(err.response.headers)
+          : undefined,
       },
       "OC-MATCH ✖ ERROR MatchingHeader"
     );
     throw err;
   }
 }
+
 
 export type MatchingPipelineParams = {
   ParentObjkey: string;
@@ -191,7 +221,6 @@ export async function getMatchingLines(p: MatchingPipelineParams) {
       "OC-MATCH ◀ RESPONSE MatchingPipeLine"
     );
 
-    // 🚫 Si no hay líneas de OC para conciliar → cortamos el flujo aquí.
     if (!valueArray.length) {
       const err: any = new Error(
         "La factura no tiene líneas de OC para conciliar en IFS. La factura quedó en estado preliminar."
@@ -208,23 +237,18 @@ export async function getMatchingLines(p: MatchingPipelineParams) {
         "OC-MATCH ⚠ NO_MATCHING_LINES"
       );
 
-      // Este throw debe ser capturado por el usecase, que actualizará Xtract
-      // (accounted: with_errors, mensaje de error, etc.).
       throw err;
     }
 
     return { status, data };
   } catch (err: any) {
+    const rawData = err?.response?.data ?? err?.data;
     logger.error(
       {
         urlPreview: url.length > 1200 ? url.slice(0, 1200) + " …(+truncated)" : url,
         errMsg: err?.message,
         status: err?.response?.status ?? err?.status,
-        dataPreview: err?.response?.data
-          ? JSON.parse(preview(err.response.data))
-          : err?.data
-          ? JSON.parse(preview(err.data))
-          : undefined,
+        dataPreview: rawData !== undefined ? preview(rawData) : undefined,
       },
       "OC-MATCH ✖ ERROR MatchingPipeLine"
     );
@@ -286,12 +310,13 @@ export async function setMatchedInfo(body: SetMatchedInfoBody) {
     );
     return { status: resp.status, data: resp.data };
   } catch (err: any) {
+    const rawData = err?.response?.data;
     logger.error(
       {
         url,
         errMsg: err?.message,
         status: err?.response?.status,
-        dataPreview: JSON.parse(preview(err?.response?.data)),
+        dataPreview: rawData !== undefined ? preview(rawData) : undefined,
       },
       "OC-MATCH ✖ ERROR SetMatchedInfo"
     );
@@ -317,12 +342,13 @@ export async function createPostingsForMatch(objkey: string) {
     );
     return { status, data };
   } catch (err: any) {
+    const rawData = err?.response?.data;
     logger.error(
       {
         url,
         errMsg: err?.message,
         status: err?.response?.status,
-        dataPreview: JSON.parse(preview(err?.response?.data)),
+        dataPreview: rawData !== undefined ? preview(rawData) : undefined,
       },
       "OC-MATCH ✖ ERROR CreatePostings"
     );

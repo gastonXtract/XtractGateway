@@ -1,3 +1,4 @@
+// src/mapping/rules.ts
 import { env } from '../config/env.js';
 import { resolveSupplierIdentity } from './identities.js';
 
@@ -35,6 +36,12 @@ export function determineCompany(
 
 // Normalizador simple
 const norm = (s?: string | null) => String(s ?? '').replace(/[\s_]+/g, '').toUpperCase();
+
+// Normaliza número de OC: sólo dígitos, sin ceros a la izquierda
+function normalizeOcNumber(raw: string): string {
+  const digits = String(raw || '').replace(/\D+/g, '');
+  return digits.replace(/^0+/, '') || digits;
+}
 
 // Mapea SeriesId especial (COMPINTLNM -> "COMPINT LNM")
 function mapSeriesIdFromAux4(raw: string | undefined | null): string {
@@ -82,13 +89,24 @@ export const rules = {
   Currency: (s: any) => ({ Currency: s.currency ?? 'ARS' }),
   LanguageCode: () => ({ LanguageCode: 'es' }),
 
-  // NcfReference: descripción; si falta, fallback a la primera línea de productos
+  /**
+   * NcfReference (fallback genérico):
+   * - descripción de cabecera
+   * - o descripción del primer producto
+   * Siempre truncado a 40 chars.
+   *
+   * La lógica especial de facturas CON OC (OC - Remito - VendorNo)
+   * se arma en invoice.mapper.ts con poRef (VendorNo del verifica OC).
+   */
   NcfReference: (s: any) => {
     const desc = s?.description;
-    if (desc && String(desc).trim()) return { NcfReference: String(desc) };
+    if (desc && String(desc).trim()) {
+      return { NcfReference: String(desc).slice(0, 40) };
+    }
+
     const firstProd =
       Array.isArray(s?.products) && s.products.length > 0 ? s.products[0] : undefined;
-    const prodDesc = firstProd?.description ?? '';
-    return { NcfReference: prodDesc };
+    const prodDesc = (firstProd?.description ?? '').toString();
+    return { NcfReference: prodDesc.slice(0, 40) };
   },
 };

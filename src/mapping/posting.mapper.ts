@@ -238,27 +238,47 @@ export function buildAccountingPostingBody(params: {
   const hasItemAmount =
     typeof itemAmount === 'number' && Number.isFinite(itemAmount) && itemAmount !== 0;
 
+  // 🔸 Detectar si es factura CON OC para aplicar la regla del Text
+  const hasOC = !!inv.orden_de_compra; // ya viene normalizada en el tipo
+
+  // Helper para componer Text cuando hay OC:
+  // "texto base" + " - " + NCF_REFERENCE (si existe)
+  const composeTextWithNcf = (base: string): string => {
+    const ncf = (header.NcfReference ?? '').toString().trim();
+    if (hasOC && ncf) {
+      if (base) return `${base} - ${ncf}`;
+      return ncf;
+    }
+    return base || 'SIN_REFERENCIA';
+  };
+
   // ─────────────────────────────────────────────────────────────
   // MODO: línea por producto
   //   - NetCurrAmount = amount del producto
   //   - CurrAmount / DomAmount / DomAmountDebit = amount del producto
   //   - NonDeductTaxCurrAmount = 0 por ahora
-  //   - Text = descripción del producto
+  //   - Text:
+  //       SIN OC → como antes (prioriza desc producto / info contable / NCF…)
+  //       CON OC → "texto base" + " - " + NCF_REFERENCE del header
   // ─────────────────────────────────────────────────────────────
   if (hasItemAmount) {
     const baseStr = toDecimalStrFloor(itemAmount!, 4);
 
     const productDescription =
-      getProductDescriptionForImps(inv, imps, itemAmount) || ''; // << descripción del producto
+      getProductDescriptionForImps(inv, imps, itemAmount) || ''; // descripción del producto
     const infoContableText = String(imps.auxiliar7 ?? '').toString().trim();
 
-    const text =
+    // Texto “base” (como venías usando)
+    let baseText =
       productDescription || // prioridad: descripción del producto
       infoContableText ||
       (header.NcfReference ?? '').toString().trim() ||
       (inv.provider_business_name ?? '').toString().trim() ||
       (inv.client_business_name ?? '').toString().trim() ||
-      'SIN_REFERENCIA';
+      '';
+
+    // Regla nueva: para facturas SOLO CON OC → descripción (base) + NCF_REFERENCE del header
+    const text = composeTextWithNcf(baseText);
 
     const body: PostingBody = {
       ParentObjkey: objkey,
@@ -299,15 +319,20 @@ export function buildAccountingPostingBody(params: {
 
   // ─────────────────────────────────────────────────────────────
   // MODO ANTERIOR (1 sola línea por factura)
-  //   - Text = info contable (auxiliar7) si existe, sino NCF / proveedor / cliente
+  //   - Text:
+  //       SIN OC → info contable (aux7) / NCF / proveedor / cliente (igual que antes)
+  //       CON OC → "texto base" + " - " + NCF_REFERENCE del header
   // ─────────────────────────────────────────────────────────────
   const infoContableText = String(imps.auxiliar7 ?? '').toString().trim();
-  const globalText =
+
+  let baseGlobalText =
     infoContableText ||
     (header.NcfReference ?? '').toString().trim() ||
     (inv.provider_business_name ?? '').toString().trim() ||
     (inv.client_business_name ?? '').toString().trim() ||
-    'SIN_REFERENCIA';
+    '';
+
+  const globalText = composeTextWithNcf(baseGlobalText);
 
   // ── SIN PERCEPCIONES
   if (iibbSum === 0) {

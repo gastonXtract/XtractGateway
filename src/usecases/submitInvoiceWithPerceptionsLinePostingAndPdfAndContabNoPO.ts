@@ -1,4 +1,4 @@
-// src/usecases/submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO.ts
+// src/usecases/submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO.ts 
 import axios, { type AxiosRequestConfig, type AxiosRequestHeaders } from "axios";
 import { logger } from "../utils/logger.js";
 
@@ -334,9 +334,44 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
     poRef: poRef as any,
   });
 
+  // ─────────────────────────────────────────────
+  // OVERRIDE NCF_REFERENCE con VendorNo del verifica OC
+  //   Regla: OC_normalizada – Nº de Remito – VendorNo (de poRef.VendorNo)
+  // ─────────────────────────────────────────────
+  if (hasOC && poRef && poRef.OrderNo && poRef.VendorNo) {
+    const remitoRaw =
+      (inv as any)?.extras?.remito ??
+      (inv as any)?.remito ??
+      "";
+    const remito = String(remitoRaw ?? "").trim();
+
+    const ocNormForNcf = ocNormalized;
+    const vendorNoForNcf = String(poRef.VendorNo).trim();
+
+    if (ocNormForNcf && remito && vendorNoForNcf) {
+      header.NcfReference = `${ocNormForNcf} - ${remito} - ${vendorNoForNcf}`.slice(0, 40);
+    }
+
+    logger.info(
+      {
+        step: "NCF_OVERRIDE",
+        invoiceId: input.invoiceId,
+        hasOC,
+        ocNormForNcf,
+        remito,
+        vendorNoForNcf,
+        finalNcfReference: header.NcfReference,
+      },
+      "DEBUG – NCF_REFERENCE override en submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO"
+    );
+  }
+
   // PayTermId: priorizar el de la OC si vino; luego recipient
-  if ((!header.PayTermId || String(header.PayTermId).trim() === "") &&
-      poRef?.PayTermId !== undefined && poRef?.PayTermId !== null) {
+  if (
+    (!header.PayTermId || String(header.PayTermId).trim() === "") &&
+    poRef?.PayTermId !== undefined &&
+    poRef?.PayTermId !== null
+  ) {
     header.PayTermId = String(poRef.PayTermId).trim();
   }
   if (!header.PayTermId || String(header.PayTermId).trim() === "") {
@@ -374,6 +409,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
         ParallelCurrRate: (header as any).ParallelCurrRate,
         ParallelDivFactor: (header as any).ParallelDivFactor,
         PoRefNumber: (header as any).PoRefNumber,
+        NcfReference: (header as any).NcfReference,
       },
     },
     "SUBMIT – STEP P1A - Header listo"
@@ -556,9 +592,55 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
             );
           }
 
-          // Re-lanzamos para que el caller sepa que esta factura falló por NO_MATCHING_LINES
           const errToThrow: any = new Error(msgNoLines);
           errToThrow.code = "NO_MATCHING_LINES";
+          throw errToThrow;
+        }
+
+        // 🔴 Nuevo caso: el remito no matchea con ningún ReceiptReference
+        if (e?.code === "REMITO_MISMATCH") {
+          const remito =
+            (inv as any)?.extras?.remito ??
+            (inv as any)?.remito ??
+            "sin remito";
+
+          const msgRemito =
+            `IFS: la factura quedó en estado PRELIMINAR porque ninguna línea de OC ` +
+            `tiene ReceiptReference igual al remito de Xtract (${remito}).`;
+
+          logger.warn(
+            {
+              invoiceId: input.invoiceId,
+              invoiceIdValue,
+              objkey,
+              remitoXtract: remito,
+              errCode: e.code,
+              errMsg: e.message,
+            },
+            "SUBMIT-OC – REMITO_MISMATCH, se corta flujo antes de CONTAB"
+          );
+
+          try {
+            await putXtract(input.invoiceId, {
+              accounted: "with_errors",
+              message: msgRemito,
+              integration_response: {
+                message: msgRemito,
+                code: "REMITO_MISMATCH",
+              },
+            });
+          } catch (putErr: any) {
+            logger.error(
+              {
+                invoiceId: input.invoiceId,
+                putErr: putErr?.message,
+              },
+              "XTRACT PUT accounted=with_errors (REMITO_MISMATCH) FAILED"
+            );
+          }
+
+          const errToThrow: any = new Error(msgRemito);
+          errToThrow.code = "REMITO_MISMATCH";
           throw errToThrow;
         }
 
@@ -655,7 +737,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
 
     // ========= FLUJO SIN OC =========
 
-    const optionalVatCode = isCompInt ? "IMPTR" : (vatCodeForLine || "IVA_CF0");
+    const optionalVatCode = isCompInt ? "IMPTR" : (resolvedVatCode || "IVA_CF0");
 
     // Tomamos las infos contables de productos si existen
     const productsArr: any[] = Array.isArray((inv as any).products)

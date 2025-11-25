@@ -9,7 +9,9 @@ export interface XtractInvoice {
   client_tax_id?: string;
   provider_business_name?: string;
   provider_tax_id?: string;
-  orden_de_compra: string;
+
+  orden_de_compra: string;    // OC normalizada (solo dígitos, sin ceros a la izquierda)
+  remito?: string;            // Nº de remito (ej: "0005-00038512")
 
   number?: string;
 
@@ -20,6 +22,14 @@ export interface XtractInvoice {
     subtotal_sin_iva?: string | null;
     tipo_de_cambio?: string | null;
     electronic_authorization_id_expiration_date?: string | null;
+
+    // alias y datos adicionales que usamos en el mapper
+    orden_de_compra?: string | null;
+    purchase_order?: string | null;
+    company?: string | null;
+    numero_de_cliente?: string | null;
+
+    remito?: string | null;   // remito en extras (si viene por ahí)
   } | null;
 
   electronic_authorization_id?: string;

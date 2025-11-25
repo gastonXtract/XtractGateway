@@ -42,6 +42,13 @@ export async function getInvoiceById(invoiceId: number): Promise<XtractInvoice> 
   const ocRaw = pickOc(data);
   const orden_de_compra = ocRaw ? normalizeOcNumber(ocRaw) : "";
 
+  // Remito: primero buscamos en extras, luego en la raíz
+  const remito = String(
+    data?.extras?.remito ??
+    data?.remito ??
+    ""
+  ).trim();
+
   const products = Array.isArray(data.products)
     ? data.products.map((p: any) => ({
         id: p.id,
@@ -61,7 +68,7 @@ export async function getInvoiceById(invoiceId: number): Promise<XtractInvoice> 
       }))
     : [];
 
-  // Extras: preservamos y añadimos alias comunes para OC
+  // Extras: preservamos y añadimos alias comunes para OC + remito + numero_de_cliente
   const extras = {
     tipo_de_cambio: data?.extras?.tipo_de_cambio ?? null,
     punto_de_venta: data?.extras?.punto_de_venta,
@@ -70,9 +77,17 @@ export async function getInvoiceById(invoiceId: number): Promise<XtractInvoice> 
       data?.extras?.electronic_authorization_id_expiration_date ?? null,
     type: data?.extras?.type ?? null,
     subtype: data?.extras?.subtype ?? null,
+
+    // alias OC
     orden_de_compra: data?.extras?.orden_de_compra ?? null,
     purchase_order: data?.extras?.purchase_order ?? null,
     company: data?.extras?.company ?? null,
+
+    // remito tal como viene de Xtract (si lo manda en extras)
+    remito: data?.extras?.remito ?? null,
+
+    // número de cliente (para COMPINT)
+    numero_de_cliente: data?.extras?.numero_de_cliente ?? null,
   };
 
   const inv: XtractInvoice = {
@@ -87,8 +102,11 @@ export async function getInvoiceById(invoiceId: number): Promise<XtractInvoice> 
     provider_tax_id: data.provider_tax_id,
     number: data.number,
 
-    // ⚠️ requerido por el tipo: nunca undefined
+    // requerido por el tipo: nunca undefined
     orden_de_compra,
+
+    // remito ya normalizado (string o "")
+    remito,
 
     extras,
     imputations: data.imputations ?? null,

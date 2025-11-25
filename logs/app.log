@@ -1,27 +1,27 @@
-[2025-11-19 12:20:03.269] INFO: HTTP server listening on http://localhost:3000
-[2025-11-19 12:20:06.152] INFO: Xtract: factura SIN OC (orden_de_compra vacío)
-    invoiceId: 11553064
-[2025-11-19 12:20:06.402] INFO: Xtract: factura SIN OC (orden_de_compra vacío)
-    invoiceId: 11553064
-[2025-11-19 12:20:06.402] INFO: Xtract: factura SIN OC (no se realizará lookup)
-    invoiceId: 11553064
-[2025-11-19 12:20:14.897] INFO: IFS Currency Rate – valores aplicados
+[2025-11-25 11:06:48.140] INFO: HTTP server listening on http://localhost:3000
+[2025-11-25 11:10:51.670] INFO: Xtract: factura SIN OC (orden_de_compra vacío)
+    invoiceId: 11588014
+[2025-11-25 11:10:51.870] INFO: Xtract: factura SIN OC (orden_de_compra vacío)
+    invoiceId: 11588014
+[2025-11-25 11:10:51.870] INFO: Xtract: factura SIN OC (no se realizará lookup)
+    invoiceId: 11588014
+[2025-11-25 11:10:59.784] INFO: IFS Currency Rate – valores aplicados
     rateCompany: "EGS"
     rateCurrency: "ARS"
     rateCurr: 1
     rateDiv: 1
     rateParallel: 0.0008
-[2025-11-19 12:20:15.184] INFO: IFS Recipient – obtenido sin OC
+[2025-11-25 11:11:00.028] INFO: IFS Recipient – obtenido sin OC
     source: "SupplierAnalysis (NO OC)"
     company: "EGS"
-    identity: "601"
-    invoiceRecipient: "MRAMON"
+    identity: "3066"
+    invoiceRecipient: "MTAMBORRA"
     payTermId: "0"
-[2025-11-19 12:20:15.187] INFO: SUBMIT – STEP P1A - Header listo
+[2025-11-25 11:11:00.031] INFO: SUBMIT – STEP P1A - Header listo
     step: "P1A"
     company: "EGS"
-    identityFromHeader: "601"
-    identityForLookup: "601"
+    identityFromHeader: "3066"
+    identityForLookup: "3066"
     aux4Raw: "COMPINT EGS"
     aux4Norm: "COMPINTEGS"
     isCompInt: true
@@ -29,98 +29,99 @@
     ocNormalized: ""
     headerPreview: {
       "Company": "EGS",
-      "Identity": "601",
-      "InvoiceNo": "0026-93760598",
+      "Identity": "3066",
+      "InvoiceNo": "132-061111-0",
       "SeriesId": "COMPINT EGS",
-      "InvoiceRecipient": "MRAMON",
+      "InvoiceRecipient": "MTAMBORRA",
       "PayTermId": "0",
-      "InvActualNetCurrAmt": 25614.62,
-      "InvVatCurrAmt": 6124.7,
-      "InvGrossCurrAmt": 25614.62,
+      "InvActualNetCurrAmt": 13714.4,
+      "InvVatCurrAmt": 0,
+      "InvGrossCurrAmt": 13714.4,
       "Currency": "ARS",
       "ParallelCurrRate": 0.0008,
-      "ParallelDivFactor": 1
+      "ParallelDivFactor": 1,
+      "NcfReference": "Importe a pagar - 132-061111-0"
     }
-[2025-11-19 12:20:15.187] INFO: IFS POST header - REQUEST
+[2025-11-25 11:11:00.031] INFO: IFS POST header - REQUEST
     url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet"
     headers: {
       "Content-Type": "application/json"
     }
     headerPreview: {
       "Company": "EGS",
-      "Identity": "601",
-      "InvoiceNo": "0026-93760598",
+      "Identity": "3066",
+      "InvoiceNo": "132-061111-0",
       "SeriesId": "COMPINT EGS",
-      "InvoiceRecipient": "MRAMON",
+      "InvoiceRecipient": "MTAMBORRA",
       "PayTermId": "0",
-      "InvActualNetCurrAmt": 25614.62,
-      "InvVatCurrAmt": 6124.7,
+      "InvActualNetCurrAmt": 13714.4,
+      "InvVatCurrAmt": 0,
       "Currency": "ARS"
     }
-[2025-11-19 12:20:15.434] INFO: SUBMIT – STEP P1B - POST header OK
+[2025-11-25 11:11:00.959] INFO: SUBMIT – STEP P1B - POST header OK
     postStatus: 201
-    objkey: "C83356DAB6E44005A5235F581939BFBB"
-[2025-11-19 12:20:15.435] INFO: IFS PATCH header - REQUEST
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')"
+    objkey: "3CBF7FE32C1446A1BAE63B74F948CF8A"
+[2025-11-25 11:11:00.959] INFO: IFS PATCH header - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')"
     headers: {
       "Content-Type": "application/json",
       "If-Match": "*"
     }
-    objkey: "C83356DAB6E44005A5235F581939BFBB"
+    objkey: "3CBF7FE32C1446A1BAE63B74F948CF8A"
     headerPreview: {
       "Company": "EGS",
-      "Identity": "601",
-      "InvoiceNo": "0026-93760598",
+      "Identity": "3066",
+      "InvoiceNo": "132-061111-0",
       "SeriesId": "COMPINT EGS",
-      "InvoiceRecipient": "MRAMON",
+      "InvoiceRecipient": "MTAMBORRA",
       "PayTermId": "0",
-      "InvActualNetCurrAmt": 25614.62,
-      "InvVatCurrAmt": 6124.7,
+      "InvActualNetCurrAmt": 13714.4,
+      "InvVatCurrAmt": 0,
       "Currency": "ARS"
     }
-[2025-11-19 12:20:15.676] INFO: SUBMIT – STEP P1C - PATCH header OK
+[2025-11-25 11:11:01.230] INFO: SUBMIT – STEP P1C - PATCH header OK
     patchStatus: 200
-    objkey: "C83356DAB6E44005A5235F581939BFBB"
-[2025-11-19 12:20:15.923] INFO: SUBMIT – STEP P2A - Línea base OK
-    objkey: "C83356DAB6E44005A5235F581939BFBB"
+    objkey: "3CBF7FE32C1446A1BAE63B74F948CF8A"
+[2025-11-25 11:11:01.478] INFO: SUBMIT – STEP P2A - Línea base OK
+    objkey: "3CBF7FE32C1446A1BAE63B74F948CF8A"
     lineStatus: 201
-    lineObjkey: "F810971FBC8A4033814AAFAD3566ED6A"
+    lineObjkey: "EC36E61D4C3D41CEA227B0A59DFF2BBF"
     vatCodeForLine: "IMPTR"
     vatPctForLine: 0
     vatAmountForLine: 0
-    netForLine: 25614.62
+    netForLine: 13714.4
     isCompInt: true
-[2025-11-19 12:20:15.923] INFO: SUBMIT – STEP P2C - Percepciones OMITIDAS por regla COMPINT*
-    objkey: "C83356DAB6E44005A5235F581939BFBB"
+[2025-11-25 11:11:01.478] INFO: SUBMIT – STEP P2C - Percepciones OMITIDAS por regla COMPINT*
+    objkey: "3CBF7FE32C1446A1BAE63B74F948CF8A"
     aux4Raw: "COMPINT EGS"
     aux4Norm: "COMPINTEGS"
-[2025-11-19 12:20:15.924] INFO: IFS $batch postings - REQUEST
+[2025-11-25 11:11:01.479] INFO: IFS $batch postings - REQUEST
     url: "/ManualSupplierInvoiceAssistantHandling.svc/$batch"
     headers: {
       "Accept": "application/json;odata.metadata=full;",
       "Content-Type": "multipart/mixed;boundary=84fbdd18-d876-4693-ad12-05110eba1544"
     }
-    objkey: "C83356DAB6E44005A5235F581939BFBB"
+    objkey: "3CBF7FE32C1446A1BAE63B74F948CF8A"
     baseLine: {
-      "ParentObjkey": "C83356DAB6E44005A5235F581939BFBB",
+      "ParentObjkey": "3CBF7FE32C1446A1BAE63B74F948CF8A",
       "Company": "EGS",
-      "CodeA": "40203023",
-      "CodeB": "080100",
+      "CodeA": "40203054",
+      "CodeB": "030201",
       "CodeC": "ESRC",
-      "Identity": "601",
+      "Identity": "3066",
       "PartyType": "Supplier",
       "OptionalCode": "IMPTR",
-      "CurrAmount": "2573.6",
-      "DomAmount": "2573.6",
+      "CurrAmount": "13714.4",
+      "DomAmount": "13714.4",
       "ThirdAmount": "0",
-      "DomAmountDebit": "2573.6",
+      "DomAmountDebit": "13714.4",
       "ThirdAmountDebit": "0",
-      "NetCurrAmount": "2573.6",
+      "NetCurrAmount": "13714.4",
       "NonDeductTaxCurrAmount": "0",
-      "Text": "Cargo fijo",
+      "Text": "Importe a pagar",
       "PostingType": "MANUAL",
       "VoucherType": "I",
-      "VoucherDate": "2025-09-23",
+      "VoucherDate": "2025-03-11",
       "UserGroup": "CONTABILIDAD",
       "Reference": "MANUAL",
       "VoucherCompany": "EGS",
@@ -135,307 +136,24 @@
     }
     extraCount: 0
     fixedBoundary: "84fbdd18-d876-4693-ad12-05110eba1544"
-    bodyLength: 1638
-[2025-11-19 12:20:16.351] INFO: IFS $batch postings - RESPONSE OK
+    bodyLength: 1648
+[2025-11-25 11:11:01.847] INFO: IFS $batch postings - RESPONSE OK
     status: 200
-    data: "--batch_2998fbb9-808b-4df2-afed-9689ef3ec0ef\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nHTTP/1.1 204 No Content\r\nOData-Version: 4.0\r\nContent-Length: 0\r\nContent-Language: en-US\r\nContent-Length: 0\r\n\r\n\r\n--batch_2998fbb9-808b-4df2-afed-9689ef3ec0ef\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nHTTP/1.1 201 Created\r\nOData-Version: 4.0\r\nETag: W/\"RThBRENBQUZDQjJENEM3RDhFMTc3RjJGQjU2Njc5NTk=\"\r\nOData-EntityID: https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='E8ADCAAFCB2D4C7D8E177F2FB5667959')\r\nLocation: https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='E8ADCAAFCB2D4C7D8E177F2FB5667959')\r\nContent-Language: en-US\r\nContent-Type: application/json;odata.metadata=full\r\nContent-Length: 9117\r\n\r\n{\"@odata.context\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#IfsApp.ManualSupplierInvoiceAssistantHandling.ManSuppInvPostingsEntry\",\"@odata.etag\":\"W/\\"Vy8iRThBRENBQUZDQjJENEM3RDhFMTc3RjJGQjU2Njc5NTki\\"\",\"@odata.type\":\"#IfsApp.ManualSupplierInvoiceAssistantHandling.ManSuppInvPostingsEntry\",\"@odata.id\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='E8ADCAAFCB2D4C7D8E177F2FB5667959')\",\"luname\":\"ManSuppInvPostingsEntry\",\"keyref\":\"E8ADCAAFCB2D4C7D8E177F2FB5667959\",\"Objkey\":\"E8ADCAAFCB2D4C7D8E177F2FB5667959\",\"ParentObjkey\":\"C83356DAB6E44005A5235F581939BFBB\",\"Objmodified@odata.type\":\"#Date\",\"Objmodified\":\"2025-11-19\",\"ObjCreatedBy\":\"XTRACT\",\"Company\":\"EGS\",\"InvoiceId@odata.type\":\"#Decimal\",\"InvoiceId\":null,\"ItemId@odata.type\":\"#Decimal\",\"ItemId\":null,\"RowId@odata.type\":\"#Decimal\",\"RowId\":null,\"TaxId@odata.type\":\"#Decimal\",\"TaxId\":null,\"CodeA\":\"40203023\",\"ProjectId\":null,\"PeriodAllocSeq@odata.type\":\"#Decimal\",\"PeriodAllocSeq\":null,\"Identity\":\"601\",\"PartyType@odata.type\":\"#IfsApp.ManualSupplierInvoiceAssistantHandling.PartyType\",\"PartyType\":\"Supplier\",\"InvoiceNo\":null,\"CodeB\":\"080100\",\"CodeC\":\"ESRC\",\"CodeD\":null,\"CodeE\":null,\"CodeF\":null,\"CodeG\":null,\"CodeH\":null,\"CodeI\":null,\"CodeJ\":null,\"ProjectActivityId@odata.type\":\"#Decimal\",\"ProjectActivityId\":null,\"OptionalCode\":\"IMPTR\",\"Quantity@odata.type\":\"#Decimal\",\"Quantity\":null,\"CurrAmount@odata.type\":\"#Decimal\",\"CurrAmount\":2573.6,\"DomAmount@odata.type\":\"#Decimal\",\"DomAmount\":2573.6,\"ThirdAmount@odata.type\":\"#Decimal\",\"ThirdAmount\":0,\"CurrAmountDebit@odata.type\":\"#Decimal\",\"CurrAmountDebit\":2573.6,\"CurrAmountCredit@odata.type\":\"#Decimal\",\"CurrAmountCredit\":null,\"DomAmountDebit@odata.type\":\"#Decimal\",\"DomAmountDebit\":2573.6,\"DomAmountCredit@odata.type\":\"#Decimal\",\"DomAmountCredit\":null,\"ThirdAmountDebit@odata.type\":\"#Decimal\",\"ThirdAmountDebit\":0,\"ThirdAmountCredit@odata.type\":\"#Decimal\",\"ThirdAmountCredit\":null,\"PeriodAllocation\":null,\"DbAccountString\":null,\"Text\":\"Cargo fijo\",\"AutoPostingProcCode\":null,\"PostingType\":\"MANUAL\",\"VoucherType\":\"I\",\"VoucherNo@odata.type\":\"#Decimal\",\"VoucherNo\":null,\"VoucherDate@odata.type\":\"#Date\",\"VoucherDate\":\"2025-09-23\",\"UserGroup\":\"CONTABILIDAD\",\"Dummy\":null,\"Purchase\":null,\"Reference\":\"MANUAL\",\"VoucherCompany\":\"EGS\",\"AddInternal\":false,\"InternalSeq@odata.type\":\"#Decimal\",\"InternalSeq\":null,\"LineRef@odata.type\":\"#Decimal\",\"LineRef\":1,\"OrderNo\":null,\"ReceiptRef\":null,\"SubContractNo\":null,\"ValuationNo@odata.type\":\"#Decimal\",\"ValuationNo\":null,\"VouCompRate@odata.type\":\"#Decimal\",\"VouCompRate\":null,\"CurrCode\":\"ARS\",\"CurrRate@odata.type\":\"#Decimal\",\"CurrRate\":1,\"DivFactor@odata.type\":\"#Decimal\",\"DivFactor\":1,\"ParallelCurrRate@odata.type\":\"#Decimal\",\"ParallelCurrRate\":0.0008,\"ParallelDivFactor@odata.type\":\"#Decimal\",\"ParallelDivFactor\":1,\"AccountingYear@odata.type\":\"#Decimal\",\"AccountingYear\":null,\"AccountingPeriod@odata.type\":\"#Decimal\",\"AccountingPeriod\":null,\"YearPeriodKey@odata.type\":\"#Decimal\",\"YearPeriodKey\":null,\"ErrorFlag\":null,\"VatFinalPostingItemId@odata.type\":\"#Decimal\",\"VatFinalPostingItemId\":null,\"PostPropRowId@odata.type\":\"#Decimal\",\"PostPropRowId\":null,\"ExtInvVoucherText\":null,\"CorrectedVoucherType\":null,\"VouCompAmounts\":null,\"DelivTypeId\":null,\"NetCurrAmount@odata.type\":\"#Decimal\",\"NetCurrAmount\":2573.6,\"InvoicingAdviceId\":null,\"NonDeductTaxCurrAmount@odata.type\":\"#Decimal\",\"NonDeductTaxCurrAmount\":0,\"WoNo@odata.type\":\"#Decimal\",\"WoNo\":null,\"WorkTask@odata.type\":\"#Decimal\",\"WorkTask\":null,\"Isstataccount\":\"FALSE\",\"ProjectCodePart\":null,\"CurrAmtDummy@odata.type\":\"#Decimal\",\"CurrAmtDummy\":2573.6,\"PeriodAllocAccount\":null,\"InvoiceRecipient\":null,\"RequiredString\":\"M;M;S;S;S;S;S;S;S;K;K;K;\",\"CopyProposalId@odata.type\":\"#Decimal\",\"CopyProposalId\":null,\"CopyRowId@odata.type\":\"#Decimal\",\"CopyRowId\":null,\"VoucherCompanyRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='E8ADCAAFCB2D4C7D8E177F2FB5667959')/VoucherCompanyRef\",\"AccountRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='E8ADCAAFCB2D4C7D8E177F2FB5667959')/AccountRef\",\"CodeBRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='E8ADCAAFCB2D4C7D8E177F2FB5667959')/CodeBRef\",\"CodeCRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='E8ADCAAFCB2D4C7D8E177F2FB5667959')/CodeCRef\",\"CodeDRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='E8ADCAAFCB2D4C7D8E177F2FB5667959')/CodeDRef\",\"CodeERef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='E8ADCAAFCB2D4C7D8E177F2FB5667959')/CodeERef\",\"CodeFRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='E8ADCAAFCB2D4C7D8E177F2FB5667959')/CodeFRef\",\"CodeGRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='E8ADCAAFCB2D4C7D8E177F2FB5667959')/CodeGRef\",\"CodeHRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='E8ADCAAFCB2D4C7D8E177F2FB5667959')/CodeHRef\",\"CodeIRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='E8ADCAAFCB2D4C7D8E177F2FB5667959')/CodeIRef\",\"CodeJRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='E8ADCAAFCB2D4C7D8E177F2FB5667959')/CodeJRef\",\"ProjectActivityIdRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='E8ADCAAFCB2D4C7D8E177F2FB5667959')/ProjectActivityIdRef\",\"AutoPostingProcCodeRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='E8ADCAAFCB2D4C7D8E177F2FB5667959')/AutoPostingProcCodeRef\",\"TaxCodeRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='E8ADCAAFCB2D4C7D8E177F2FB5667959')/TaxCodeRef\",\"WoNoRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='E8ADCAAFCB2D4C7D8E177F2FB5667959')/WoNoRef\",\"WorkTaskRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='E8ADCAAFCB2D4C7D8E177F2FB5667959')/WorkTaskRef\",\"InvoiceRecipientRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='E8ADCAAFCB2D4C7D8E177F2FB5667959')/InvoiceRecipientRef\"}\r\n--batch_2998fbb9-808b-4df2-afed-9689ef3ec0ef\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nHTTP/1.1 204 No Content\r\nOData-Version: 4.0\r\nContent-Length: 0\r\nContent-Language: en-US\r\nContent-Length: 0\r\n\r\n\r\n--batch_2998fbb9-808b-4df2-afed-9689ef3ec0ef--\r\n"
-    objkey: "C83356DAB6E44005A5235F581939BFBB"
-[2025-11-19 12:20:16.351] INFO: IFS $batch postings - REQUEST
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/$batch"
-    headers: {
-      "Accept": "application/json;odata.metadata=full;",
-      "Content-Type": "multipart/mixed;boundary=84fbdd18-d876-4693-ad12-05110eba1544"
-    }
-    objkey: "C83356DAB6E44005A5235F581939BFBB"
-    baseLine: {
-      "ParentObjkey": "C83356DAB6E44005A5235F581939BFBB",
-      "Company": "EGS",
-      "CodeA": "40203023",
-      "CodeB": "080100",
-      "CodeC": "ESRC",
-      "Identity": "601",
-      "PartyType": "Supplier",
-      "OptionalCode": "IMPTR",
-      "CurrAmount": "16916.32",
-      "DomAmount": "16916.32",
-      "ThirdAmount": "0",
-      "DomAmountDebit": "16916.32",
-      "ThirdAmountDebit": "0",
-      "NetCurrAmount": "16916.32",
-      "NonDeductTaxCurrAmount": "0",
-      "Text": "Cargo variable",
-      "PostingType": "MANUAL",
-      "VoucherType": "I",
-      "VoucherDate": "2025-09-23",
-      "UserGroup": "CONTABILIDAD",
-      "Reference": "MANUAL",
-      "VoucherCompany": "EGS",
-      "AddInternal": false,
-      "LineRef": "1",
-      "CurrCode": "ARS",
-      "CurrRate": "1",
-      "DivFactor": "1",
-      "ParallelCurrRate": "0.0008",
-      "ParallelDivFactor": "1",
-      "RequiredString": "S;S;S;S;S;S;S;S;S;K;K;K;N;"
-    }
-    extraCount: 0
-    fixedBoundary: "84fbdd18-d876-4693-ad12-05110eba1544"
-    bodyLength: 1650
-[2025-11-19 12:20:16.630] INFO: IFS $batch postings - RESPONSE OK
-    status: 200
-    data: "--batch_4609e8ac-4152-4624-bc60-43d0070667f4\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nHTTP/1.1 204 No Content\r\nOData-Version: 4.0\r\nContent-Length: 0\r\nContent-Language: en-US\r\nContent-Length: 0\r\n\r\n\r\n--batch_4609e8ac-4152-4624-bc60-43d0070667f4\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nHTTP/1.1 201 Created\r\nOData-Version: 4.0\r\nETag: W/\"NzNGMTZDODI1NDVBNDE0NTkzQkIzRkU1OUExNTA1ODg=\"\r\nOData-EntityID: https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='73F16C82545A414593BB3FE59A150588')\r\nLocation: https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='73F16C82545A414593BB3FE59A150588')\r\nContent-Language: en-US\r\nContent-Type: application/json;odata.metadata=full\r\nContent-Length: 9133\r\n\r\n{\"@odata.context\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#IfsApp.ManualSupplierInvoiceAssistantHandling.ManSuppInvPostingsEntry\",\"@odata.etag\":\"W/\\"Vy8iNzNGMTZDODI1NDVBNDE0NTkzQkIzRkU1OUExNTA1ODgi\\"\",\"@odata.type\":\"#IfsApp.ManualSupplierInvoiceAssistantHandling.ManSuppInvPostingsEntry\",\"@odata.id\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='73F16C82545A414593BB3FE59A150588')\",\"luname\":\"ManSuppInvPostingsEntry\",\"keyref\":\"73F16C82545A414593BB3FE59A150588\",\"Objkey\":\"73F16C82545A414593BB3FE59A150588\",\"ParentObjkey\":\"C83356DAB6E44005A5235F581939BFBB\",\"Objmodified@odata.type\":\"#Date\",\"Objmodified\":\"2025-11-19\",\"ObjCreatedBy\":\"XTRACT\",\"Company\":\"EGS\",\"InvoiceId@odata.type\":\"#Decimal\",\"InvoiceId\":null,\"ItemId@odata.type\":\"#Decimal\",\"ItemId\":null,\"RowId@odata.type\":\"#Decimal\",\"RowId\":null,\"TaxId@odata.type\":\"#Decimal\",\"TaxId\":null,\"CodeA\":\"40203023\",\"ProjectId\":null,\"PeriodAllocSeq@odata.type\":\"#Decimal\",\"PeriodAllocSeq\":null,\"Identity\":\"601\",\"PartyType@odata.type\":\"#IfsApp.ManualSupplierInvoiceAssistantHandling.PartyType\",\"PartyType\":\"Supplier\",\"InvoiceNo\":null,\"CodeB\":\"080100\",\"CodeC\":\"ESRC\",\"CodeD\":null,\"CodeE\":null,\"CodeF\":null,\"CodeG\":null,\"CodeH\":null,\"CodeI\":null,\"CodeJ\":null,\"ProjectActivityId@odata.type\":\"#Decimal\",\"ProjectActivityId\":null,\"OptionalCode\":\"IMPTR\",\"Quantity@odata.type\":\"#Decimal\",\"Quantity\":null,\"CurrAmount@odata.type\":\"#Decimal\",\"CurrAmount\":16916.32,\"DomAmount@odata.type\":\"#Decimal\",\"DomAmount\":16916.32,\"ThirdAmount@odata.type\":\"#Decimal\",\"ThirdAmount\":0,\"CurrAmountDebit@odata.type\":\"#Decimal\",\"CurrAmountDebit\":16916.32,\"CurrAmountCredit@odata.type\":\"#Decimal\",\"CurrAmountCredit\":null,\"DomAmountDebit@odata.type\":\"#Decimal\",\"DomAmountDebit\":16916.32,\"DomAmountCredit@odata.type\":\"#Decimal\",\"DomAmountCredit\":null,\"ThirdAmountDebit@odata.type\":\"#Decimal\",\"ThirdAmountDebit\":0,\"ThirdAmountCredit@odata.type\":\"#Decimal\",\"ThirdAmountCredit\":null,\"PeriodAllocation\":null,\"DbAccountString\":null,\"Text\":\"Cargo variable\",\"AutoPostingProcCode\":null,\"PostingType\":\"MANUAL\",\"VoucherType\":\"I\",\"VoucherNo@odata.type\":\"#Decimal\",\"VoucherNo\":null,\"VoucherDate@odata.type\":\"#Date\",\"VoucherDate\":\"2025-09-23\",\"UserGroup\":\"CONTABILIDAD\",\"Dummy\":null,\"Purchase\":null,\"Reference\":\"MANUAL\",\"VoucherCompany\":\"EGS\",\"AddInternal\":false,\"InternalSeq@odata.type\":\"#Decimal\",\"InternalSeq\":null,\"LineRef@odata.type\":\"#Decimal\",\"LineRef\":1,\"OrderNo\":null,\"ReceiptRef\":null,\"SubContractNo\":null,\"ValuationNo@odata.type\":\"#Decimal\",\"ValuationNo\":null,\"VouCompRate@odata.type\":\"#Decimal\",\"VouCompRate\":null,\"CurrCode\":\"ARS\",\"CurrRate@odata.type\":\"#Decimal\",\"CurrRate\":1,\"DivFactor@odata.type\":\"#Decimal\",\"DivFactor\":1,\"ParallelCurrRate@odata.type\":\"#Decimal\",\"ParallelCurrRate\":0.0008,\"ParallelDivFactor@odata.type\":\"#Decimal\",\"ParallelDivFactor\":1,\"AccountingYear@odata.type\":\"#Decimal\",\"AccountingYear\":null,\"AccountingPeriod@odata.type\":\"#Decimal\",\"AccountingPeriod\":null,\"YearPeriodKey@odata.type\":\"#Decimal\",\"YearPeriodKey\":null,\"ErrorFlag\":null,\"VatFinalPostingItemId@odata.type\":\"#Decimal\",\"VatFinalPostingItemId\":null,\"PostPropRowId@odata.type\":\"#Decimal\",\"PostPropRowId\":null,\"ExtInvVoucherText\":null,\"CorrectedVoucherType\":null,\"VouCompAmounts\":null,\"DelivTypeId\":null,\"NetCurrAmount@odata.type\":\"#Decimal\",\"NetCurrAmount\":16916.32,\"InvoicingAdviceId\":null,\"NonDeductTaxCurrAmount@odata.type\":\"#Decimal\",\"NonDeductTaxCurrAmount\":0,\"WoNo@odata.type\":\"#Decimal\",\"WoNo\":null,\"WorkTask@odata.type\":\"#Decimal\",\"WorkTask\":null,\"Isstataccount\":\"FALSE\",\"ProjectCodePart\":null,\"CurrAmtDummy@odata.type\":\"#Decimal\",\"CurrAmtDummy\":16916.32,\"PeriodAllocAccount\":null,\"InvoiceRecipient\":null,\"RequiredString\":\"M;M;S;S;S;S;S;S;S;K;K;K;\",\"CopyProposalId@odata.type\":\"#Decimal\",\"CopyProposalId\":null,\"CopyRowId@odata.type\":\"#Decimal\",\"CopyRowId\":null,\"VoucherCompanyRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='73F16C82545A414593BB3FE59A150588')/VoucherCompanyRef\",\"AccountRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='73F16C82545A414593BB3FE59A150588')/AccountRef\",\"CodeBRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='73F16C82545A414593BB3FE59A150588')/CodeBRef\",\"CodeCRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='73F16C82545A414593BB3FE59A150588')/CodeCRef\",\"CodeDRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='73F16C82545A414593BB3FE59A150588')/CodeDRef\",\"CodeERef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='73F16C82545A414593BB3FE59A150588')/CodeERef\",\"CodeFRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='73F16C82545A414593BB3FE59A150588')/CodeFRef\",\"CodeGRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='73F16C82545A414593BB3FE59A150588')/CodeGRef\",\"CodeHRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='73F16C82545A414593BB3FE59A150588')/CodeHRef\",\"CodeIRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='73F16C82545A414593BB3FE59A150588')/CodeIRef\",\"CodeJRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='73F16C82545A414593BB3FE59A150588')/CodeJRef\",\"ProjectActivityIdRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='73F16C82545A414593BB3FE59A150588')/ProjectActivityIdRef\",\"AutoPostingProcCodeRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='73F16C82545A414593BB3FE59A150588')/AutoPostingProcCodeRef\",\"TaxCodeRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='73F16C82545A414593BB3FE59A150588')/TaxCodeRef\",\"WoNoRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='73F16C82545A414593BB3FE59A150588')/WoNoRef\",\"WorkTaskRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='73F16C82545A414593BB3FE59A150588')/WorkTaskRef\",\"InvoiceRecipientRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='C83356DAB6E44005A5235F581939BFBB')/ManSuppInvoicePostingsArray(Objkey='73F16C82545A414593BB3FE59A150588')/InvoiceRecipientRef\"}\r\n--batch_4609e8ac-4152-4624-bc60-43d0070667f4\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nHTTP/1.1 204 No Content\r\nOData-Version: 4.0\r\nContent-Length: 0\r\nContent-Language: en-US\r\nContent-Length: 0\r\n\r\n\r\n--batch_4609e8ac-4152-4624-bc60-43d0070667f4--\r\n"
-    objkey: "C83356DAB6E44005A5235F581939BFBB"
-[2025-11-19 12:20:16.630] WARN: POSTINGS – Producto con amount 0 / inválido, se omite
-    idx: 2
-    productId: 27916158
-    rawAmount: "0.00"
-    unit_amount: "0.00"
-[2025-11-19 12:20:16.630] INFO: IFS FinishInvoice - REQUEST
+    data: "--batch_7caced5c-1ed4-4523-bd6e-68c89e491525\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nHTTP/1.1 204 No Content\r\nOData-Version: 4.0\r\nContent-Length: 0\r\nContent-Language: en-US\r\nContent-Length: 0\r\n\r\n\r\n--batch_7caced5c-1ed4-4523-bd6e-68c89e491525\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nHTTP/1.1 201 Created\r\nOData-Version: 4.0\r\nETag: W/\"RjJENTQ4RTdGRjRGNDIyQzkyMjA4NzM2OEYxMjIxMDg=\"\r\nOData-EntityID: https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')\r\nLocation: https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')\r\nContent-Language: en-US\r\nContent-Type: application/json;odata.metadata=full\r\nContent-Length: 9129\r\n\r\n{\"@odata.context\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#IfsApp.ManualSupplierInvoiceAssistantHandling.ManSuppInvPostingsEntry\",\"@odata.etag\":\"W/\\"Vy8iRjJENTQ4RTdGRjRGNDIyQzkyMjA4NzM2OEYxMjIxMDgi\\"\",\"@odata.type\":\"#IfsApp.ManualSupplierInvoiceAssistantHandling.ManSuppInvPostingsEntry\",\"@odata.id\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')\",\"luname\":\"ManSuppInvPostingsEntry\",\"keyref\":\"F2D548E7FF4F422C922087368F122108\",\"Objkey\":\"F2D548E7FF4F422C922087368F122108\",\"ParentObjkey\":\"3CBF7FE32C1446A1BAE63B74F948CF8A\",\"Objmodified@odata.type\":\"#Date\",\"Objmodified\":\"2025-11-25\",\"ObjCreatedBy\":\"XTRACT\",\"Company\":\"EGS\",\"InvoiceId@odata.type\":\"#Decimal\",\"InvoiceId\":null,\"ItemId@odata.type\":\"#Decimal\",\"ItemId\":null,\"RowId@odata.type\":\"#Decimal\",\"RowId\":null,\"TaxId@odata.type\":\"#Decimal\",\"TaxId\":null,\"CodeA\":\"40203054\",\"ProjectId\":null,\"PeriodAllocSeq@odata.type\":\"#Decimal\",\"PeriodAllocSeq\":null,\"Identity\":\"3066\",\"PartyType@odata.type\":\"#IfsApp.ManualSupplierInvoiceAssistantHandling.PartyType\",\"PartyType\":\"Supplier\",\"InvoiceNo\":null,\"CodeB\":\"030201\",\"CodeC\":\"ESRC\",\"CodeD\":null,\"CodeE\":null,\"CodeF\":null,\"CodeG\":null,\"CodeH\":null,\"CodeI\":null,\"CodeJ\":null,\"ProjectActivityId@odata.type\":\"#Decimal\",\"ProjectActivityId\":null,\"OptionalCode\":\"IMPTR\",\"Quantity@odata.type\":\"#Decimal\",\"Quantity\":null,\"CurrAmount@odata.type\":\"#Decimal\",\"CurrAmount\":13714.4,\"DomAmount@odata.type\":\"#Decimal\",\"DomAmount\":13714.4,\"ThirdAmount@odata.type\":\"#Decimal\",\"ThirdAmount\":0,\"CurrAmountDebit@odata.type\":\"#Decimal\",\"CurrAmountDebit\":13714.4,\"CurrAmountCredit@odata.type\":\"#Decimal\",\"CurrAmountCredit\":null,\"DomAmountDebit@odata.type\":\"#Decimal\",\"DomAmountDebit\":13714.4,\"DomAmountCredit@odata.type\":\"#Decimal\",\"DomAmountCredit\":null,\"ThirdAmountDebit@odata.type\":\"#Decimal\",\"ThirdAmountDebit\":0,\"ThirdAmountCredit@odata.type\":\"#Decimal\",\"ThirdAmountCredit\":null,\"PeriodAllocation\":null,\"DbAccountString\":null,\"Text\":\"Importe a pagar\",\"AutoPostingProcCode\":null,\"PostingType\":\"MANUAL\",\"VoucherType\":\"I\",\"VoucherNo@odata.type\":\"#Decimal\",\"VoucherNo\":null,\"VoucherDate@odata.type\":\"#Date\",\"VoucherDate\":\"2025-03-11\",\"UserGroup\":\"CONTABILIDAD\",\"Dummy\":null,\"Purchase\":null,\"Reference\":\"MANUAL\",\"VoucherCompany\":\"EGS\",\"AddInternal\":false,\"InternalSeq@odata.type\":\"#Decimal\",\"InternalSeq\":null,\"LineRef@odata.type\":\"#Decimal\",\"LineRef\":1,\"OrderNo\":null,\"ReceiptRef\":null,\"SubContractNo\":null,\"ValuationNo@odata.type\":\"#Decimal\",\"ValuationNo\":null,\"VouCompRate@odata.type\":\"#Decimal\",\"VouCompRate\":null,\"CurrCode\":\"ARS\",\"CurrRate@odata.type\":\"#Decimal\",\"CurrRate\":1,\"DivFactor@odata.type\":\"#Decimal\",\"DivFactor\":1,\"ParallelCurrRate@odata.type\":\"#Decimal\",\"ParallelCurrRate\":0.0008,\"ParallelDivFactor@odata.type\":\"#Decimal\",\"ParallelDivFactor\":1,\"AccountingYear@odata.type\":\"#Decimal\",\"AccountingYear\":null,\"AccountingPeriod@odata.type\":\"#Decimal\",\"AccountingPeriod\":null,\"YearPeriodKey@odata.type\":\"#Decimal\",\"YearPeriodKey\":null,\"ErrorFlag\":null,\"VatFinalPostingItemId@odata.type\":\"#Decimal\",\"VatFinalPostingItemId\":null,\"PostPropRowId@odata.type\":\"#Decimal\",\"PostPropRowId\":null,\"ExtInvVoucherText\":null,\"CorrectedVoucherType\":null,\"VouCompAmounts\":null,\"DelivTypeId\":null,\"NetCurrAmount@odata.type\":\"#Decimal\",\"NetCurrAmount\":13714.4,\"InvoicingAdviceId\":null,\"NonDeductTaxCurrAmount@odata.type\":\"#Decimal\",\"NonDeductTaxCurrAmount\":0,\"WoNo@odata.type\":\"#Decimal\",\"WoNo\":null,\"WorkTask@odata.type\":\"#Decimal\",\"WorkTask\":null,\"Isstataccount\":\"FALSE\",\"ProjectCodePart\":null,\"CurrAmtDummy@odata.type\":\"#Decimal\",\"CurrAmtDummy\":13714.4,\"PeriodAllocAccount\":null,\"InvoiceRecipient\":null,\"RequiredString\":\"M;M;S;S;S;S;S;S;S;K;K;K;\",\"CopyProposalId@odata.type\":\"#Decimal\",\"CopyProposalId\":null,\"CopyRowId@odata.type\":\"#Decimal\",\"CopyRowId\":null,\"VoucherCompanyRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/VoucherCompanyRef\",\"AccountRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/AccountRef\",\"CodeBRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/CodeBRef\",\"CodeCRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/CodeCRef\",\"CodeDRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/CodeDRef\",\"CodeERef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/CodeERef\",\"CodeFRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/CodeFRef\",\"CodeGRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/CodeGRef\",\"CodeHRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/CodeHRef\",\"CodeIRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/CodeIRef\",\"CodeJRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/CodeJRef\",\"ProjectActivityIdRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/ProjectActivityIdRef\",\"AutoPostingProcCodeRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/AutoPostingProcCodeRef\",\"TaxCodeRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/TaxCodeRef\",\"WoNoRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/WoNoRef\",\"WorkTaskRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/WorkTaskRef\",\"InvoiceRecipientRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/InvoiceRecipientRef\"}\r\n--batch_7caced5c-1ed4-4523-bd6e-68c89e491525\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nHTTP/1.1 204 No Content\r\nOData-Version: 4.0\r\nContent-Length: 0\r\nContent-Language: en-US\r\nContent-Length: 0\r\n\r\n\r\n--batch_7caced5c-1ed4-4523-bd6e-68c89e491525--\r\n"
+    objkey: "3CBF7FE32C1446A1BAE63B74F948CF8A"
+[2025-11-25 11:11:01.848] INFO: IFS FinishInvoice - REQUEST
     url: "/ManualSupplierInvoiceAssistantHandling.svc/FinishInvoice"
     headers: {
       "Accept": "application/json;odata.metadata=full;IEEE754Compatible=true",
       "Content-Type": "application/json;IEEE754Compatible=true"
     }
     body: {
-      "Objkey": "C83356DAB6E44005A5235F581939BFBB",
-      "Identity": "601",
-      "UpdateHeader": false,
-      "IsZeroInv": false
-    }
-[2025-11-19 12:20:17.229] INFO: IFS FinishInvoice - RESPONSE OK
-    status: 200
-    data: {
-      "@odata.context": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#Edm.Decimal",
-      "value": "323395"
-    }
-    objkey: "C83356DAB6E44005A5235F581939BFBB"
-[2025-11-19 12:20:17.229] INFO: SUBMIT – STEP P3 - Finish OK (InvoiceId obtenido)
-    postingsStatus: 200
-    postingsResults: [
-      {
-        "index": 0,
-        "status": 200,
-        "ok": true,
-        "okDetails": "created=1, noContent=2"
-      },
-      {
-        "index": 1,
-        "status": 200,
-        "ok": true,
-        "okDetails": "created=1, noContent=2"
-      }
-    ]
-    finishStatus: 200
-    invoiceIdValue: "323395"
-[2025-11-19 12:20:17.229] INFO: Xtract file_url - REQUEST
-    url: "https://api.xtract.app/api/v1/invoices/11553064/file_url"
-[2025-11-19 12:20:17.764] INFO: Xtract file_url - RESPONSE
-    status: 200
-    dataPreview: {
-      "hasUrl": true,
-      "filename": "2025-09-23__30655116202__93760598__2672744-rkdb9OrXq0gOpQ.pdf"
-    }
-[2025-11-19 12:20:17.764] INFO: IFS CreateAndConnect - REQUEST
-    url: "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/DocumentHome.svc/CreateAndConnect"
-    bodyPreview: {
-      "LuName": "ManSuppInvoice",
-      "KeyRef": "COMPANY=EGS^INVOICE_ID=323395^",
-      "DocClass": "INVOICE",
-      "DocNo": null,
-      "DocSheet": null,
-      "DocRev": null,
-      "DocTitle": "2025-09-23__30655116202__93760598__2672744-rkdb9OrXq0gOpQ.pdf",
-      "FormatSize": null,
-      "CreateFileRef": "TRUE"
-    }
-[2025-11-19 12:20:19.040] INFO: IFS CreateAndConnect - RESPONSE
-    status: 200
-    data: {
-      "@odata.context": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/DocumentHome.svc/$metadata#IfsApp.DocumentHome.DocKeysStruct",
-      "ContextDocClass": "INVOICE",
-      "ContextDocNo": "1353082",
-      "ContextDocSheet": "1",
-      "ContextDocRev": "A1"
-    }
-[2025-11-19 12:20:20.795] INFO: IFS FileData PATCH - REQUEST
-    url: "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/DocumentRevisionHandling.svc/DocIssueSet(DocClass='INVOICE',DocNo='1353082',DocSheet='1',DocRev='A1')/EdmFileRefArray(DocClass='INVOICE',DocNo='1353082',DocSheet='1',DocRev='A1',DocType='ORIGINAL',FileNo=1)/FileData"
-    docClass: "INVOICE"
-    docNo: "1353082"
-    docSheet: "1"
-    docRev: "A1"
-    filename: "2025-09-23__30655116202__93760598__2672744-rkdb9OrXq0gOpQ.pdf"
-[2025-11-19 12:20:22.025] INFO: IFS FileData PATCH - RESPONSE
-    status: 204
-[2025-11-19 12:20:22.025] INFO: SUBMIT – STEP P5 - FileData PATCH OK
-    ContextDocClass: "INVOICE"
-    ContextDocNo: "1353082"
-    ContextDocSheet: "1"
-    ContextDocRev: "A1"
-[2025-11-19 12:20:23.371] INFO: SUBMIT – STEP P6 - Contabilización OK
-    contabStatus: 200
-[2025-11-19 12:20:24.481] INFO: XTRACT PUT - RESPONSE
-    invoiceId: 11553064
-    putStatus: 200
-    baseURL: "https://private-anon-64fd10d015-xtractapi.apiary-proxy.com/api/v1"
-    attempt: 1
-    putDataPreview: {
-      "status": "ok"
-    }
-[2025-11-19 12:25:28.807] INFO: Xtract: factura SIN OC (orden_de_compra vacío)
-    invoiceId: 11571659
-[2025-11-19 12:25:29.025] INFO: Xtract: factura SIN OC (orden_de_compra vacío)
-    invoiceId: 11571659
-[2025-11-19 12:25:29.025] INFO: Xtract: factura SIN OC (no se realizará lookup)
-    invoiceId: 11571659
-[2025-11-19 12:25:37.720] INFO: IFS Currency Rate – valores aplicados
-    rateCompany: "LNM"
-    rateCurrency: "ARS"
-    rateCurr: 1
-    rateDiv: 1
-    rateParallel: 0.0008
-[2025-11-19 12:25:37.979] INFO: IFS Recipient – obtenido sin OC
-    source: "SupplierAnalysis (NO OC)"
-    company: "LNM"
-    identity: "3066"
-    invoiceRecipient: "MTAMBORRA"
-    payTermId: "0"
-[2025-11-19 12:25:37.980] INFO: SUBMIT – STEP P1A - Header listo
-    step: "P1A"
-    company: "LNM"
-    identityFromHeader: "3066"
-    identityForLookup: "3066"
-    aux4Raw: "COMPINT LNM"
-    aux4Norm: "COMPINTLNM"
-    isCompInt: true
-    hasOC: false
-    ocNormalized: ""
-    headerPreview: {
-      "Company": "LNM",
-      "Identity": "3066",
-      "InvoiceNo": "",
-      "SeriesId": "COMPINT LNM",
-      "InvoiceRecipient": "MTAMBORRA",
-      "PayTermId": "0",
-      "InvActualNetCurrAmt": 2411887.94,
-      "InvVatCurrAmt": 0,
-      "InvGrossCurrAmt": 2411887.94,
-      "Currency": "ARS",
-      "ParallelCurrRate": 0.0008,
-      "ParallelDivFactor": 1
-    }
-[2025-11-19 12:25:37.980] INFO: IFS POST header - REQUEST
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet"
-    headers: {
-      "Content-Type": "application/json"
-    }
-    headerPreview: {
-      "Company": "LNM",
-      "Identity": "3066",
-      "InvoiceNo": "",
-      "SeriesId": "COMPINT LNM",
-      "InvoiceRecipient": "MTAMBORRA",
-      "PayTermId": "0",
-      "InvActualNetCurrAmt": 2411887.94,
-      "InvVatCurrAmt": 0,
-      "Currency": "ARS"
-    }
-[2025-11-19 12:25:38.219] INFO: SUBMIT – STEP P1B - POST header OK
-    postStatus: 201
-    objkey: "9E6F0B2ECDD249B39C4DA06CFDAB4901"
-[2025-11-19 12:25:38.219] INFO: IFS PATCH header - REQUEST
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='9E6F0B2ECDD249B39C4DA06CFDAB4901')"
-    headers: {
-      "Content-Type": "application/json",
-      "If-Match": "*"
-    }
-    objkey: "9E6F0B2ECDD249B39C4DA06CFDAB4901"
-    headerPreview: {
-      "Company": "LNM",
-      "Identity": "3066",
-      "InvoiceNo": "",
-      "SeriesId": "COMPINT LNM",
-      "InvoiceRecipient": "MTAMBORRA",
-      "PayTermId": "0",
-      "InvActualNetCurrAmt": 2411887.94,
-      "InvVatCurrAmt": 0,
-      "Currency": "ARS"
-    }
-[2025-11-19 12:25:38.463] INFO: SUBMIT – STEP P1C - PATCH header OK
-    patchStatus: 200
-    objkey: "9E6F0B2ECDD249B39C4DA06CFDAB4901"
-[2025-11-19 12:25:38.714] INFO: SUBMIT – STEP P2A - Línea base OK
-    objkey: "9E6F0B2ECDD249B39C4DA06CFDAB4901"
-    lineStatus: 201
-    lineObjkey: "B38E1DBB02C94B02971A037EE6451024"
-    vatCodeForLine: "IMPTR"
-    vatPctForLine: 0
-    vatAmountForLine: 0
-    netForLine: 2411887.94
-    isCompInt: true
-[2025-11-19 12:25:38.714] INFO: SUBMIT – STEP P2C - Percepciones OMITIDAS por regla COMPINT*
-    objkey: "9E6F0B2ECDD249B39C4DA06CFDAB4901"
-    aux4Raw: "COMPINT LNM"
-    aux4Norm: "COMPINTLNM"
-[2025-11-19 12:25:38.715] INFO: IFS $batch postings - REQUEST
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/$batch"
-    headers: {
-      "Accept": "application/json;odata.metadata=full;",
-      "Content-Type": "multipart/mixed;boundary=84fbdd18-d876-4693-ad12-05110eba1544"
-    }
-    objkey: "9E6F0B2ECDD249B39C4DA06CFDAB4901"
-    baseLine: {
-      "ParentObjkey": "9E6F0B2ECDD249B39C4DA06CFDAB4901",
-      "Company": "LNM",
-      "CodeA": "40203054",
-      "CodeB": "030201",
-      "CodeC": "NMRC",
-      "Identity": "3066",
-      "PartyType": "Supplier",
-      "OptionalCode": "IMPTR",
-      "CurrAmount": "2411887.94",
-      "DomAmount": "2411887.94",
-      "ThirdAmount": "0",
-      "DomAmountDebit": "2411887.94",
-      "ThirdAmountDebit": "0",
-      "NetCurrAmount": "2411887.94",
-      "NonDeductTaxCurrAmount": "0",
-      "Text": "MONTO DE LA CUOTA",
-      "PostingType": "MANUAL",
-      "VoucherType": "I",
-      "VoucherDate": "2025-05-14",
-      "UserGroup": "CONTABILIDAD",
-      "Reference": "MANUAL",
-      "VoucherCompany": "LNM",
-      "AddInternal": false,
-      "LineRef": "1",
-      "CurrCode": "ARS",
-      "CurrRate": "1",
-      "DivFactor": "1",
-      "ParallelCurrRate": "0.0008",
-      "ParallelDivFactor": "1",
-      "RequiredString": "S;S;S;S;S;S;S;S;S;K;K;K;N;"
-    }
-    extraCount: 0
-    fixedBoundary: "84fbdd18-d876-4693-ad12-05110eba1544"
-    bodyLength: 1662
-[2025-11-19 12:25:39.006] INFO: IFS $batch postings - RESPONSE OK
-    status: 200
-    data: "--batch_05115df6-4e72-41fc-8690-962eab596ff6\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nHTTP/1.1 204 No Content\r\nOData-Version: 4.0\r\nContent-Length: 0\r\nContent-Language: en-US\r\nContent-Length: 0\r\n\r\n\r\n--batch_05115df6-4e72-41fc-8690-962eab596ff6\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nHTTP/1.1 201 Created\r\nOData-Version: 4.0\r\nETag: W/\"NkJFMUY2NUZEQ0QxNEY1RDk3MDYyRUQwQkNFNjAzQjY=\"\r\nOData-EntityID: https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='9E6F0B2ECDD249B39C4DA06CFDAB4901')/ManSuppInvoicePostingsArray(Objkey='6BE1F65FDCD14F5D97062ED0BCE603B6')\r\nLocation: https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='9E6F0B2ECDD249B39C4DA06CFDAB4901')/ManSuppInvoicePostingsArray(Objkey='6BE1F65FDCD14F5D97062ED0BCE603B6')\r\nContent-Language: en-US\r\nContent-Type: application/json;odata.metadata=full\r\nContent-Length: 9149\r\n\r\n{\"@odata.context\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#IfsApp.ManualSupplierInvoiceAssistantHandling.ManSuppInvPostingsEntry\",\"@odata.etag\":\"W/\\"Vy8iNkJFMUY2NUZEQ0QxNEY1RDk3MDYyRUQwQkNFNjAzQjYi\\"\",\"@odata.type\":\"#IfsApp.ManualSupplierInvoiceAssistantHandling.ManSuppInvPostingsEntry\",\"@odata.id\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='9E6F0B2ECDD249B39C4DA06CFDAB4901')/ManSuppInvoicePostingsArray(Objkey='6BE1F65FDCD14F5D97062ED0BCE603B6')\",\"luname\":\"ManSuppInvPostingsEntry\",\"keyref\":\"6BE1F65FDCD14F5D97062ED0BCE603B6\",\"Objkey\":\"6BE1F65FDCD14F5D97062ED0BCE603B6\",\"ParentObjkey\":\"9E6F0B2ECDD249B39C4DA06CFDAB4901\",\"Objmodified@odata.type\":\"#Date\",\"Objmodified\":\"2025-11-19\",\"ObjCreatedBy\":\"XTRACT\",\"Company\":\"LNM\",\"InvoiceId@odata.type\":\"#Decimal\",\"InvoiceId\":null,\"ItemId@odata.type\":\"#Decimal\",\"ItemId\":null,\"RowId@odata.type\":\"#Decimal\",\"RowId\":null,\"TaxId@odata.type\":\"#Decimal\",\"TaxId\":null,\"CodeA\":\"40203054\",\"ProjectId\":null,\"PeriodAllocSeq@odata.type\":\"#Decimal\",\"PeriodAllocSeq\":null,\"Identity\":\"3066\",\"PartyType@odata.type\":\"#IfsApp.ManualSupplierInvoiceAssistantHandling.PartyType\",\"PartyType\":\"Supplier\",\"InvoiceNo\":null,\"CodeB\":\"030201\",\"CodeC\":\"NMRC\",\"CodeD\":null,\"CodeE\":null,\"CodeF\":null,\"CodeG\":null,\"CodeH\":null,\"CodeI\":null,\"CodeJ\":null,\"ProjectActivityId@odata.type\":\"#Decimal\",\"ProjectActivityId\":null,\"OptionalCode\":\"IMPTR\",\"Quantity@odata.type\":\"#Decimal\",\"Quantity\":null,\"CurrAmount@odata.type\":\"#Decimal\",\"CurrAmount\":2411887.94,\"DomAmount@odata.type\":\"#Decimal\",\"DomAmount\":2411887.94,\"ThirdAmount@odata.type\":\"#Decimal\",\"ThirdAmount\":0,\"CurrAmountDebit@odata.type\":\"#Decimal\",\"CurrAmountDebit\":2411887.94,\"CurrAmountCredit@odata.type\":\"#Decimal\",\"CurrAmountCredit\":null,\"DomAmountDebit@odata.type\":\"#Decimal\",\"DomAmountDebit\":2411887.94,\"DomAmountCredit@odata.type\":\"#Decimal\",\"DomAmountCredit\":null,\"ThirdAmountDebit@odata.type\":\"#Decimal\",\"ThirdAmountDebit\":0,\"ThirdAmountCredit@odata.type\":\"#Decimal\",\"ThirdAmountCredit\":null,\"PeriodAllocation\":null,\"DbAccountString\":null,\"Text\":\"MONTO DE LA CUOTA\",\"AutoPostingProcCode\":null,\"PostingType\":\"MANUAL\",\"VoucherType\":\"I\",\"VoucherNo@odata.type\":\"#Decimal\",\"VoucherNo\":null,\"VoucherDate@odata.type\":\"#Date\",\"VoucherDate\":\"2025-05-14\",\"UserGroup\":\"CONTABILIDAD\",\"Dummy\":null,\"Purchase\":null,\"Reference\":\"MANUAL\",\"VoucherCompany\":\"LNM\",\"AddInternal\":false,\"InternalSeq@odata.type\":\"#Decimal\",\"InternalSeq\":null,\"LineRef@odata.type\":\"#Decimal\",\"LineRef\":1,\"OrderNo\":null,\"ReceiptRef\":null,\"SubContractNo\":null,\"ValuationNo@odata.type\":\"#Decimal\",\"ValuationNo\":null,\"VouCompRate@odata.type\":\"#Decimal\",\"VouCompRate\":null,\"CurrCode\":\"ARS\",\"CurrRate@odata.type\":\"#Decimal\",\"CurrRate\":1,\"DivFactor@odata.type\":\"#Decimal\",\"DivFactor\":1,\"ParallelCurrRate@odata.type\":\"#Decimal\",\"ParallelCurrRate\":0.0008,\"ParallelDivFactor@odata.type\":\"#Decimal\",\"ParallelDivFactor\":1,\"AccountingYear@odata.type\":\"#Decimal\",\"AccountingYear\":null,\"AccountingPeriod@odata.type\":\"#Decimal\",\"AccountingPeriod\":null,\"YearPeriodKey@odata.type\":\"#Decimal\",\"YearPeriodKey\":null,\"ErrorFlag\":null,\"VatFinalPostingItemId@odata.type\":\"#Decimal\",\"VatFinalPostingItemId\":null,\"PostPropRowId@odata.type\":\"#Decimal\",\"PostPropRowId\":null,\"ExtInvVoucherText\":null,\"CorrectedVoucherType\":null,\"VouCompAmounts\":null,\"DelivTypeId\":null,\"NetCurrAmount@odata.type\":\"#Decimal\",\"NetCurrAmount\":2411887.94,\"InvoicingAdviceId\":null,\"NonDeductTaxCurrAmount@odata.type\":\"#Decimal\",\"NonDeductTaxCurrAmount\":0,\"WoNo@odata.type\":\"#Decimal\",\"WoNo\":null,\"WorkTask@odata.type\":\"#Decimal\",\"WorkTask\":null,\"Isstataccount\":\"FALSE\",\"ProjectCodePart\":null,\"CurrAmtDummy@odata.type\":\"#Decimal\",\"CurrAmtDummy\":2411887.94,\"PeriodAllocAccount\":null,\"InvoiceRecipient\":null,\"RequiredString\":\"M;M;S;S;S;S;S;S;S;K;K;K;\",\"CopyProposalId@odata.type\":\"#Decimal\",\"CopyProposalId\":null,\"CopyRowId@odata.type\":\"#Decimal\",\"CopyRowId\":null,\"VoucherCompanyRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='9E6F0B2ECDD249B39C4DA06CFDAB4901')/ManSuppInvoicePostingsArray(Objkey='6BE1F65FDCD14F5D97062ED0BCE603B6')/VoucherCompanyRef\",\"AccountRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='9E6F0B2ECDD249B39C4DA06CFDAB4901')/ManSuppInvoicePostingsArray(Objkey='6BE1F65FDCD14F5D97062ED0BCE603B6')/AccountRef\",\"CodeBRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='9E6F0B2ECDD249B39C4DA06CFDAB4901')/ManSuppInvoicePostingsArray(Objkey='6BE1F65FDCD14F5D97062ED0BCE603B6')/CodeBRef\",\"CodeCRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='9E6F0B2ECDD249B39C4DA06CFDAB4901')/ManSuppInvoicePostingsArray(Objkey='6BE1F65FDCD14F5D97062ED0BCE603B6')/CodeCRef\",\"CodeDRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='9E6F0B2ECDD249B39C4DA06CFDAB4901')/ManSuppInvoicePostingsArray(Objkey='6BE1F65FDCD14F5D97062ED0BCE603B6')/CodeDRef\",\"CodeERef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='9E6F0B2ECDD249B39C4DA06CFDAB4901')/ManSuppInvoicePostingsArray(Objkey='6BE1F65FDCD14F5D97062ED0BCE603B6')/CodeERef\",\"CodeFRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='9E6F0B2ECDD249B39C4DA06CFDAB4901')/ManSuppInvoicePostingsArray(Objkey='6BE1F65FDCD14F5D97062ED0BCE603B6')/CodeFRef\",\"CodeGRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='9E6F0B2ECDD249B39C4DA06CFDAB4901')/ManSuppInvoicePostingsArray(Objkey='6BE1F65FDCD14F5D97062ED0BCE603B6')/CodeGRef\",\"CodeHRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='9E6F0B2ECDD249B39C4DA06CFDAB4901')/ManSuppInvoicePostingsArray(Objkey='6BE1F65FDCD14F5D97062ED0BCE603B6')/CodeHRef\",\"CodeIRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='9E6F0B2ECDD249B39C4DA06CFDAB4901')/ManSuppInvoicePostingsArray(Objkey='6BE1F65FDCD14F5D97062ED0BCE603B6')/CodeIRef\",\"CodeJRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='9E6F0B2ECDD249B39C4DA06CFDAB4901')/ManSuppInvoicePostingsArray(Objkey='6BE1F65FDCD14F5D97062ED0BCE603B6')/CodeJRef\",\"ProjectActivityIdRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='9E6F0B2ECDD249B39C4DA06CFDAB4901')/ManSuppInvoicePostingsArray(Objkey='6BE1F65FDCD14F5D97062ED0BCE603B6')/ProjectActivityIdRef\",\"AutoPostingProcCodeRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='9E6F0B2ECDD249B39C4DA06CFDAB4901')/ManSuppInvoicePostingsArray(Objkey='6BE1F65FDCD14F5D97062ED0BCE603B6')/AutoPostingProcCodeRef\",\"TaxCodeRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='9E6F0B2ECDD249B39C4DA06CFDAB4901')/ManSuppInvoicePostingsArray(Objkey='6BE1F65FDCD14F5D97062ED0BCE603B6')/TaxCodeRef\",\"WoNoRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='9E6F0B2ECDD249B39C4DA06CFDAB4901')/ManSuppInvoicePostingsArray(Objkey='6BE1F65FDCD14F5D97062ED0BCE603B6')/WoNoRef\",\"WorkTaskRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='9E6F0B2ECDD249B39C4DA06CFDAB4901')/ManSuppInvoicePostingsArray(Objkey='6BE1F65FDCD14F5D97062ED0BCE603B6')/WorkTaskRef\",\"InvoiceRecipientRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='9E6F0B2ECDD249B39C4DA06CFDAB4901')/ManSuppInvoicePostingsArray(Objkey='6BE1F65FDCD14F5D97062ED0BCE603B6')/InvoiceRecipientRef\"}\r\n--batch_05115df6-4e72-41fc-8690-962eab596ff6\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nHTTP/1.1 204 No Content\r\nOData-Version: 4.0\r\nContent-Length: 0\r\nContent-Language: en-US\r\nContent-Length: 0\r\n\r\n\r\n--batch_05115df6-4e72-41fc-8690-962eab596ff6--\r\n"
-    objkey: "9E6F0B2ECDD249B39C4DA06CFDAB4901"
-[2025-11-19 12:25:39.006] INFO: IFS FinishInvoice - REQUEST
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/FinishInvoice"
-    headers: {
-      "Accept": "application/json;odata.metadata=full;IEEE754Compatible=true",
-      "Content-Type": "application/json;IEEE754Compatible=true"
-    }
-    body: {
-      "Objkey": "9E6F0B2ECDD249B39C4DA06CFDAB4901",
+      "Objkey": "3CBF7FE32C1446A1BAE63B74F948CF8A",
       "Identity": "3066",
       "UpdateHeader": false,
       "IsZeroInv": false
     }
-[2025-11-19 12:25:39.395] ERROR: IFS FinishInvoice - RESPONSE ERROR
+[2025-11-25 11:11:02.765] ERROR: IFS FinishInvoice - RESPONSE ERROR
     status: 500
     data: {
       "error": {
@@ -450,225 +168,30 @@
       }
     }
     message: "Request failed with status code 500"
-    stack: "AxiosError: Request failed with status code 500\n    at settle (file:///C:/Users/Tonchi/OneDrive/Escritorio/XtractGateway/node_modules/axios/lib/core/settle.js:19:12)\n    at Unzip.handleStreamEnd (file:///C:/Users/Tonchi/OneDrive/Escritorio/XtractGateway/node_modules/axios/lib/adapters/http.js:617:11)\n    at Unzip.emit (node:events:536:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:82:21)\n    at Axios.request (file:///C:/Users/Tonchi/OneDrive/Escritorio/XtractGateway/node_modules/axios/lib/core/Axios.js:45:41)\n    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n    at async finishInvoice (C:\Users\Tonchi\OneDrive\Escritorio\XtractGateway\src\services\ifs\manualSupplierInvoiceAssistantClient.ts:154:18)\n    at async submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO (C:\Users\Tonchi\OneDrive\Escritorio\XtractGateway\src\usecases\submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO.ts:769:22)\n    at async batchSubmitWithPerceptionsPdfAndContab (C:\Users\Tonchi\OneDrive\Escritorio\XtractGateway\src\controllers\batchSubmit.controller.ts:53:17)"
-    objkey: "9E6F0B2ECDD249B39C4DA06CFDAB4901"
+    stack: "AxiosError: Request failed with status code 500\n    at settle (file:///C:/Users/Tonchi/OneDrive/Escritorio/XtractGateway/node_modules/axios/lib/core/settle.js:19:12)\n    at Unzip.handleStreamEnd (file:///C:/Users/Tonchi/OneDrive/Escritorio/XtractGateway/node_modules/axios/lib/adapters/http.js:617:11)\n    at Unzip.emit (node:events:536:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:82:21)\n    at Axios.request (file:///C:/Users/Tonchi/OneDrive/Escritorio/XtractGateway/node_modules/axios/lib/core/Axios.js:45:41)\n    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n    at async finishInvoice (C:\Users\Tonchi\OneDrive\Escritorio\XtractGateway\src\services\ifs\manualSupplierInvoiceAssistantClient.ts:154:18)\n    at async submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO (C:\Users\Tonchi\OneDrive\Escritorio\XtractGateway\src\usecases\submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO.ts:805:22)\n    at async batchSubmitWithPerceptionsPdfAndContab (C:\Users\Tonchi\OneDrive\Escritorio\XtractGateway\src\controllers\batchSubmit.controller.ts:53:17)"
+    objkey: "3CBF7FE32C1446A1BAE63B74F948CF8A"
     sentHeaders: {
       "Accept": "application/json;odata.metadata=full;IEEE754Compatible=true",
       "Content-Type": "application/json;IEEE754Compatible=true"
     }
     sentBody: {
-      "Objkey": "9E6F0B2ECDD249B39C4DA06CFDAB4901",
+      "Objkey": "3CBF7FE32C1446A1BAE63B74F948CF8A",
       "Identity": "3066",
       "UpdateHeader": false,
       "IsZeroInv": false
     }
-[2025-11-19 12:25:39.395] ERROR: SUBMIT – ERROR
-    invoiceId: 11571659
-    objkey: "9E6F0B2ECDD249B39C4DA06CFDAB4901"
+[2025-11-25 11:11:02.765] ERROR: SUBMIT – ERROR
+    invoiceId: 11588014
+    objkey: "3CBF7FE32C1446A1BAE63B74F948CF8A"
     errMsg: "IFS FinishInvoice failed: 500"
-[2025-11-19 12:25:40.557] INFO: XTRACT PUT - RESPONSE
-    invoiceId: 11571659
+[2025-11-25 11:11:04.093] INFO: XTRACT PUT - RESPONSE
+    invoiceId: 11588014
     putStatus: 200
     baseURL: "https://private-anon-64fd10d015-xtractapi.apiary-proxy.com/api/v1"
     attempt: 1
     putDataPreview: {
       "status": "ok"
     }
-[2025-11-19 12:25:40.557] ERROR: BATCH SUBMIT - ERROR
-    invoiceId: 11571659
-    err: "IFS FinishInvoice failed: 500"
-[2025-11-19 12:30:13.153] INFO: Xtract: factura SIN OC (orden_de_compra vacío)
-    invoiceId: 11571613
-[2025-11-19 12:30:13.353] INFO: Xtract: factura SIN OC (orden_de_compra vacío)
-    invoiceId: 11571613
-[2025-11-19 12:30:13.353] INFO: Xtract: factura SIN OC (no se realizará lookup)
-    invoiceId: 11571613
-[2025-11-19 12:30:21.626] INFO: IFS Currency Rate – valores aplicados
-    rateCompany: "LNM"
-    rateCurrency: "ARS"
-    rateCurr: 1
-    rateDiv: 1
-    rateParallel: 0.0008
-[2025-11-19 12:30:21.891] INFO: IFS Recipient – obtenido sin OC
-    source: "SupplierAnalysis (NO OC)"
-    company: "LNM"
-    identity: "3066"
-    invoiceRecipient: "MTAMBORRA"
-    payTermId: "0"
-[2025-11-19 12:30:21.892] INFO: SUBMIT – STEP P1A - Header listo
-    step: "P1A"
-    company: "LNM"
-    identityFromHeader: "3066"
-    identityForLookup: "3066"
-    aux4Raw: "COMPINT LNM"
-    aux4Norm: "COMPINTLNM"
-    isCompInt: true
-    hasOC: false
-    ocNormalized: ""
-    headerPreview: {
-      "Company": "LNM",
-      "Identity": "3066",
-      "InvoiceNo": "",
-      "SeriesId": "COMPINT LNM",
-      "InvoiceRecipient": "MTAMBORRA",
-      "PayTermId": "0",
-      "InvActualNetCurrAmt": 24743.35,
-      "InvVatCurrAmt": 0,
-      "InvGrossCurrAmt": 24743.35,
-      "Currency": "ARS",
-      "ParallelCurrRate": 0.0008,
-      "ParallelDivFactor": 1
-    }
-[2025-11-19 12:30:21.892] INFO: IFS POST header - REQUEST
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet"
-    headers: {
-      "Content-Type": "application/json"
-    }
-    headerPreview: {
-      "Company": "LNM",
-      "Identity": "3066",
-      "InvoiceNo": "",
-      "SeriesId": "COMPINT LNM",
-      "InvoiceRecipient": "MTAMBORRA",
-      "PayTermId": "0",
-      "InvActualNetCurrAmt": 24743.35,
-      "InvVatCurrAmt": 0,
-      "Currency": "ARS"
-    }
-[2025-11-19 12:30:22.159] INFO: SUBMIT – STEP P1B - POST header OK
-    postStatus: 201
-    objkey: "8C64B56018FD41A685033EB91079EA29"
-[2025-11-19 12:30:22.159] INFO: IFS PATCH header - REQUEST
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='8C64B56018FD41A685033EB91079EA29')"
-    headers: {
-      "Content-Type": "application/json",
-      "If-Match": "*"
-    }
-    objkey: "8C64B56018FD41A685033EB91079EA29"
-    headerPreview: {
-      "Company": "LNM",
-      "Identity": "3066",
-      "InvoiceNo": "",
-      "SeriesId": "COMPINT LNM",
-      "InvoiceRecipient": "MTAMBORRA",
-      "PayTermId": "0",
-      "InvActualNetCurrAmt": 24743.35,
-      "InvVatCurrAmt": 0,
-      "Currency": "ARS"
-    }
-[2025-11-19 12:30:22.496] INFO: SUBMIT – STEP P1C - PATCH header OK
-    patchStatus: 200
-    objkey: "8C64B56018FD41A685033EB91079EA29"
-[2025-11-19 12:30:22.770] INFO: SUBMIT – STEP P2A - Línea base OK
-    objkey: "8C64B56018FD41A685033EB91079EA29"
-    lineStatus: 201
-    lineObjkey: "35C4806F1F4240F9836D5FA8433DE5B0"
-    vatCodeForLine: "IMPTR"
-    vatPctForLine: 0
-    vatAmountForLine: 0
-    netForLine: 24743.35
-    isCompInt: true
-[2025-11-19 12:30:22.770] INFO: SUBMIT – STEP P2C - Percepciones OMITIDAS por regla COMPINT*
-    objkey: "8C64B56018FD41A685033EB91079EA29"
-    aux4Raw: "COMPINT LNM"
-    aux4Norm: "COMPINTLNM"
-[2025-11-19 12:30:22.770] INFO: IFS $batch postings - REQUEST
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/$batch"
-    headers: {
-      "Accept": "application/json;odata.metadata=full;",
-      "Content-Type": "multipart/mixed;boundary=84fbdd18-d876-4693-ad12-05110eba1544"
-    }
-    objkey: "8C64B56018FD41A685033EB91079EA29"
-    baseLine: {
-      "ParentObjkey": "8C64B56018FD41A685033EB91079EA29",
-      "Company": "LNM",
-      "CodeA": "40203054",
-      "CodeB": "030201",
-      "CodeC": "NMRC",
-      "Identity": "3066",
-      "PartyType": "Supplier",
-      "OptionalCode": "IMPTR",
-      "CurrAmount": "24743.35",
-      "DomAmount": "24743.35",
-      "ThirdAmount": "0",
-      "DomAmountDebit": "24743.35",
-      "ThirdAmountDebit": "0",
-      "NetCurrAmount": "24743.35",
-      "NonDeductTaxCurrAmount": "0",
-      "Text": "MONTO DE LA CUOTA",
-      "PostingType": "MANUAL",
-      "VoucherType": "I",
-      "VoucherDate": "2025-08-21",
-      "UserGroup": "CONTABILIDAD",
-      "Reference": "MANUAL",
-      "VoucherCompany": "LNM",
-      "AddInternal": false,
-      "LineRef": "1",
-      "CurrCode": "ARS",
-      "CurrRate": "1",
-      "DivFactor": "1",
-      "ParallelCurrRate": "0.0008",
-      "ParallelDivFactor": "1",
-      "RequiredString": "S;S;S;S;S;S;S;S;S;K;K;K;N;"
-    }
-    extraCount: 0
-    fixedBoundary: "84fbdd18-d876-4693-ad12-05110eba1544"
-    bodyLength: 1654
-[2025-11-19 12:30:23.298] INFO: IFS $batch postings - RESPONSE OK
-    status: 200
-    data: "--batch_bc3ec991-ad2f-4edc-8fb2-2b8640955777\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nHTTP/1.1 204 No Content\r\nOData-Version: 4.0\r\nContent-Length: 0\r\nContent-Language: en-US\r\nContent-Length: 0\r\n\r\n\r\n--batch_bc3ec991-ad2f-4edc-8fb2-2b8640955777\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nHTTP/1.1 201 Created\r\nOData-Version: 4.0\r\nETag: W/\"RTI5OEFCNTM4NzJFNDJGMTg4RENFRjY2MTE4NzIxMUY=\"\r\nOData-EntityID: https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='8C64B56018FD41A685033EB91079EA29')/ManSuppInvoicePostingsArray(Objkey='E298AB53872E42F188DCEF661187211F')\r\nLocation: https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='8C64B56018FD41A685033EB91079EA29')/ManSuppInvoicePostingsArray(Objkey='E298AB53872E42F188DCEF661187211F')\r\nContent-Language: en-US\r\nContent-Type: application/json;odata.metadata=full\r\nContent-Length: 9137\r\n\r\n{\"@odata.context\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#IfsApp.ManualSupplierInvoiceAssistantHandling.ManSuppInvPostingsEntry\",\"@odata.etag\":\"W/\\"Vy8iRTI5OEFCNTM4NzJFNDJGMTg4RENFRjY2MTE4NzIxMUYi\\"\",\"@odata.type\":\"#IfsApp.ManualSupplierInvoiceAssistantHandling.ManSuppInvPostingsEntry\",\"@odata.id\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='8C64B56018FD41A685033EB91079EA29')/ManSuppInvoicePostingsArray(Objkey='E298AB53872E42F188DCEF661187211F')\",\"luname\":\"ManSuppInvPostingsEntry\",\"keyref\":\"E298AB53872E42F188DCEF661187211F\",\"Objkey\":\"E298AB53872E42F188DCEF661187211F\",\"ParentObjkey\":\"8C64B56018FD41A685033EB91079EA29\",\"Objmodified@odata.type\":\"#Date\",\"Objmodified\":\"2025-11-19\",\"ObjCreatedBy\":\"XTRACT\",\"Company\":\"LNM\",\"InvoiceId@odata.type\":\"#Decimal\",\"InvoiceId\":null,\"ItemId@odata.type\":\"#Decimal\",\"ItemId\":null,\"RowId@odata.type\":\"#Decimal\",\"RowId\":null,\"TaxId@odata.type\":\"#Decimal\",\"TaxId\":null,\"CodeA\":\"40203054\",\"ProjectId\":null,\"PeriodAllocSeq@odata.type\":\"#Decimal\",\"PeriodAllocSeq\":null,\"Identity\":\"3066\",\"PartyType@odata.type\":\"#IfsApp.ManualSupplierInvoiceAssistantHandling.PartyType\",\"PartyType\":\"Supplier\",\"InvoiceNo\":null,\"CodeB\":\"030201\",\"CodeC\":\"NMRC\",\"CodeD\":null,\"CodeE\":null,\"CodeF\":null,\"CodeG\":null,\"CodeH\":null,\"CodeI\":null,\"CodeJ\":null,\"ProjectActivityId@odata.type\":\"#Decimal\",\"ProjectActivityId\":null,\"OptionalCode\":\"IMPTR\",\"Quantity@odata.type\":\"#Decimal\",\"Quantity\":null,\"CurrAmount@odata.type\":\"#Decimal\",\"CurrAmount\":24743.35,\"DomAmount@odata.type\":\"#Decimal\",\"DomAmount\":24743.35,\"ThirdAmount@odata.type\":\"#Decimal\",\"ThirdAmount\":0,\"CurrAmountDebit@odata.type\":\"#Decimal\",\"CurrAmountDebit\":24743.35,\"CurrAmountCredit@odata.type\":\"#Decimal\",\"CurrAmountCredit\":null,\"DomAmountDebit@odata.type\":\"#Decimal\",\"DomAmountDebit\":24743.35,\"DomAmountCredit@odata.type\":\"#Decimal\",\"DomAmountCredit\":null,\"ThirdAmountDebit@odata.type\":\"#Decimal\",\"ThirdAmountDebit\":0,\"ThirdAmountCredit@odata.type\":\"#Decimal\",\"ThirdAmountCredit\":null,\"PeriodAllocation\":null,\"DbAccountString\":null,\"Text\":\"MONTO DE LA CUOTA\",\"AutoPostingProcCode\":null,\"PostingType\":\"MANUAL\",\"VoucherType\":\"I\",\"VoucherNo@odata.type\":\"#Decimal\",\"VoucherNo\":null,\"VoucherDate@odata.type\":\"#Date\",\"VoucherDate\":\"2025-08-21\",\"UserGroup\":\"CONTABILIDAD\",\"Dummy\":null,\"Purchase\":null,\"Reference\":\"MANUAL\",\"VoucherCompany\":\"LNM\",\"AddInternal\":false,\"InternalSeq@odata.type\":\"#Decimal\",\"InternalSeq\":null,\"LineRef@odata.type\":\"#Decimal\",\"LineRef\":1,\"OrderNo\":null,\"ReceiptRef\":null,\"SubContractNo\":null,\"ValuationNo@odata.type\":\"#Decimal\",\"ValuationNo\":null,\"VouCompRate@odata.type\":\"#Decimal\",\"VouCompRate\":null,\"CurrCode\":\"ARS\",\"CurrRate@odata.type\":\"#Decimal\",\"CurrRate\":1,\"DivFactor@odata.type\":\"#Decimal\",\"DivFactor\":1,\"ParallelCurrRate@odata.type\":\"#Decimal\",\"ParallelCurrRate\":0.0008,\"ParallelDivFactor@odata.type\":\"#Decimal\",\"ParallelDivFactor\":1,\"AccountingYear@odata.type\":\"#Decimal\",\"AccountingYear\":null,\"AccountingPeriod@odata.type\":\"#Decimal\",\"AccountingPeriod\":null,\"YearPeriodKey@odata.type\":\"#Decimal\",\"YearPeriodKey\":null,\"ErrorFlag\":null,\"VatFinalPostingItemId@odata.type\":\"#Decimal\",\"VatFinalPostingItemId\":null,\"PostPropRowId@odata.type\":\"#Decimal\",\"PostPropRowId\":null,\"ExtInvVoucherText\":null,\"CorrectedVoucherType\":null,\"VouCompAmounts\":null,\"DelivTypeId\":null,\"NetCurrAmount@odata.type\":\"#Decimal\",\"NetCurrAmount\":24743.35,\"InvoicingAdviceId\":null,\"NonDeductTaxCurrAmount@odata.type\":\"#Decimal\",\"NonDeductTaxCurrAmount\":0,\"WoNo@odata.type\":\"#Decimal\",\"WoNo\":null,\"WorkTask@odata.type\":\"#Decimal\",\"WorkTask\":null,\"Isstataccount\":\"FALSE\",\"ProjectCodePart\":null,\"CurrAmtDummy@odata.type\":\"#Decimal\",\"CurrAmtDummy\":24743.35,\"PeriodAllocAccount\":null,\"InvoiceRecipient\":null,\"RequiredString\":\"M;M;S;S;S;S;S;S;S;K;K;K;\",\"CopyProposalId@odata.type\":\"#Decimal\",\"CopyProposalId\":null,\"CopyRowId@odata.type\":\"#Decimal\",\"CopyRowId\":null,\"VoucherCompanyRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='8C64B56018FD41A685033EB91079EA29')/ManSuppInvoicePostingsArray(Objkey='E298AB53872E42F188DCEF661187211F')/VoucherCompanyRef\",\"AccountRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='8C64B56018FD41A685033EB91079EA29')/ManSuppInvoicePostingsArray(Objkey='E298AB53872E42F188DCEF661187211F')/AccountRef\",\"CodeBRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='8C64B56018FD41A685033EB91079EA29')/ManSuppInvoicePostingsArray(Objkey='E298AB53872E42F188DCEF661187211F')/CodeBRef\",\"CodeCRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='8C64B56018FD41A685033EB91079EA29')/ManSuppInvoicePostingsArray(Objkey='E298AB53872E42F188DCEF661187211F')/CodeCRef\",\"CodeDRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='8C64B56018FD41A685033EB91079EA29')/ManSuppInvoicePostingsArray(Objkey='E298AB53872E42F188DCEF661187211F')/CodeDRef\",\"CodeERef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='8C64B56018FD41A685033EB91079EA29')/ManSuppInvoicePostingsArray(Objkey='E298AB53872E42F188DCEF661187211F')/CodeERef\",\"CodeFRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='8C64B56018FD41A685033EB91079EA29')/ManSuppInvoicePostingsArray(Objkey='E298AB53872E42F188DCEF661187211F')/CodeFRef\",\"CodeGRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='8C64B56018FD41A685033EB91079EA29')/ManSuppInvoicePostingsArray(Objkey='E298AB53872E42F188DCEF661187211F')/CodeGRef\",\"CodeHRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='8C64B56018FD41A685033EB91079EA29')/ManSuppInvoicePostingsArray(Objkey='E298AB53872E42F188DCEF661187211F')/CodeHRef\",\"CodeIRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='8C64B56018FD41A685033EB91079EA29')/ManSuppInvoicePostingsArray(Objkey='E298AB53872E42F188DCEF661187211F')/CodeIRef\",\"CodeJRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='8C64B56018FD41A685033EB91079EA29')/ManSuppInvoicePostingsArray(Objkey='E298AB53872E42F188DCEF661187211F')/CodeJRef\",\"ProjectActivityIdRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='8C64B56018FD41A685033EB91079EA29')/ManSuppInvoicePostingsArray(Objkey='E298AB53872E42F188DCEF661187211F')/ProjectActivityIdRef\",\"AutoPostingProcCodeRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='8C64B56018FD41A685033EB91079EA29')/ManSuppInvoicePostingsArray(Objkey='E298AB53872E42F188DCEF661187211F')/AutoPostingProcCodeRef\",\"TaxCodeRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='8C64B56018FD41A685033EB91079EA29')/ManSuppInvoicePostingsArray(Objkey='E298AB53872E42F188DCEF661187211F')/TaxCodeRef\",\"WoNoRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='8C64B56018FD41A685033EB91079EA29')/ManSuppInvoicePostingsArray(Objkey='E298AB53872E42F188DCEF661187211F')/WoNoRef\",\"WorkTaskRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='8C64B56018FD41A685033EB91079EA29')/ManSuppInvoicePostingsArray(Objkey='E298AB53872E42F188DCEF661187211F')/WorkTaskRef\",\"InvoiceRecipientRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='8C64B56018FD41A685033EB91079EA29')/ManSuppInvoicePostingsArray(Objkey='E298AB53872E42F188DCEF661187211F')/InvoiceRecipientRef\"}\r\n--batch_bc3ec991-ad2f-4edc-8fb2-2b8640955777\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nHTTP/1.1 204 No Content\r\nOData-Version: 4.0\r\nContent-Length: 0\r\nContent-Language: en-US\r\nContent-Length: 0\r\n\r\n\r\n--batch_bc3ec991-ad2f-4edc-8fb2-2b8640955777--\r\n"
-    objkey: "8C64B56018FD41A685033EB91079EA29"
-[2025-11-19 12:30:23.298] INFO: IFS FinishInvoice - REQUEST
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/FinishInvoice"
-    headers: {
-      "Accept": "application/json;odata.metadata=full;IEEE754Compatible=true",
-      "Content-Type": "application/json;IEEE754Compatible=true"
-    }
-    body: {
-      "Objkey": "8C64B56018FD41A685033EB91079EA29",
-      "Identity": "3066",
-      "UpdateHeader": false,
-      "IsZeroInv": false
-    }
-[2025-11-19 12:30:23.849] ERROR: IFS FinishInvoice - RESPONSE ERROR
-    status: 500
-    data: {
-      "error": {
-        "code": "DATABASE_ERROR",
-        "message": "Database error occurred. Contact administrator.",
-        "details": [
-          {
-            "code": 20110,
-            "message": "ORA-20110: IncomeTypePerIdentity.NOTEXIST: The entered Supplier Income Type is not defined for supplier 3066"
-          }
-        ]
-      }
-    }
-    message: "Request failed with status code 500"
-    stack: "AxiosError: Request failed with status code 500\n    at settle (file:///C:/Users/Tonchi/OneDrive/Escritorio/XtractGateway/node_modules/axios/lib/core/settle.js:19:12)\n    at Unzip.handleStreamEnd (file:///C:/Users/Tonchi/OneDrive/Escritorio/XtractGateway/node_modules/axios/lib/adapters/http.js:617:11)\n    at Unzip.emit (node:events:536:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:82:21)\n    at Axios.request (file:///C:/Users/Tonchi/OneDrive/Escritorio/XtractGateway/node_modules/axios/lib/core/Axios.js:45:41)\n    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n    at async finishInvoice (C:\Users\Tonchi\OneDrive\Escritorio\XtractGateway\src\services\ifs\manualSupplierInvoiceAssistantClient.ts:154:18)\n    at async submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO (C:\Users\Tonchi\OneDrive\Escritorio\XtractGateway\src\usecases\submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO.ts:769:22)\n    at async batchSubmitWithPerceptionsPdfAndContab (C:\Users\Tonchi\OneDrive\Escritorio\XtractGateway\src\controllers\batchSubmit.controller.ts:53:17)"
-    objkey: "8C64B56018FD41A685033EB91079EA29"
-    sentHeaders: {
-      "Accept": "application/json;odata.metadata=full;IEEE754Compatible=true",
-      "Content-Type": "application/json;IEEE754Compatible=true"
-    }
-    sentBody: {
-      "Objkey": "8C64B56018FD41A685033EB91079EA29",
-      "Identity": "3066",
-      "UpdateHeader": false,
-      "IsZeroInv": false
-    }
-[2025-11-19 12:30:23.849] ERROR: SUBMIT – ERROR
-    invoiceId: 11571613
-    objkey: "8C64B56018FD41A685033EB91079EA29"
-    errMsg: "IFS FinishInvoice failed: 500"
-[2025-11-19 12:30:24.958] INFO: XTRACT PUT - RESPONSE
-    invoiceId: 11571613
-    putStatus: 200
-    baseURL: "https://private-anon-64fd10d015-xtractapi.apiary-proxy.com/api/v1"
-    attempt: 1
-    putDataPreview: {
-      "status": "ok"
-    }
-[2025-11-19 12:30:24.958] ERROR: BATCH SUBMIT - ERROR
-    invoiceId: 11571613
+[2025-11-25 11:11:04.094] ERROR: BATCH SUBMIT - ERROR
+    invoiceId: 11588014
     err: "IFS FinishInvoice failed: 500"
