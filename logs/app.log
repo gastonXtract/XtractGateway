@@ -1,159 +1,859 @@
-[2025-11-25 11:06:48.140] INFO: HTTP server listening on http://localhost:3000
-[2025-11-25 11:10:51.670] INFO: Xtract: factura SIN OC (orden_de_compra vacío)
-    invoiceId: 11588014
-[2025-11-25 11:10:51.870] INFO: Xtract: factura SIN OC (orden_de_compra vacío)
-    invoiceId: 11588014
-[2025-11-25 11:10:51.870] INFO: Xtract: factura SIN OC (no se realizará lookup)
-    invoiceId: 11588014
-[2025-11-25 11:10:59.784] INFO: IFS Currency Rate – valores aplicados
-    rateCompany: "EGS"
+[2025-11-25 15:03:53.101] INFO: HTTP server listening on http://localhost:3000
+[2025-11-25 15:03:56.403] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11581841
+    orden_de_compra: "152649"
+[2025-11-25 15:03:56.661] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11581841
+    orden_de_compra: "152649"
+[2025-11-25 15:03:56.661] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11581841
+    orden_de_compra: "152649"
+[2025-11-25 15:03:57.358] INFO: IFS PO lookup - response status
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/Reference_PurchaseOrderMcLov(OrderNo='152649')"
+    oc: "152649"
+    status: 200
+[2025-11-25 15:03:57.358] INFO: IFS: Reference_PurchaseOrderMcLov result
+    invoiceId: 11581841
+    ocNormalized: "152649"
+    poRef: {
+      "@odata.context": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#IfsApp.ManualSupplierInvoiceAssistantHandling.PurchaseOrderMcLov",
+      "luname": "PurchaseOrder",
+      "keyref": "ORDER_NO=152649^",
+      "OrderNo": "152649",
+      "Company": "LNM",
+      "Contract": "NMSTF",
+      "VendorNo": "1154",
+      "VendorName": "MERCEDES POMPEYA S.A",
+      "WantedReceiptDate": "2025-06-06",
+      "BuyerCode": "RVENTURA",
+      "CurrencyCode": "ARS",
+      "DeliveryTerms": "FOB",
+      "ShipViaCode": "TT",
+      "PayTermId": "60",
+      "TextId$": "6274ACC486064BCD92C1055E41FCB0F7",
+      "ProjectId": null,
+      "Objstate": "Closed"
+    }
+[2025-11-25 15:04:04.793] INFO: IFS Currency Rate – valores aplicados
+    rateCompany: "LNM"
     rateCurrency: "ARS"
     rateCurr: 1
     rateDiv: 1
     rateParallel: 0.0008
-[2025-11-25 11:11:00.028] INFO: IFS Recipient – obtenido sin OC
-    source: "SupplierAnalysis (NO OC)"
-    company: "EGS"
-    identity: "3066"
-    invoiceRecipient: "MTAMBORRA"
-    payTermId: "0"
-[2025-11-25 11:11:00.031] INFO: SUBMIT – STEP P1A - Header listo
+[2025-11-25 15:04:05.017] INFO: IFS Recipient – obtenido desde OC
+    source: "SupplierAnalysis (OC)"
+    company: "LNM"
+    identity: "1154"
+    invoiceRecipient: "MRAMON"
+    payTermId: "60"
+[2025-11-25 15:04:05.020] INFO: DEBUG – NCF_REFERENCE override en submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
+    step: "NCF_OVERRIDE"
+    invoiceId: 11581841
+    hasOC: true
+    ocNormForNcf: "152649"
+    remito: "0005-00038399"
+    vendorNoForNcf: "1154"
+    finalNcfReference: "152649 - 0005-00038399 - 1154"
+[2025-11-25 15:04:05.020] INFO: SUBMIT – STEP P1A - Header listo
     step: "P1A"
-    company: "EGS"
-    identityFromHeader: "3066"
-    identityForLookup: "3066"
-    aux4Raw: "COMPINT EGS"
-    aux4Norm: "COMPINTEGS"
-    isCompInt: true
-    hasOC: false
-    ocNormalized: ""
+    company: "LNM"
+    identityFromHeader: "1154"
+    identityForLookup: ""
+    aux4Raw: "FAP"
+    aux4Norm: "FAP"
+    isCompInt: false
+    hasOC: true
+    ocNormalized: "152649"
     headerPreview: {
-      "Company": "EGS",
-      "Identity": "3066",
-      "InvoiceNo": "132-061111-0",
-      "SeriesId": "COMPINT EGS",
-      "InvoiceRecipient": "MTAMBORRA",
-      "PayTermId": "0",
-      "InvActualNetCurrAmt": 13714.4,
-      "InvVatCurrAmt": 0,
-      "InvGrossCurrAmt": 13714.4,
+      "Company": "LNM",
+      "Identity": "1154",
+      "InvoiceNo": "0003-00066164",
+      "SeriesId": "FAP",
+      "InvoiceRecipient": "MRAMON",
+      "PayTermId": "60",
+      "InvActualNetCurrAmt": 101226,
+      "InvVatCurrAmt": 22168.49,
+      "InvGrossCurrAmt": 122483.46,
       "Currency": "ARS",
       "ParallelCurrRate": 0.0008,
       "ParallelDivFactor": 1,
-      "NcfReference": "Importe a pagar - 132-061111-0"
+      "PoRefNumber": "152649",
+      "NcfReference": "152649 - 0005-00038399 - 1154"
     }
-[2025-11-25 11:11:00.031] INFO: IFS POST header - REQUEST
+[2025-11-25 15:04:05.020] INFO: IFS POST header - REQUEST
     url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet"
     headers: {
       "Content-Type": "application/json"
     }
     headerPreview: {
-      "Company": "EGS",
-      "Identity": "3066",
-      "InvoiceNo": "132-061111-0",
-      "SeriesId": "COMPINT EGS",
-      "InvoiceRecipient": "MTAMBORRA",
-      "PayTermId": "0",
-      "InvActualNetCurrAmt": 13714.4,
-      "InvVatCurrAmt": 0,
+      "Company": "LNM",
+      "Identity": "1154",
+      "InvoiceNo": "0003-00066164",
+      "SeriesId": "FAP",
+      "InvoiceRecipient": "MRAMON",
+      "PayTermId": "60",
+      "InvActualNetCurrAmt": 101226,
+      "InvVatCurrAmt": 22168.49,
       "Currency": "ARS"
     }
-[2025-11-25 11:11:00.959] INFO: SUBMIT – STEP P1B - POST header OK
+[2025-11-25 15:04:05.307] INFO: SUBMIT – STEP P1B - POST header OK
     postStatus: 201
-    objkey: "3CBF7FE32C1446A1BAE63B74F948CF8A"
-[2025-11-25 11:11:00.959] INFO: IFS PATCH header - REQUEST
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')"
+    objkey: "28C3879A8CF0464685A2EAB391B07E1F"
+[2025-11-25 15:04:05.307] INFO: IFS PATCH header - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='28C3879A8CF0464685A2EAB391B07E1F')"
     headers: {
       "Content-Type": "application/json",
       "If-Match": "*"
     }
-    objkey: "3CBF7FE32C1446A1BAE63B74F948CF8A"
+    objkey: "28C3879A8CF0464685A2EAB391B07E1F"
     headerPreview: {
-      "Company": "EGS",
-      "Identity": "3066",
-      "InvoiceNo": "132-061111-0",
-      "SeriesId": "COMPINT EGS",
-      "InvoiceRecipient": "MTAMBORRA",
-      "PayTermId": "0",
-      "InvActualNetCurrAmt": 13714.4,
-      "InvVatCurrAmt": 0,
+      "Company": "LNM",
+      "Identity": "1154",
+      "InvoiceNo": "0003-00066164",
+      "SeriesId": "FAP",
+      "InvoiceRecipient": "MRAMON",
+      "PayTermId": "60",
+      "InvActualNetCurrAmt": 101226,
+      "InvVatCurrAmt": 22168.49,
       "Currency": "ARS"
     }
-[2025-11-25 11:11:01.230] INFO: SUBMIT – STEP P1C - PATCH header OK
+[2025-11-25 15:04:05.558] INFO: SUBMIT – STEP P1C - PATCH header OK
     patchStatus: 200
-    objkey: "3CBF7FE32C1446A1BAE63B74F948CF8A"
-[2025-11-25 11:11:01.478] INFO: SUBMIT – STEP P2A - Línea base OK
-    objkey: "3CBF7FE32C1446A1BAE63B74F948CF8A"
+    objkey: "28C3879A8CF0464685A2EAB391B07E1F"
+[2025-11-25 15:04:05.763] INFO: SUBMIT – STEP P2A - Línea base OK
+    objkey: "28C3879A8CF0464685A2EAB391B07E1F"
     lineStatus: 201
-    lineObjkey: "EC36E61D4C3D41CEA227B0A59DFF2BBF"
-    vatCodeForLine: "IMPTR"
-    vatPctForLine: 0
-    vatAmountForLine: 0
-    netForLine: 13714.4
-    isCompInt: true
-[2025-11-25 11:11:01.478] INFO: SUBMIT – STEP P2C - Percepciones OMITIDAS por regla COMPINT*
-    objkey: "3CBF7FE32C1446A1BAE63B74F948CF8A"
-    aux4Raw: "COMPINT EGS"
-    aux4Norm: "COMPINTEGS"
-[2025-11-25 11:11:01.479] INFO: IFS $batch postings - REQUEST
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/$batch"
-    headers: {
-      "Accept": "application/json;odata.metadata=full;",
-      "Content-Type": "multipart/mixed;boundary=84fbdd18-d876-4693-ad12-05110eba1544"
+    lineObjkey: "1B15366098E14AB3B7939E9EB59CBE0E"
+    vatCodeForLine: "IVA_CF21"
+    vatPctForLine: 21
+    vatAmountForLine: 21257.46
+    netForLine: 101226
+    isCompInt: false
+[2025-11-25 15:04:05.763] INFO: IFS SourceLines - POST (crear)
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines"
+    payload: {
+      "CalcBase": "NET_BASE",
+      "PackageName": "MAN_SUPP_INVOICE_API",
+      "SourceObjkey": "1B15366098E14AB3B7939E9EB59CBE0E"
     }
-    objkey: "3CBF7FE32C1446A1BAE63B74F948CF8A"
-    baseLine: {
-      "ParentObjkey": "3CBF7FE32C1446A1BAE63B74F948CF8A",
-      "Company": "EGS",
-      "CodeA": "40203054",
-      "CodeB": "030201",
-      "CodeC": "ESRC",
-      "Identity": "3066",
-      "PartyType": "Supplier",
-      "OptionalCode": "IMPTR",
-      "CurrAmount": "13714.4",
-      "DomAmount": "13714.4",
-      "ThirdAmount": "0",
-      "DomAmountDebit": "13714.4",
-      "ThirdAmountDebit": "0",
-      "NetCurrAmount": "13714.4",
-      "NonDeductTaxCurrAmount": "0",
-      "Text": "Importe a pagar",
-      "PostingType": "MANUAL",
-      "VoucherType": "I",
-      "VoucherDate": "2025-03-11",
-      "UserGroup": "CONTABILIDAD",
-      "Reference": "MANUAL",
-      "VoucherCompany": "EGS",
-      "AddInternal": false,
-      "LineRef": "1",
-      "CurrCode": "ARS",
-      "CurrRate": "1",
-      "DivFactor": "1",
-      "ParallelCurrRate": "0.0008",
-      "ParallelDivFactor": "1",
-      "RequiredString": "S;S;S;S;S;S;S;S;S;K;K;K;N;"
+[2025-11-25 15:04:05.968] INFO: IFS SourceLines - creado
+    status: 201
+    Objkey: "356F9888DEF94388A1EC96C461375F6C"
+[2025-11-25 15:04:05.969] INFO: IFS SourceLines - POST TaxItem
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='356F9888DEF94388A1EC96C461375F6C')/TaxItems"
+    taxItemPayload: {
+      "ParentObjkey": "356F9888DEF94388A1EC96C461375F6C",
+      "TaxPercentageEditable": true,
+      "TaxCurrAmountEditable": true,
+      "TaxBaseCurrAmountEditable": true,
+      "NonDedTaxCurrAmtEditable": true,
+      "TotalTaxCurrAmountEditable": true,
+      "Transferred": false,
+      "Company": "LNM",
+      "TransactionCompany": "LNM",
+      "SourceRef2": "*",
+      "SourceRef3": "*",
+      "SourceRef4": "*",
+      "SourceRef5": "*",
+      "TaxCode": "PIB_BACOMPRAS",
+      "TaxType": "Tax",
+      "TaxPercentage": 0,
+      "DeductiblePercentage": 0,
+      "TaxCurrAmount": 404.9,
+      "TaxDomAmount": 404.9,
+      "TaxBaseCurrAmount": 0,
+      "TaxBaseDomAmount": 0,
+      "TaxBaseParallelAmount": 0,
+      "NonDedTaxCurrAmount": 0,
+      "NonDedTaxDomAmount": 404.9,
+      "NonDedTaxParallelAmount": 0,
+      "TotalTaxCurrAmount": 404.9,
+      "TotalTaxDomAmount": 404.9
     }
-    extraCount: 0
-    fixedBoundary: "84fbdd18-d876-4693-ad12-05110eba1544"
-    bodyLength: 1648
-[2025-11-25 11:11:01.847] INFO: IFS $batch postings - RESPONSE OK
+[2025-11-25 15:04:06.185] INFO: IFS SourceLines - TaxItem OK
+    status: 201
+[2025-11-25 15:04:06.185] INFO: IFS SourceLines - POST TaxItem
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='356F9888DEF94388A1EC96C461375F6C')/TaxItems"
+    taxItemPayload: {
+      "ParentObjkey": "356F9888DEF94388A1EC96C461375F6C",
+      "TaxPercentageEditable": true,
+      "TaxCurrAmountEditable": true,
+      "TaxBaseCurrAmountEditable": true,
+      "NonDedTaxCurrAmtEditable": true,
+      "TotalTaxCurrAmountEditable": true,
+      "Transferred": false,
+      "Company": "LNM",
+      "TransactionCompany": "LNM",
+      "SourceRef2": "*",
+      "SourceRef3": "*",
+      "SourceRef4": "*",
+      "SourceRef5": "*",
+      "TaxCode": "PIB_CABACOMPRAS",
+      "TaxType": "Tax",
+      "TaxPercentage": 0,
+      "DeductiblePercentage": 0,
+      "TaxCurrAmount": 506.13,
+      "TaxDomAmount": 506.13,
+      "TaxBaseCurrAmount": 0,
+      "TaxBaseDomAmount": 0,
+      "TaxBaseParallelAmount": 0,
+      "NonDedTaxCurrAmount": 0,
+      "NonDedTaxDomAmount": 506.13,
+      "NonDedTaxParallelAmount": 0,
+      "TotalTaxCurrAmount": 506.13,
+      "TotalTaxDomAmount": 506.13
+    }
+[2025-11-25 15:04:06.396] INFO: IFS SourceLines - TaxItem OK
+    status: 201
+[2025-11-25 15:04:06.396] INFO: IFS SourceLines - POST TaxItem
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='356F9888DEF94388A1EC96C461375F6C')/TaxItems"
+    taxItemPayload: {
+      "ParentObjkey": "356F9888DEF94388A1EC96C461375F6C",
+      "TaxPercentageEditable": true,
+      "TaxCurrAmountEditable": true,
+      "TaxBaseCurrAmountEditable": true,
+      "NonDedTaxCurrAmtEditable": true,
+      "TotalTaxCurrAmountEditable": true,
+      "Transferred": false,
+      "Company": "LNM",
+      "TransactionCompany": "LNM",
+      "SourceRef2": "*",
+      "SourceRef3": "*",
+      "SourceRef4": "*",
+      "SourceRef5": "*",
+      "TaxCode": "IVA_CF21",
+      "TaxType": "Tax",
+      "TaxPercentage": 21,
+      "DeductiblePercentage": 100,
+      "TaxCurrAmount": 21257.46,
+      "TaxDomAmount": 21257.46,
+      "TaxParallelAmount": 0,
+      "TaxBaseCurrAmount": 101226,
+      "TaxBaseDomAmount": 101226,
+      "TaxBaseParallelAmount": 0,
+      "NonDedTaxCurrAmount": 0,
+      "NonDedTaxDomAmount": 0,
+      "NonDedTaxParallelAmount": 0,
+      "TotalTaxCurrAmount": 21257.46,
+      "TotalTaxDomAmount": 21257.46,
+      "TotalTaxParallelAmount": 0
+    }
+[2025-11-25 15:04:06.604] INFO: IFS SourceLines - TaxItem OK
+    status: 201
+[2025-11-25 15:04:06.604] INFO: IFS SourceLines - SaveToSrcTaxItemTable
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='356F9888DEF94388A1EC96C461375F6C')/IfsApp.ManualSupplierInvoiceAssistantHandling.SourceLineVirtual.SaveToSrcTaxItemTable"
+[2025-11-25 15:04:06.862] INFO: IFS SourceLines - saved
     status: 200
-    data: "--batch_7caced5c-1ed4-4523-bd6e-68c89e491525\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nHTTP/1.1 204 No Content\r\nOData-Version: 4.0\r\nContent-Length: 0\r\nContent-Language: en-US\r\nContent-Length: 0\r\n\r\n\r\n--batch_7caced5c-1ed4-4523-bd6e-68c89e491525\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nHTTP/1.1 201 Created\r\nOData-Version: 4.0\r\nETag: W/\"RjJENTQ4RTdGRjRGNDIyQzkyMjA4NzM2OEYxMjIxMDg=\"\r\nOData-EntityID: https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')\r\nLocation: https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')\r\nContent-Language: en-US\r\nContent-Type: application/json;odata.metadata=full\r\nContent-Length: 9129\r\n\r\n{\"@odata.context\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#IfsApp.ManualSupplierInvoiceAssistantHandling.ManSuppInvPostingsEntry\",\"@odata.etag\":\"W/\\"Vy8iRjJENTQ4RTdGRjRGNDIyQzkyMjA4NzM2OEYxMjIxMDgi\\"\",\"@odata.type\":\"#IfsApp.ManualSupplierInvoiceAssistantHandling.ManSuppInvPostingsEntry\",\"@odata.id\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')\",\"luname\":\"ManSuppInvPostingsEntry\",\"keyref\":\"F2D548E7FF4F422C922087368F122108\",\"Objkey\":\"F2D548E7FF4F422C922087368F122108\",\"ParentObjkey\":\"3CBF7FE32C1446A1BAE63B74F948CF8A\",\"Objmodified@odata.type\":\"#Date\",\"Objmodified\":\"2025-11-25\",\"ObjCreatedBy\":\"XTRACT\",\"Company\":\"EGS\",\"InvoiceId@odata.type\":\"#Decimal\",\"InvoiceId\":null,\"ItemId@odata.type\":\"#Decimal\",\"ItemId\":null,\"RowId@odata.type\":\"#Decimal\",\"RowId\":null,\"TaxId@odata.type\":\"#Decimal\",\"TaxId\":null,\"CodeA\":\"40203054\",\"ProjectId\":null,\"PeriodAllocSeq@odata.type\":\"#Decimal\",\"PeriodAllocSeq\":null,\"Identity\":\"3066\",\"PartyType@odata.type\":\"#IfsApp.ManualSupplierInvoiceAssistantHandling.PartyType\",\"PartyType\":\"Supplier\",\"InvoiceNo\":null,\"CodeB\":\"030201\",\"CodeC\":\"ESRC\",\"CodeD\":null,\"CodeE\":null,\"CodeF\":null,\"CodeG\":null,\"CodeH\":null,\"CodeI\":null,\"CodeJ\":null,\"ProjectActivityId@odata.type\":\"#Decimal\",\"ProjectActivityId\":null,\"OptionalCode\":\"IMPTR\",\"Quantity@odata.type\":\"#Decimal\",\"Quantity\":null,\"CurrAmount@odata.type\":\"#Decimal\",\"CurrAmount\":13714.4,\"DomAmount@odata.type\":\"#Decimal\",\"DomAmount\":13714.4,\"ThirdAmount@odata.type\":\"#Decimal\",\"ThirdAmount\":0,\"CurrAmountDebit@odata.type\":\"#Decimal\",\"CurrAmountDebit\":13714.4,\"CurrAmountCredit@odata.type\":\"#Decimal\",\"CurrAmountCredit\":null,\"DomAmountDebit@odata.type\":\"#Decimal\",\"DomAmountDebit\":13714.4,\"DomAmountCredit@odata.type\":\"#Decimal\",\"DomAmountCredit\":null,\"ThirdAmountDebit@odata.type\":\"#Decimal\",\"ThirdAmountDebit\":0,\"ThirdAmountCredit@odata.type\":\"#Decimal\",\"ThirdAmountCredit\":null,\"PeriodAllocation\":null,\"DbAccountString\":null,\"Text\":\"Importe a pagar\",\"AutoPostingProcCode\":null,\"PostingType\":\"MANUAL\",\"VoucherType\":\"I\",\"VoucherNo@odata.type\":\"#Decimal\",\"VoucherNo\":null,\"VoucherDate@odata.type\":\"#Date\",\"VoucherDate\":\"2025-03-11\",\"UserGroup\":\"CONTABILIDAD\",\"Dummy\":null,\"Purchase\":null,\"Reference\":\"MANUAL\",\"VoucherCompany\":\"EGS\",\"AddInternal\":false,\"InternalSeq@odata.type\":\"#Decimal\",\"InternalSeq\":null,\"LineRef@odata.type\":\"#Decimal\",\"LineRef\":1,\"OrderNo\":null,\"ReceiptRef\":null,\"SubContractNo\":null,\"ValuationNo@odata.type\":\"#Decimal\",\"ValuationNo\":null,\"VouCompRate@odata.type\":\"#Decimal\",\"VouCompRate\":null,\"CurrCode\":\"ARS\",\"CurrRate@odata.type\":\"#Decimal\",\"CurrRate\":1,\"DivFactor@odata.type\":\"#Decimal\",\"DivFactor\":1,\"ParallelCurrRate@odata.type\":\"#Decimal\",\"ParallelCurrRate\":0.0008,\"ParallelDivFactor@odata.type\":\"#Decimal\",\"ParallelDivFactor\":1,\"AccountingYear@odata.type\":\"#Decimal\",\"AccountingYear\":null,\"AccountingPeriod@odata.type\":\"#Decimal\",\"AccountingPeriod\":null,\"YearPeriodKey@odata.type\":\"#Decimal\",\"YearPeriodKey\":null,\"ErrorFlag\":null,\"VatFinalPostingItemId@odata.type\":\"#Decimal\",\"VatFinalPostingItemId\":null,\"PostPropRowId@odata.type\":\"#Decimal\",\"PostPropRowId\":null,\"ExtInvVoucherText\":null,\"CorrectedVoucherType\":null,\"VouCompAmounts\":null,\"DelivTypeId\":null,\"NetCurrAmount@odata.type\":\"#Decimal\",\"NetCurrAmount\":13714.4,\"InvoicingAdviceId\":null,\"NonDeductTaxCurrAmount@odata.type\":\"#Decimal\",\"NonDeductTaxCurrAmount\":0,\"WoNo@odata.type\":\"#Decimal\",\"WoNo\":null,\"WorkTask@odata.type\":\"#Decimal\",\"WorkTask\":null,\"Isstataccount\":\"FALSE\",\"ProjectCodePart\":null,\"CurrAmtDummy@odata.type\":\"#Decimal\",\"CurrAmtDummy\":13714.4,\"PeriodAllocAccount\":null,\"InvoiceRecipient\":null,\"RequiredString\":\"M;M;S;S;S;S;S;S;S;K;K;K;\",\"CopyProposalId@odata.type\":\"#Decimal\",\"CopyProposalId\":null,\"CopyRowId@odata.type\":\"#Decimal\",\"CopyRowId\":null,\"VoucherCompanyRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/VoucherCompanyRef\",\"AccountRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/AccountRef\",\"CodeBRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/CodeBRef\",\"CodeCRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/CodeCRef\",\"CodeDRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/CodeDRef\",\"CodeERef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/CodeERef\",\"CodeFRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/CodeFRef\",\"CodeGRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/CodeGRef\",\"CodeHRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/CodeHRef\",\"CodeIRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/CodeIRef\",\"CodeJRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/CodeJRef\",\"ProjectActivityIdRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/ProjectActivityIdRef\",\"AutoPostingProcCodeRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/AutoPostingProcCodeRef\",\"TaxCodeRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/TaxCodeRef\",\"WoNoRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/WoNoRef\",\"WorkTaskRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/WorkTaskRef\",\"InvoiceRecipientRef@odata.navigationLink\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='3CBF7FE32C1446A1BAE63B74F948CF8A')/ManSuppInvoicePostingsArray(Objkey='F2D548E7FF4F422C922087368F122108')/InvoiceRecipientRef\"}\r\n--batch_7caced5c-1ed4-4523-bd6e-68c89e491525\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nHTTP/1.1 204 No Content\r\nOData-Version: 4.0\r\nContent-Length: 0\r\nContent-Language: en-US\r\nContent-Length: 0\r\n\r\n\r\n--batch_7caced5c-1ed4-4523-bd6e-68c89e491525--\r\n"
-    objkey: "3CBF7FE32C1446A1BAE63B74F948CF8A"
-[2025-11-25 11:11:01.848] INFO: IFS FinishInvoice - REQUEST
+    data: {
+      "@odata.context": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#IfsApp.ManualSupplierInvoiceAssistantHandling.RtnInfoAfterSaveStructure",
+      "TaxLimitApplied": null
+    }
+[2025-11-25 15:04:06.862] INFO: SUBMIT – STEP P2C - Percepciones guardadas
+    srcLineObjkey: "356F9888DEF94388A1EC96C461375F6C"
+    count: 3
+[2025-11-25 15:04:06.862] INFO: IFS FinishInvoice - REQUEST
     url: "/ManualSupplierInvoiceAssistantHandling.svc/FinishInvoice"
     headers: {
       "Accept": "application/json;odata.metadata=full;IEEE754Compatible=true",
       "Content-Type": "application/json;IEEE754Compatible=true"
     }
     body: {
-      "Objkey": "3CBF7FE32C1446A1BAE63B74F948CF8A",
-      "Identity": "3066",
+      "Objkey": "28C3879A8CF0464685A2EAB391B07E1F",
+      "Identity": "1154",
       "UpdateHeader": false,
       "IsZeroInv": false
     }
-[2025-11-25 11:11:02.765] ERROR: IFS FinishInvoice - RESPONSE ERROR
+[2025-11-25 15:04:07.371] INFO: IFS FinishInvoice - RESPONSE OK
+    status: 200
+    data: {
+      "@odata.context": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#Edm.Decimal",
+      "value": "323482"
+    }
+    objkey: "28C3879A8CF0464685A2EAB391B07E1F"
+[2025-11-25 15:04:07.371] INFO: SUBMIT-OC – STEP F1 - Finish OK (InvoiceId)
+    finishStatus: 200
+    invoiceIdValue: "323482"
+[2025-11-25 15:04:07.371] INFO: OC-MATCH ▶ REQUEST SendDataToPurchase
+    url: "/ManualSupplierInvoiceHandling.svc/SendDataToPurchase"
+    bodyPreview: {
+      "Company": "LNM",
+      "InvoiceId": 323482,
+      "CurrencyRate": 1,
+      "DivFactor": 1,
+      "NetCurrAmount": 101226,
+      "ItemId": 1,
+      "ProposalExist": "FALSE"
+    }
+[2025-11-25 15:04:07.603] INFO: OC-MATCH ◀ RESPONSE SendDataToPurchase
+    status: 200
+    headersPreview: {
+      "server": "nginx/1.20.0",
+      "date": "Tue, 25 Nov 2025 15:04:07 GMT",
+      "content-type": "application/json;odata.metadata=minimal",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "strict-transport-security": "max-age=63072000; includeSubDomains, max-age=63072000; includeSubDomains",
+      "x-frame-options": "SAMEORIGIN",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "same-origin, same-origin",
+      "odata-version": "4.0",
+      "x-ifs-request-id": "a774160c-0d43-4d0f-b623-64e183fb992d",
+      "content-security-policy": "default-src 'self' style-src 'self' 'unsafe-inline';",
+      "x-oracle-dms-rid": "0:1",
+      "x-oracle-dms-ecid": "00jckBVvf6rFw0zzFI03Nz0V4gE1jeYxk0001vg006WSZ",
+      "content-language": "en-US",
+      "x-xss-protection": "1; mode=block",
+      "set-cookie": [
+        "JSESSIONID=Ffq7ixzJLNek0LjIVrvFY-pNt1pP92sfTJHSA1miFMJhQVd9j6LY!-368475243; path=/; HttpOnly",
+        "_WL_AUTHCOOKIE_JSESSIONID=0UdukVyzw0PYjCkY8nKY; path=/; secure; HttpOnly"
+      ],
+      "vary": "Accept-Encoding"
+    }
+    dataPreview: {
+      "@odata.context": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceHandling.svc/$metadata#IfsApp.ManualSupplierInvoiceHandling.SendDataToPurchStructure",
+      "InvCurrencyRate": 1,
+      "ConvFactor": 1,
+      "MatchedAmount": 0,
+      "MatchedNonDeductTaxAmount": 0,
+      "NetCurrAmount": 101226
+    }
+[2025-11-25 15:04:07.603] INFO: OC-MATCH ▶ REQUEST MatchingHeader
+    url: "/PostFromPurchaseOrderHandling.svc/MatchingHeader"
+    bodyPreview: {
+      "UpdatePurchasePrice": false,
+      "Supplier": "1154",
+      "InvoiceNo": "0003-00066164",
+      "Currency": "ARS",
+      "InvoiceAmount": 101226,
+      "NonDeductibleTaxAmount": 0,
+      "NonDedTaxDomAmt": 0,
+      "OrderNumbers": "152649",
+      "AccCompany": "LNM",
+      "IsPostingProposal": "FALSE",
+      "SupplierCorrespond": "ONLY_MATCH_CORRESPONDING",
+      "CompanyCorrespond": "ONLY_MATCH_COMP_CORRESPOND",
+      "InvoiceId": 323482,
+      "SeriesId": "FAP",
+      "InvoiceCurrencyRate": 1,
+      "ConversionFactor": 1,
+      "OrgInvoiceCurrencyRate": 1,
+      "OrgConversionFactor": 1,
+      "VoucherDate": "2025-06-11",
+      "PreMatchedNonDeductTaxAmt": 0,
+      "PreMatchedAmount": 0,
+      "RowCount": 1,
+      "ItemId": 1
+    }
+[2025-11-25 15:04:07.865] INFO: OC-MATCH ◀ RESPONSE MatchingHeader
+    status: 201
+    headersPreview: "{\"server\":\"nginx/1.20.0\",\"date\":\"Tue, 25 Nov 2025 15:04:07 GMT\",\"content-type\":\"application/json;odata.metadata=minimal\",\"transfer-encoding\":\"chunked\",\"connection\":\"keep-alive\",\"strict-transport-security\":\"max-age=63072000; includeSubDomains, max-age=63072000; includeSubDomains\",\"x-frame-options\":\"SAMEORIGIN\",\"x-content-type-options\":\"nosniff\",\"referrer-policy\":\"same-origin, same-origin\",\"location\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/PostFromPurchaseOrderHandling.svc/MatchingHeader(Objkey='E8E374F80F824F459BB1BC01904E26D0')\",\"odata-version\":\"4.0\",\"content-language\":\"en-US\",\"content-security-policy\":\"default-src 'self' style-src 'self' 'unsafe-inline';\",\"odata-entityid\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/PostFromPurchaseOrderHandling.svc/MatchingHeader(Objkey='E8E374F80F824F459BB1BC01904E26D0')\",\"set-cookie\":[\"JSESSIONID=jBK7ix2zALo-F-bzC3jEZP924yNr59Q5Lb68gzVIgy9S8dXUutNe!-368475243; path=/; HttpOnly\",\"_WL_AUTHCOOKIE_JSESSIONID=m7Qj5NsHDgPhYJ1hAfxW; path=/; secure; HttpOnly\"],\"x-oracle-dms-ecid\":\"00jckBVw^L4Fw0zzFI03Nz0V4gE1jeYxk0001vg006WS^\",\"x-ifs-request-id\":\"03d04611-d789-4911-be8c-468bffa51480\",\"x-xss-protection\":\"1; mode=block\",\"x-oracle-dms-rid\":\"0:1\",\"vary\":\"Accept-Encoding\",\"etag\":\"W/\\"RThFMzc0RjgwRjgyNEY0NTlCQjFCQzAxOTA0RTI2RDA=\\"\"}"
+    dataPreview: "{\"@odata.context\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/PostFromPurchaseOrderHandling.svc/$metadata#MatchingHeader/$entity\",\"@odata.etag\":\"W/\\"Vy8iRThFMzc0RjgwRjgyNEY0NTlCQjFCQzAxOTA0RTI2RDAi\\"\",\"luname\":\"MatchingHeaderVirtual\",\"keyref\":\"E8E374F80F824F459BB1BC01904E26D0\",\"Objkey\":\"E8E374F80F824F459BB1BC01904E26D0\",\"ParentObjkey\":null,\"Objmodified\":\"2025-11-25\",\"ObjCreatedBy\":\"XTRACT\",\"UpdatePurchasePrice\":false,\"Grouped\":false,\"Supplier\":\"1154\",\"InvoiceNo\":\"0003-00066164\",\"Currency\":\"ARS\",\"NetAmount\":101226,\"InvoiceAmount\":101226,\"NonDeductibleTaxAmount\":0,\"NonDedTaxDomAmt\":0,\"CurrencyRounding\":2,\"OrderNumbers\":\"152649\",\"ReceiptReferences\":null,\"InvoicingAdviceIds\":null,\"AccCompany\":\"LNM\",\"SequenceNo\":null,\"IsPostingProposal\":\"FALSE\",\"SupplierCorrespond\":\"ONLY_MATCH_CORRESPONDING\",\"CompanyCorrespond\":\"ONLY_MATCH_COMP_CORRESPOND\",\"PartNo\":null,\"InvoiceId\":323482,\"SeriesId\":\"FAP\",\"InvoiceCurrencyRate\":1,\"ConversionFactor\":1,\"OrgInvoiceCurrencyRate\":1,\"OrgConversionFactor\":1,\"VoucherDate\":\"2025-06-11\",\"PreMatchedNonDeductTaxAmt\":0,\"PreMatchedAmount\":0,\"RowCount\":1,\"TaxInformation\":\"!TAX_INFORMATION\n$TAX_ITEM_ID=-1\n$TAX_CALC_STRUCTURE_ID=\n$TAX_CALC_STRUCTURE_ITEM_ID=\n$TAX_CODE=PIB_BACOMPRAS\n$TAX_PERCENTAGE=0\n$TAX_TYPE_DB=TAX\n$TAX_TYPE=Tax\n$TOTAL_TAX_CURR_AMOUNT=404.9\n$TOTAL_TAX_DOM_AMOUNT=809.8\n$TOTAL_TAX_PARALLEL_AMOUNT=0\n$TAX_CURR_AMOUNT=404.9\n$TAX_DOM_AMOUNT=404.9\n$TAX_PARALLEL_AMOUNT=0\n$TAX_BASE_CURR_AMOUNT=0\n$TAX_BASE_DOM_AMOUNT=0\n$TAX_BASE_PARALLEL_AMOUNT=0\n$NON_DED_TAX_CURR_AMOUNT=0\n$NON_DED_TAX_DOM_AMOUNT=404.9\n$NON_DED_TAX_PARALLEL_AMOUNT=0\n$TAX_CODE_DOM_AMOUNT_LIMIT=0\n$TAX_LIMIT_CURR_AMOUNT=404.9\n$TRANSFERRED=FALSE\n$DEDUCTIBLE_PERCENTAGE=100\n$TAX_ITEM_ID=-1\n$TAX_CALC_STRUCTURE_ID=\n$TAX_CALC_STRUCTURE_ITEM_ID=\n$TAX_CODE=PIB_CABACOMPRAS\n$TAX_PERCENTAGE=0\n$TAX_TYPE_DB=TAX\n$TAX_TYPE=Tax\n$TOTAL_TAX_CURR_AMOUNT=506.13\n$TOTAL_TAX_DOM_AMOUNT=1012.26\n$TOTAL_TAX_PARALLEL_AMOUNT=0\n$TAX_CURR_AMOUNT=506.13\ …(+1135 chars)"
+[2025-11-25 15:04:07.865] INFO: OC-MATCH ▶ REQUEST MatchingPipeLine
+    urlPreview: "/PostFromPurchaseOrderHandling.svc/MatchingPipeLine(ParentObjkey='E8E374F80F824F459BB1BC01904E26D0',ShowAll='FALSE',OrderNo='152649',LineNo=null,ReleaseNo=null,ReceiptNo=null,SequenceNo=null,ReceiptReferences=null,InvoicingAdviceIds=null,Supplier='1154',IsPostingProposal='FALSE',TaxInformation=null,Currency='ARS',InvoiceCurrencyRate=1,ConversionFactor=1,VoucherDate=2025-06-11,CurrencyRounding=2,NetAmount=101226,NonDeductibleTaxAmount=0,NonDedTaxDomAmt=0,InvoiceId=323482,PartNo=null,CompanyCorrespond='ONLY_MATCH_COMP_CORRESPOND',SupplierCorrespond='ONLY_MATCH_CORRESPONDING',AccCompany='LNM',RowCount=1)?$select=AdditionalCostAmount,AdditionalCostInclTax,AlreadyMatched,ChargeType,Company,Discount,FbuyUnitPrice,FbuyUnitPriceInclTax,InvNonDedTaxAmt,InvNonDedTaxDomAmt,InvoicedNetAmount,InvoicedNetAmountInclTax,InvoicingAdviceId,LineNo,MatchSourceDb,MilestoneStageId,NetInvPriceCurr,OrderNo,ParentObjkey,PartNo,PoPrice,PoQty,PrQty,PriceQtyToMatch,PriceUnitMeas,ProjectTransactionSeq,ReceiptNo,ReceiptQty,ReceiptReference,ReleaseNo,SequenceNo,Contract,InventoryPart,PreAccountingId,Match,CurrencyConvRate,Grouped,InvoicingSupplier,MatchSource,NonDeductTaxAmount,PoAdditionalCostAmount,PoDiscount, …(+truncated)"
+[2025-11-25 15:04:08.145] INFO: OC-MATCH ◀ RESPONSE MatchingPipeLine
+    status: 200
+    headersPreview: {
+      "server": "nginx/1.20.0",
+      "date": "Tue, 25 Nov 2025 15:04:08 GMT",
+      "content-type": "application/json;odata.metadata=minimal",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "strict-transport-security": "max-age=63072000; includeSubDomains, max-age=63072000; includeSubDomains",
+      "x-frame-options": "SAMEORIGIN",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "same-origin, same-origin",
+      "odata-version": "4.0",
+      "x-ifs-request-id": "62feb05d-94ed-45b7-a6c1-47a308b4abee",
+      "content-security-policy": "default-src 'self' style-src 'self' 'unsafe-inline';",
+      "x-oracle-dms-rid": "0:1",
+      "x-oracle-dms-ecid": "00jckBVx_BNFw0zzFI03Nz0V4gE1jeYxk0001vg006WS_",
+      "content-language": "en-US",
+      "x-xss-protection": "1; mode=block",
+      "set-cookie": [
+        "JSESSIONID=WSi7ix69AixjbFKI1TrTrNYHivzMizaGEuRlD-VyLq1D19rsXr2z!-368475243; path=/; HttpOnly",
+        "_WL_AUTHCOOKIE_JSESSIONID=bpZnVR2HG9t3JixZgYju; path=/; secure; HttpOnly"
+      ],
+      "vary": "Accept-Encoding"
+    }
+    dataPreview: {
+      "count": 1,
+      "first": {
+        "luname": "PurchaseReceipt",
+        "keyref": "LINE_NO=1^ORDER_NO=152649^RECEIPT_NO=1^RELEASE_NO=1^",
+        "ParentObjkey": "E8E374F80F824F459BB1BC01904E26D0",
+        "Match": false,
+        "OrderNo": "152649",
+        "MatchSource": "Receipt",
+        "MatchSourceDb": "RECEIPT",
+        "AlreadyMatched": false,
+        "ReceiptReference": "LNM-0000041462",
+        "PartNo": "0BM36004016N",
+        "Description": "JUNTA DE TAPA CILINDRO OM904 E     A904 016 11 20     600008 MAHLE",
+        "VendorPartNo": null,
+        "VendorPartDescription": null,
+        "InvoicingSupplier": "1154",
+        "ReceiptQty": 1,
+        "ChargeType": null,
+        "PriceQtyToMatch": 1,
+        "MilestoneStageId": null,
+        "FbuyUnitPrice": 101226,
+        "FbuyUnitPriceInclTax": 101226,
+        "Discount": 0,
+        "TaxAmount": 21257.46,
+        "AdditionalCostAmount": 0,
+        "AdditionalCostInclTax": 0,
+        "PoAdditionalCostAmount": 0,
+        "NetInvPriceCurr": 101226,
+        "PriceUnitMeas": "pcs",
+        "PriceConvFactor": 1,
+        "QtyArrived": 1,
+        "QtyInvoiced": 0,
+        "BuyUnitMeas": "pcs",
+        "Contract": "NMSTF",
+        "ReceiptNo": 1,
+        "LineNo": "1",
+        "ReleaseNo": "1",
+        "SequenceNo": null,
+        "InventoryPart": true,
+        "PreAccountingId": 19012304,
+        "PrePosting": false,
+        "RequisitionNo": "98097",
+        "ReqLine": "76",
+        "ReqRelease": "1",
+        "DemandCode": "InventOrder",
+        "DemandOrderNo": null,
+        "Company": "LNM",
+        "ProjectTransactionSeq": null,
+        "InvoicingAdviceId": null,
+        "NonDeductTaxAmount": 0,
+        "InvoicedNetAmount": 101226,
+        "InvoicedNetAmountInclTax": 101226,
+        "InvNonDedTaxAmt": 0,
+        "InvNonDedTaxDomAmt": 0,
+        "PoPrice": 101226,
+        "PoDiscount": 0,
+        "PoQty": 1,
+        "CurrencyConvRate": 1,
+        "PrQty": 1,
+        "Grouped": "FALSE",
+        "InvoicingSupplierRef": {
+          "@odata.id": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/PostFromPurchaseOrderHandling.svc/MatchingLinesSet(OrderNo='152649',LineNo='1',ReleaseNo='1',ReceiptNo=1)/InvoicingSupplierRef",
+          "luname": "SUPPLIER",
+          "keyref": "SUPPLIER_ID=1154^",
+          "Objgrants": null,
+          "SupplierId": "1154",
+          "Name": "MERCEDES POMPEYA S.A"
+        }
+      }
+    }
+[2025-11-25 15:04:08.145] INFO: OC-MATCH ▶ REQUEST SetMatchedInfo
+    url: "/PostFromPurchaseOrderHandling.svc/SetMatchedInfo"
+    bodyPreview: {
+      "MatchingRecInfo": {
+        "ParentObjkey": "E8E374F80F824F459BB1BC01904E26D0",
+        "OrderNo": "152649",
+        "LineNo": "1",
+        "ReleaseNo": "1",
+        "ReceiptNo": 1,
+        "PartNo": "0BM36004016N",
+        "MatchSource": "Receipt",
+        "ReceiptQty": 1,
+        "PriceQtyToMatch": 1,
+        "FbuyUnitPrice": 101226,
+        "FbuyUnitPriceInclTax": 101226,
+        "AdditionalCostAmount": 0,
+        "AdditionalCostInclTax": 0,
+        "InvoicedNetAmount": 101226,
+        "InvoicedNetAmountInclTax": 101226,
+        "InvNonDedTaxAmt": 0,
+        "InvNonDedTaxDomAmt": 0,
+        "NonDeductTaxAmount": 0,
+        "Discount": 0,
+        "NetInvPriceCurr": 101226,
+        "TaxAmount": 21257.46,
+        "PriceConvFactor": 1,
+        "PoQty": 1,
+        "PrQty": 1,
+        "PoPrice": 101226,
+        "PoAdditionalCostAmount": 0,
+        "PoDiscount": 0,
+        "Company": "LNM",
+        "InvoicingSupplier": "1154",
+        "AlreadyMatched": false,
+        "Match": true,
+        "PriceUnitMeas": "pcs",
+        "CurrencyConvRate": 1,
+        "Grouped": "FALSE"
+      },
+      "AddModifyRecords": "TRUE"
+    }
+[2025-11-25 15:04:08.420] INFO: OC-MATCH ◀ RESPONSE SetMatchedInfo
+    status: 204
+    dataPreview: ""
+[2025-11-25 15:04:08.421] INFO: OC-MATCH ▶ REQUEST CreatePostings
+    url: "/PostFromPurchaseOrderHandling.svc/CreatePostings"
+    bodyPreview: {
+      "Objkey": "E8E374F80F824F459BB1BC01904E26D0"
+    }
+[2025-11-25 15:04:09.421] INFO: OC-MATCH ◀ RESPONSE CreatePostings
+    status: 204
+    headersPreview: {
+      "server": "nginx/1.20.0",
+      "date": "Tue, 25 Nov 2025 15:04:09 GMT",
+      "connection": "keep-alive",
+      "strict-transport-security": "max-age=63072000; includeSubDomains, max-age=63072000; includeSubDomains",
+      "x-frame-options": "SAMEORIGIN",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "same-origin, same-origin",
+      "odata-version": "4.0",
+      "x-ifs-request-id": "064e1199-c3a6-4135-97cc-756c2e112f86",
+      "content-security-policy": "default-src 'self' style-src 'self' 'unsafe-inline';",
+      "x-oracle-dms-rid": "0:1",
+      "x-oracle-dms-ecid": "00jckBVzegFFw0zzFI03Nz0V4gE1jeYxk0001vg006WSb",
+      "content-language": "en-US",
+      "x-xss-protection": "1; mode=block",
+      "set-cookie": [
+        "JSESSIONID=Oom7iyDvGqR6PfG-tZrH8zVo_1uHvSRWdUicyfCF-8x8YWhBTERo!-368475243; path=/; HttpOnly",
+        "_WL_AUTHCOOKIE_JSESSIONID=Yw-OEq5-9gDSzKuYjeOl; path=/; secure; HttpOnly"
+      ]
+    }
+    dataPreview: ""
+[2025-11-25 15:04:09.421] INFO: SUBMIT-OC – STEP M - Matching flow OK
+    ocResult: {
+      "parentObjkey": "E8E374F80F824F459BB1BC01904E26D0",
+      "matched": 1,
+      "postingsStatus": 204
+    }
+[2025-11-25 15:04:09.421] INFO: Xtract file_url - REQUEST
+    url: "https://api.xtract.app/api/v1/invoices/11581841/file_url"
+[2025-11-25 15:04:09.999] INFO: Xtract file_url - RESPONSE
+    status: 200
+    dataPreview: {
+      "hasUrl": true,
+      "filename": "2025-06-11__30708669071__00066164__ddc23bd-PrURT98SGXUMgA.pdf"
+    }
+[2025-11-25 15:04:09.999] INFO: IFS CreateAndConnect - REQUEST
+    url: "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/DocumentHome.svc/CreateAndConnect"
+    bodyPreview: {
+      "LuName": "ManSuppInvoice",
+      "KeyRef": "COMPANY=LNM^INVOICE_ID=323482^",
+      "DocClass": "INVOICE",
+      "DocNo": null,
+      "DocSheet": null,
+      "DocRev": null,
+      "DocTitle": "2025-06-11__30708669071__00066164__ddc23bd-PrURT98SGXUMgA.pdf",
+      "FormatSize": null,
+      "CreateFileRef": "TRUE"
+    }
+[2025-11-25 15:04:13.362] INFO: IFS CreateAndConnect - RESPONSE
+    status: 200
+    data: {
+      "@odata.context": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/DocumentHome.svc/$metadata#IfsApp.DocumentHome.DocKeysStruct",
+      "ContextDocClass": "INVOICE",
+      "ContextDocNo": "1353116",
+      "ContextDocSheet": "1",
+      "ContextDocRev": "A1"
+    }
+[2025-11-25 15:04:14.327] INFO: IFS FileData PATCH - REQUEST
+    url: "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/DocumentRevisionHandling.svc/DocIssueSet(DocClass='INVOICE',DocNo='1353116',DocSheet='1',DocRev='A1')/EdmFileRefArray(DocClass='INVOICE',DocNo='1353116',DocSheet='1',DocRev='A1',DocType='ORIGINAL',FileNo=1)/FileData"
+    docClass: "INVOICE"
+    docNo: "1353116"
+    docSheet: "1"
+    docRev: "A1"
+    filename: "2025-06-11__30708669071__00066164__ddc23bd-PrURT98SGXUMgA.pdf"
+[2025-11-25 15:04:14.877] INFO: IFS FileData PATCH - RESPONSE
+    status: 204
+[2025-11-25 15:04:14.877] INFO: SUBMIT-OC – STEP PDF - FileData PATCH OK
+    ContextDocClass: "INVOICE"
+    ContextDocNo: "1353116"
+    ContextDocSheet: "1"
+    ContextDocRev: "A1"
+[2025-11-25 15:04:14.877] INFO: SUBMIT-OC – Datos enviados a contabilizarInvoice
+    step: "OC-CONTAB"
+    contabPayloadOC: {
+      "Company": "LNM",
+      "InvoiceId": 323482,
+      "Identity": "1154",
+      "SeriesId": "FAP",
+      "InvoiceNo": "0003-00066164",
+      "VoucherDate": "2025-11-25"
+    }
+[2025-11-25 15:04:21.426] INFO: SUBMIT-OC – STEP CONTAB - Contabilización OK
+    contabStatus: 200
+    invoiceIdValue: "323482"
+[2025-11-25 15:04:22.518] INFO: XTRACT PUT - RESPONSE
+    invoiceId: 11581841
+    putStatus: 200
+    baseURL: "https://private-anon-64fd10d015-xtractapi.apiary-proxy.com/api/v1"
+    attempt: 1
+    putDataPreview: {
+      "status": "ok"
+    }
+[2025-11-25 15:04:53.147] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11581283
+    orden_de_compra: "152972"
+[2025-11-25 15:04:53.373] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11581283
+    orden_de_compra: "152972"
+[2025-11-25 15:04:53.373] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11581283
+    orden_de_compra: "152972"
+[2025-11-25 15:04:53.932] INFO: IFS PO lookup - response status
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/Reference_PurchaseOrderMcLov(OrderNo='152972')"
+    oc: "152972"
+    status: 200
+[2025-11-25 15:04:53.932] INFO: IFS: Reference_PurchaseOrderMcLov result
+    invoiceId: 11581283
+    ocNormalized: "152972"
+    poRef: {
+      "@odata.context": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#IfsApp.ManualSupplierInvoiceAssistantHandling.PurchaseOrderMcLov",
+      "luname": "PurchaseOrder",
+      "keyref": "ORDER_NO=152972^",
+      "OrderNo": "152972",
+      "Company": "EGS",
+      "Contract": "ESEGS",
+      "VendorNo": "1154",
+      "VendorName": "MERCEDES POMPEYA S.A",
+      "WantedReceiptDate": "2025-06-20",
+      "BuyerCode": "JICASTRO",
+      "CurrencyCode": "ARS",
+      "DeliveryTerms": "FOB",
+      "ShipViaCode": "TT",
+      "PayTermId": "60",
+      "TextId$": "78EF6FED378A4C75A3FB4C70020CD6EF",
+      "ProjectId": null,
+      "Objstate": "Closed"
+    }
+[2025-11-25 15:05:01.308] INFO: IFS Currency Rate – valores aplicados
+    rateCompany: "EGS"
+    rateCurrency: "ARS"
+    rateCurr: 1
+    rateDiv: 1
+    rateParallel: 0.0008
+[2025-11-25 15:05:01.536] INFO: IFS Recipient – obtenido desde OC
+    source: "SupplierAnalysis (OC)"
+    company: "EGS"
+    identity: "1154"
+    invoiceRecipient: "MRAMON"
+    payTermId: "60"
+[2025-11-25 15:05:01.536] INFO: DEBUG – NCF_REFERENCE override en submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
+    step: "NCF_OVERRIDE"
+    invoiceId: 11581283
+    hasOC: true
+    ocNormForNcf: "152972"
+    remito: "0005-00038512"
+    vendorNoForNcf: "1154"
+    finalNcfReference: "152972 - 0005-00038512 - 1154"
+[2025-11-25 15:05:01.536] INFO: SUBMIT – STEP P1A - Header listo
+    step: "P1A"
+    company: "EGS"
+    identityFromHeader: "1154"
+    identityForLookup: ""
+    aux4Raw: "FAP"
+    aux4Norm: "FAP"
+    isCompInt: false
+    hasOC: true
+    ocNormalized: "152972"
+    headerPreview: {
+      "Company": "EGS",
+      "Identity": "1154",
+      "InvoiceNo": "0006-00068554",
+      "SeriesId": "FAP",
+      "InvoiceRecipient": "MRAMON",
+      "PayTermId": "60",
+      "InvActualNetCurrAmt": 256700,
+      "InvVatCurrAmt": 56217.3,
+      "InvGrossCurrAmt": 310607,
+      "Currency": "ARS",
+      "ParallelCurrRate": 0.0008,
+      "ParallelDivFactor": 1,
+      "PoRefNumber": "152972",
+      "NcfReference": "152972 - 0005-00038512 - 1154"
+    }
+[2025-11-25 15:05:01.536] INFO: IFS POST header - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet"
+    headers: {
+      "Content-Type": "application/json"
+    }
+    headerPreview: {
+      "Company": "EGS",
+      "Identity": "1154",
+      "InvoiceNo": "0006-00068554",
+      "SeriesId": "FAP",
+      "InvoiceRecipient": "MRAMON",
+      "PayTermId": "60",
+      "InvActualNetCurrAmt": 256700,
+      "InvVatCurrAmt": 56217.3,
+      "Currency": "ARS"
+    }
+[2025-11-25 15:05:01.738] INFO: SUBMIT – STEP P1B - POST header OK
+    postStatus: 201
+    objkey: "ACBC9952863A4B3D9D1EB7D34FC4978C"
+[2025-11-25 15:05:01.738] INFO: IFS PATCH header - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='ACBC9952863A4B3D9D1EB7D34FC4978C')"
+    headers: {
+      "Content-Type": "application/json",
+      "If-Match": "*"
+    }
+    objkey: "ACBC9952863A4B3D9D1EB7D34FC4978C"
+    headerPreview: {
+      "Company": "EGS",
+      "Identity": "1154",
+      "InvoiceNo": "0006-00068554",
+      "SeriesId": "FAP",
+      "InvoiceRecipient": "MRAMON",
+      "PayTermId": "60",
+      "InvActualNetCurrAmt": 256700,
+      "InvVatCurrAmt": 56217.3,
+      "Currency": "ARS"
+    }
+[2025-11-25 15:05:01.944] INFO: SUBMIT – STEP P1C - PATCH header OK
+    patchStatus: 200
+    objkey: "ACBC9952863A4B3D9D1EB7D34FC4978C"
+[2025-11-25 15:05:02.135] INFO: SUBMIT – STEP P2A - Línea base OK
+    objkey: "ACBC9952863A4B3D9D1EB7D34FC4978C"
+    lineStatus: 201
+    lineObjkey: "05B8734F6E1F45EEB25B283CECEAB62A"
+    vatCodeForLine: "IVA_CF21"
+    vatPctForLine: 21
+    vatAmountForLine: 53907
+    netForLine: 256700
+    isCompInt: false
+[2025-11-25 15:05:02.135] INFO: IFS SourceLines - POST (crear)
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines"
+    payload: {
+      "CalcBase": "NET_BASE",
+      "PackageName": "MAN_SUPP_INVOICE_API",
+      "SourceObjkey": "05B8734F6E1F45EEB25B283CECEAB62A"
+    }
+[2025-11-25 15:05:02.339] INFO: IFS SourceLines - creado
+    status: 201
+    Objkey: "7B0E660484B74E74A750BD075638F160"
+[2025-11-25 15:05:02.339] INFO: IFS SourceLines - POST TaxItem
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='7B0E660484B74E74A750BD075638F160')/TaxItems"
+    taxItemPayload: {
+      "ParentObjkey": "7B0E660484B74E74A750BD075638F160",
+      "TaxPercentageEditable": true,
+      "TaxCurrAmountEditable": true,
+      "TaxBaseCurrAmountEditable": true,
+      "NonDedTaxCurrAmtEditable": true,
+      "TotalTaxCurrAmountEditable": true,
+      "Transferred": false,
+      "Company": "EGS",
+      "TransactionCompany": "EGS",
+      "SourceRef2": "*",
+      "SourceRef3": "*",
+      "SourceRef4": "*",
+      "SourceRef5": "*",
+      "TaxCode": "PIB_BACOMPRAS",
+      "TaxType": "Tax",
+      "TaxPercentage": 0,
+      "DeductiblePercentage": 0,
+      "TaxCurrAmount": 1026.8,
+      "TaxDomAmount": 1026.8,
+      "TaxBaseCurrAmount": 0,
+      "TaxBaseDomAmount": 0,
+      "TaxBaseParallelAmount": 0,
+      "NonDedTaxCurrAmount": 0,
+      "NonDedTaxDomAmount": 1026.8,
+      "NonDedTaxParallelAmount": 0,
+      "TotalTaxCurrAmount": 1026.8,
+      "TotalTaxDomAmount": 1026.8
+    }
+[2025-11-25 15:05:02.541] INFO: IFS SourceLines - TaxItem OK
+    status: 201
+[2025-11-25 15:05:02.541] INFO: IFS SourceLines - POST TaxItem
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='7B0E660484B74E74A750BD075638F160')/TaxItems"
+    taxItemPayload: {
+      "ParentObjkey": "7B0E660484B74E74A750BD075638F160",
+      "TaxPercentageEditable": true,
+      "TaxCurrAmountEditable": true,
+      "TaxBaseCurrAmountEditable": true,
+      "NonDedTaxCurrAmtEditable": true,
+      "TotalTaxCurrAmountEditable": true,
+      "Transferred": false,
+      "Company": "EGS",
+      "TransactionCompany": "EGS",
+      "SourceRef2": "*",
+      "SourceRef3": "*",
+      "SourceRef4": "*",
+      "SourceRef5": "*",
+      "TaxCode": "PIB_CABACOMPRAS",
+      "TaxType": "Tax",
+      "TaxPercentage": 0,
+      "DeductiblePercentage": 0,
+      "TaxCurrAmount": 1283.5,
+      "TaxDomAmount": 1283.5,
+      "TaxBaseCurrAmount": 0,
+      "TaxBaseDomAmount": 0,
+      "TaxBaseParallelAmount": 0,
+      "NonDedTaxCurrAmount": 0,
+      "NonDedTaxDomAmount": 1283.5,
+      "NonDedTaxParallelAmount": 0,
+      "TotalTaxCurrAmount": 1283.5,
+      "TotalTaxDomAmount": 1283.5
+    }
+[2025-11-25 15:05:02.732] INFO: IFS SourceLines - TaxItem OK
+    status: 201
+[2025-11-25 15:05:02.732] INFO: IFS SourceLines - POST TaxItem
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='7B0E660484B74E74A750BD075638F160')/TaxItems"
+    taxItemPayload: {
+      "ParentObjkey": "7B0E660484B74E74A750BD075638F160",
+      "TaxPercentageEditable": true,
+      "TaxCurrAmountEditable": true,
+      "TaxBaseCurrAmountEditable": true,
+      "NonDedTaxCurrAmtEditable": true,
+      "TotalTaxCurrAmountEditable": true,
+      "Transferred": false,
+      "Company": "EGS",
+      "TransactionCompany": "EGS",
+      "SourceRef2": "*",
+      "SourceRef3": "*",
+      "SourceRef4": "*",
+      "SourceRef5": "*",
+      "TaxCode": "IVA_CF21",
+      "TaxType": "Tax",
+      "TaxPercentage": 21,
+      "DeductiblePercentage": 100,
+      "TaxCurrAmount": 53907,
+      "TaxDomAmount": 53907,
+      "TaxParallelAmount": 0,
+      "TaxBaseCurrAmount": 256700,
+      "TaxBaseDomAmount": 256700,
+      "TaxBaseParallelAmount": 0,
+      "NonDedTaxCurrAmount": 0,
+      "NonDedTaxDomAmount": 0,
+      "NonDedTaxParallelAmount": 0,
+      "TotalTaxCurrAmount": 53907,
+      "TotalTaxDomAmount": 53907,
+      "TotalTaxParallelAmount": 0
+    }
+[2025-11-25 15:05:02.932] INFO: IFS SourceLines - TaxItem OK
+    status: 201
+[2025-11-25 15:05:02.932] INFO: IFS SourceLines - SaveToSrcTaxItemTable
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='7B0E660484B74E74A750BD075638F160')/IfsApp.ManualSupplierInvoiceAssistantHandling.SourceLineVirtual.SaveToSrcTaxItemTable"
+[2025-11-25 15:05:03.183] INFO: IFS SourceLines - saved
+    status: 200
+    data: {
+      "@odata.context": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#IfsApp.ManualSupplierInvoiceAssistantHandling.RtnInfoAfterSaveStructure",
+      "TaxLimitApplied": null
+    }
+[2025-11-25 15:05:03.183] INFO: SUBMIT – STEP P2C - Percepciones guardadas
+    srcLineObjkey: "7B0E660484B74E74A750BD075638F160"
+    count: 3
+[2025-11-25 15:05:03.183] INFO: IFS FinishInvoice - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/FinishInvoice"
+    headers: {
+      "Accept": "application/json;odata.metadata=full;IEEE754Compatible=true",
+      "Content-Type": "application/json;IEEE754Compatible=true"
+    }
+    body: {
+      "Objkey": "ACBC9952863A4B3D9D1EB7D34FC4978C",
+      "Identity": "1154",
+      "UpdateHeader": false,
+      "IsZeroInv": false
+    }
+[2025-11-25 15:05:03.396] ERROR: IFS FinishInvoice - RESPONSE ERROR
     status: 500
     data: {
       "error": {
@@ -162,36 +862,1784 @@
         "details": [
           {
             "code": 20110,
-            "message": "ORA-20110: IncomeTypePerIdentity.NOTEXIST: The entered Supplier Income Type is not defined for supplier 3066"
+            "message": "ORA-20110: Invoice.DUPINV2: Invoice number 0006-00068554 already exists for supplier 1154, series id FAP in company EGS."
           }
         ]
       }
     }
     message: "Request failed with status code 500"
-    stack: "AxiosError: Request failed with status code 500\n    at settle (file:///C:/Users/Tonchi/OneDrive/Escritorio/XtractGateway/node_modules/axios/lib/core/settle.js:19:12)\n    at Unzip.handleStreamEnd (file:///C:/Users/Tonchi/OneDrive/Escritorio/XtractGateway/node_modules/axios/lib/adapters/http.js:617:11)\n    at Unzip.emit (node:events:536:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:82:21)\n    at Axios.request (file:///C:/Users/Tonchi/OneDrive/Escritorio/XtractGateway/node_modules/axios/lib/core/Axios.js:45:41)\n    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n    at async finishInvoice (C:\Users\Tonchi\OneDrive\Escritorio\XtractGateway\src\services\ifs\manualSupplierInvoiceAssistantClient.ts:154:18)\n    at async submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO (C:\Users\Tonchi\OneDrive\Escritorio\XtractGateway\src\usecases\submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO.ts:805:22)\n    at async batchSubmitWithPerceptionsPdfAndContab (C:\Users\Tonchi\OneDrive\Escritorio\XtractGateway\src\controllers\batchSubmit.controller.ts:53:17)"
-    objkey: "3CBF7FE32C1446A1BAE63B74F948CF8A"
+    stack: "AxiosError: Request failed with status code 500\n    at settle (file:///C:/Users/Tonchi/OneDrive/Escritorio/XtractGateway/node_modules/axios/lib/core/settle.js:19:12)\n    at Unzip.handleStreamEnd (file:///C:/Users/Tonchi/OneDrive/Escritorio/XtractGateway/node_modules/axios/lib/adapters/http.js:617:11)\n    at Unzip.emit (node:events:536:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:82:21)\n    at Axios.request (file:///C:/Users/Tonchi/OneDrive/Escritorio/XtractGateway/node_modules/axios/lib/core/Axios.js:45:41)\n    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n    at async finishInvoice (C:\Users\Tonchi\OneDrive\Escritorio\XtractGateway\src\services\ifs\manualSupplierInvoiceAssistantClient.ts:154:18)\n    at async submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO (C:\Users\Tonchi\OneDrive\Escritorio\XtractGateway\src\usecases\submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO.ts:540:23)\n    at async batchSubmitWithPerceptionsPdfAndContab (C:\Users\Tonchi\OneDrive\Escritorio\XtractGateway\src\controllers\batchSubmit.controller.ts:53:17)"
+    objkey: "ACBC9952863A4B3D9D1EB7D34FC4978C"
     sentHeaders: {
       "Accept": "application/json;odata.metadata=full;IEEE754Compatible=true",
       "Content-Type": "application/json;IEEE754Compatible=true"
     }
     sentBody: {
-      "Objkey": "3CBF7FE32C1446A1BAE63B74F948CF8A",
-      "Identity": "3066",
+      "Objkey": "ACBC9952863A4B3D9D1EB7D34FC4978C",
+      "Identity": "1154",
       "UpdateHeader": false,
       "IsZeroInv": false
     }
-[2025-11-25 11:11:02.765] ERROR: SUBMIT – ERROR
-    invoiceId: 11588014
-    objkey: "3CBF7FE32C1446A1BAE63B74F948CF8A"
+[2025-11-25 15:05:03.396] ERROR: SUBMIT – ERROR
+    invoiceId: 11581283
+    objkey: "ACBC9952863A4B3D9D1EB7D34FC4978C"
     errMsg: "IFS FinishInvoice failed: 500"
-[2025-11-25 11:11:04.093] INFO: XTRACT PUT - RESPONSE
-    invoiceId: 11588014
+[2025-11-25 15:05:03.909] INFO: XTRACT PUT - RESPONSE
+    invoiceId: 11581283
     putStatus: 200
     baseURL: "https://private-anon-64fd10d015-xtractapi.apiary-proxy.com/api/v1"
     attempt: 1
     putDataPreview: {
       "status": "ok"
     }
-[2025-11-25 11:11:04.094] ERROR: BATCH SUBMIT - ERROR
-    invoiceId: 11588014
+[2025-11-25 15:05:03.909] ERROR: BATCH SUBMIT - ERROR
+    invoiceId: 11581283
     err: "IFS FinishInvoice failed: 500"
+[2025-11-25 15:05:04.539] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11581295
+    orden_de_compra: "152097"
+[2025-11-25 15:05:04.770] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11581295
+    orden_de_compra: "152097"
+[2025-11-25 15:05:04.770] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11581295
+    orden_de_compra: "152097"
+[2025-11-25 15:05:04.941] INFO: IFS PO lookup - response status
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/Reference_PurchaseOrderMcLov(OrderNo='152097')"
+    oc: "152097"
+    status: 200
+[2025-11-25 15:05:04.941] INFO: IFS: Reference_PurchaseOrderMcLov result
+    invoiceId: 11581295
+    ocNormalized: "152097"
+    poRef: {
+      "@odata.context": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#IfsApp.ManualSupplierInvoiceAssistantHandling.PurchaseOrderMcLov",
+      "luname": "PurchaseOrder",
+      "keyref": "ORDER_NO=152097^",
+      "OrderNo": "152097",
+      "Company": "LNM",
+      "Contract": "NMSDO",
+      "VendorNo": "1154",
+      "VendorName": "MERCEDES POMPEYA S.A",
+      "WantedReceiptDate": "2025-06-13",
+      "BuyerCode": "SDELUCA",
+      "CurrencyCode": "ARS",
+      "DeliveryTerms": "FOB",
+      "ShipViaCode": "TT",
+      "PayTermId": "60",
+      "TextId$": "9A3E726F43EA4A01AB7484C73BBCC187",
+      "ProjectId": null,
+      "Objstate": "Closed"
+    }
+[2025-11-25 15:05:12.285] INFO: IFS Currency Rate – valores aplicados
+    rateCompany: "LNM"
+    rateCurrency: "ARS"
+    rateCurr: 1
+    rateDiv: 1
+    rateParallel: 0.0008
+[2025-11-25 15:05:12.517] INFO: IFS Recipient – obtenido desde OC
+    source: "SupplierAnalysis (OC)"
+    company: "LNM"
+    identity: "1154"
+    invoiceRecipient: "MRAMON"
+    payTermId: "60"
+[2025-11-25 15:05:12.517] INFO: DEBUG – NCF_REFERENCE override en submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
+    step: "NCF_OVERRIDE"
+    invoiceId: 11581295
+    hasOC: true
+    ocNormForNcf: "152097"
+    remito: "0005-00038373"
+    vendorNoForNcf: "1154"
+    finalNcfReference: "152097 - 0005-00038373 - 1154"
+[2025-11-25 15:05:12.517] INFO: SUBMIT – STEP P1A - Header listo
+    step: "P1A"
+    company: "LNM"
+    identityFromHeader: "1154"
+    identityForLookup: ""
+    aux4Raw: "FAP"
+    aux4Norm: "FAP"
+    isCompInt: false
+    hasOC: true
+    ocNormalized: "152097"
+    headerPreview: {
+      "Company": "LNM",
+      "Identity": "1154",
+      "InvoiceNo": "0003-00066149",
+      "SeriesId": "FAP",
+      "InvoiceRecipient": "MRAMON",
+      "PayTermId": "60",
+      "InvActualNetCurrAmt": 114800,
+      "InvVatCurrAmt": 25141.2,
+      "InvGrossCurrAmt": 138908,
+      "Currency": "ARS",
+      "ParallelCurrRate": 0.0008,
+      "ParallelDivFactor": 1,
+      "PoRefNumber": "152097",
+      "NcfReference": "152097 - 0005-00038373 - 1154"
+    }
+[2025-11-25 15:05:12.517] INFO: IFS POST header - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet"
+    headers: {
+      "Content-Type": "application/json"
+    }
+    headerPreview: {
+      "Company": "LNM",
+      "Identity": "1154",
+      "InvoiceNo": "0003-00066149",
+      "SeriesId": "FAP",
+      "InvoiceRecipient": "MRAMON",
+      "PayTermId": "60",
+      "InvActualNetCurrAmt": 114800,
+      "InvVatCurrAmt": 25141.2,
+      "Currency": "ARS"
+    }
+[2025-11-25 15:05:12.724] INFO: SUBMIT – STEP P1B - POST header OK
+    postStatus: 201
+    objkey: "61825FA8F5A14595AF48F978ADC1E160"
+[2025-11-25 15:05:12.725] INFO: IFS PATCH header - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='61825FA8F5A14595AF48F978ADC1E160')"
+    headers: {
+      "Content-Type": "application/json",
+      "If-Match": "*"
+    }
+    objkey: "61825FA8F5A14595AF48F978ADC1E160"
+    headerPreview: {
+      "Company": "LNM",
+      "Identity": "1154",
+      "InvoiceNo": "0003-00066149",
+      "SeriesId": "FAP",
+      "InvoiceRecipient": "MRAMON",
+      "PayTermId": "60",
+      "InvActualNetCurrAmt": 114800,
+      "InvVatCurrAmt": 25141.2,
+      "Currency": "ARS"
+    }
+[2025-11-25 15:05:12.925] INFO: SUBMIT – STEP P1C - PATCH header OK
+    patchStatus: 200
+    objkey: "61825FA8F5A14595AF48F978ADC1E160"
+[2025-11-25 15:05:13.128] INFO: SUBMIT – STEP P2A - Línea base OK
+    objkey: "61825FA8F5A14595AF48F978ADC1E160"
+    lineStatus: 201
+    lineObjkey: "0C9247B298CA45168B84B080196D1C63"
+    vatCodeForLine: "IVA_CF21"
+    vatPctForLine: 21
+    vatAmountForLine: 24108
+    netForLine: 114800
+    isCompInt: false
+[2025-11-25 15:05:13.128] INFO: IFS SourceLines - POST (crear)
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines"
+    payload: {
+      "CalcBase": "NET_BASE",
+      "PackageName": "MAN_SUPP_INVOICE_API",
+      "SourceObjkey": "0C9247B298CA45168B84B080196D1C63"
+    }
+[2025-11-25 15:05:13.329] INFO: IFS SourceLines - creado
+    status: 201
+    Objkey: "A65B7E2F0D07480D8B5A00B8CD84172C"
+[2025-11-25 15:05:13.329] INFO: IFS SourceLines - POST TaxItem
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='A65B7E2F0D07480D8B5A00B8CD84172C')/TaxItems"
+    taxItemPayload: {
+      "ParentObjkey": "A65B7E2F0D07480D8B5A00B8CD84172C",
+      "TaxPercentageEditable": true,
+      "TaxCurrAmountEditable": true,
+      "TaxBaseCurrAmountEditable": true,
+      "NonDedTaxCurrAmtEditable": true,
+      "TotalTaxCurrAmountEditable": true,
+      "Transferred": false,
+      "Company": "LNM",
+      "TransactionCompany": "LNM",
+      "SourceRef2": "*",
+      "SourceRef3": "*",
+      "SourceRef4": "*",
+      "SourceRef5": "*",
+      "TaxCode": "PIB_BACOMPRAS",
+      "TaxType": "Tax",
+      "TaxPercentage": 0,
+      "DeductiblePercentage": 0,
+      "TaxCurrAmount": 459.2,
+      "TaxDomAmount": 459.2,
+      "TaxBaseCurrAmount": 0,
+      "TaxBaseDomAmount": 0,
+      "TaxBaseParallelAmount": 0,
+      "NonDedTaxCurrAmount": 0,
+      "NonDedTaxDomAmount": 459.2,
+      "NonDedTaxParallelAmount": 0,
+      "TotalTaxCurrAmount": 459.2,
+      "TotalTaxDomAmount": 459.2
+    }
+[2025-11-25 15:05:13.551] INFO: IFS SourceLines - TaxItem OK
+    status: 201
+[2025-11-25 15:05:13.551] INFO: IFS SourceLines - POST TaxItem
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='A65B7E2F0D07480D8B5A00B8CD84172C')/TaxItems"
+    taxItemPayload: {
+      "ParentObjkey": "A65B7E2F0D07480D8B5A00B8CD84172C",
+      "TaxPercentageEditable": true,
+      "TaxCurrAmountEditable": true,
+      "TaxBaseCurrAmountEditable": true,
+      "NonDedTaxCurrAmtEditable": true,
+      "TotalTaxCurrAmountEditable": true,
+      "Transferred": false,
+      "Company": "LNM",
+      "TransactionCompany": "LNM",
+      "SourceRef2": "*",
+      "SourceRef3": "*",
+      "SourceRef4": "*",
+      "SourceRef5": "*",
+      "TaxCode": "PIB_CABACOMPRAS",
+      "TaxType": "Tax",
+      "TaxPercentage": 0,
+      "DeductiblePercentage": 0,
+      "TaxCurrAmount": 574,
+      "TaxDomAmount": 574,
+      "TaxBaseCurrAmount": 0,
+      "TaxBaseDomAmount": 0,
+      "TaxBaseParallelAmount": 0,
+      "NonDedTaxCurrAmount": 0,
+      "NonDedTaxDomAmount": 574,
+      "NonDedTaxParallelAmount": 0,
+      "TotalTaxCurrAmount": 574,
+      "TotalTaxDomAmount": 574
+    }
+[2025-11-25 15:05:13.757] INFO: IFS SourceLines - TaxItem OK
+    status: 201
+[2025-11-25 15:05:13.757] INFO: IFS SourceLines - POST TaxItem
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='A65B7E2F0D07480D8B5A00B8CD84172C')/TaxItems"
+    taxItemPayload: {
+      "ParentObjkey": "A65B7E2F0D07480D8B5A00B8CD84172C",
+      "TaxPercentageEditable": true,
+      "TaxCurrAmountEditable": true,
+      "TaxBaseCurrAmountEditable": true,
+      "NonDedTaxCurrAmtEditable": true,
+      "TotalTaxCurrAmountEditable": true,
+      "Transferred": false,
+      "Company": "LNM",
+      "TransactionCompany": "LNM",
+      "SourceRef2": "*",
+      "SourceRef3": "*",
+      "SourceRef4": "*",
+      "SourceRef5": "*",
+      "TaxCode": "IVA_CF21",
+      "TaxType": "Tax",
+      "TaxPercentage": 21,
+      "DeductiblePercentage": 100,
+      "TaxCurrAmount": 24108,
+      "TaxDomAmount": 24108,
+      "TaxParallelAmount": 0,
+      "TaxBaseCurrAmount": 114800,
+      "TaxBaseDomAmount": 114800,
+      "TaxBaseParallelAmount": 0,
+      "NonDedTaxCurrAmount": 0,
+      "NonDedTaxDomAmount": 0,
+      "NonDedTaxParallelAmount": 0,
+      "TotalTaxCurrAmount": 24108,
+      "TotalTaxDomAmount": 24108,
+      "TotalTaxParallelAmount": 0
+    }
+[2025-11-25 15:05:13.971] INFO: IFS SourceLines - TaxItem OK
+    status: 201
+[2025-11-25 15:05:13.971] INFO: IFS SourceLines - SaveToSrcTaxItemTable
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='A65B7E2F0D07480D8B5A00B8CD84172C')/IfsApp.ManualSupplierInvoiceAssistantHandling.SourceLineVirtual.SaveToSrcTaxItemTable"
+[2025-11-25 15:05:14.250] INFO: IFS SourceLines - saved
+    status: 200
+    data: {
+      "@odata.context": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#IfsApp.ManualSupplierInvoiceAssistantHandling.RtnInfoAfterSaveStructure",
+      "TaxLimitApplied": null
+    }
+[2025-11-25 15:05:14.250] INFO: SUBMIT – STEP P2C - Percepciones guardadas
+    srcLineObjkey: "A65B7E2F0D07480D8B5A00B8CD84172C"
+    count: 3
+[2025-11-25 15:05:14.250] INFO: IFS FinishInvoice - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/FinishInvoice"
+    headers: {
+      "Accept": "application/json;odata.metadata=full;IEEE754Compatible=true",
+      "Content-Type": "application/json;IEEE754Compatible=true"
+    }
+    body: {
+      "Objkey": "61825FA8F5A14595AF48F978ADC1E160",
+      "Identity": "1154",
+      "UpdateHeader": false,
+      "IsZeroInv": false
+    }
+[2025-11-25 15:05:14.900] INFO: IFS FinishInvoice - RESPONSE OK
+    status: 200
+    data: {
+      "@odata.context": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#Edm.Decimal",
+      "value": "323483"
+    }
+    objkey: "61825FA8F5A14595AF48F978ADC1E160"
+[2025-11-25 15:05:14.900] INFO: SUBMIT-OC – STEP F1 - Finish OK (InvoiceId)
+    finishStatus: 200
+    invoiceIdValue: "323483"
+[2025-11-25 15:05:14.900] INFO: OC-MATCH ▶ REQUEST SendDataToPurchase
+    url: "/ManualSupplierInvoiceHandling.svc/SendDataToPurchase"
+    bodyPreview: {
+      "Company": "LNM",
+      "InvoiceId": 323483,
+      "CurrencyRate": 1,
+      "DivFactor": 1,
+      "NetCurrAmount": 114800,
+      "ItemId": 1,
+      "ProposalExist": "FALSE"
+    }
+[2025-11-25 15:05:15.117] INFO: OC-MATCH ◀ RESPONSE SendDataToPurchase
+    status: 200
+    headersPreview: {
+      "server": "nginx/1.20.0",
+      "date": "Tue, 25 Nov 2025 15:05:15 GMT",
+      "content-type": "application/json;odata.metadata=minimal",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "strict-transport-security": "max-age=63072000; includeSubDomains, max-age=63072000; includeSubDomains",
+      "x-frame-options": "SAMEORIGIN",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "same-origin, same-origin",
+      "odata-version": "4.0",
+      "x-ifs-request-id": "6fb1f014-0cfc-4d15-a093-0485845cd8ac",
+      "content-security-policy": "default-src 'self' style-src 'self' 'unsafe-inline';",
+      "x-oracle-dms-rid": "0:1",
+      "x-oracle-dms-ecid": "00jckBZxIFGFw0zzFI03Nz0V4gE1jeYxk0001vg006WU8",
+      "content-language": "en-US",
+      "x-xss-protection": "1; mode=block",
+      "set-cookie": [
+        "JSESSIONID=bQO7jCSU7f2oZ7x29A8okvOZcagC87ppqur02wtvNF8E7vQ05ykE!-368475243; path=/; HttpOnly",
+        "_WL_AUTHCOOKIE_JSESSIONID=DJJ0gFxwq5ZDGtcItyxI; path=/; secure; HttpOnly"
+      ],
+      "vary": "Accept-Encoding"
+    }
+    dataPreview: {
+      "@odata.context": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceHandling.svc/$metadata#IfsApp.ManualSupplierInvoiceHandling.SendDataToPurchStructure",
+      "InvCurrencyRate": 1,
+      "ConvFactor": 1,
+      "MatchedAmount": 0,
+      "MatchedNonDeductTaxAmount": 0,
+      "NetCurrAmount": 114800
+    }
+[2025-11-25 15:05:15.117] INFO: OC-MATCH ▶ REQUEST MatchingHeader
+    url: "/PostFromPurchaseOrderHandling.svc/MatchingHeader"
+    bodyPreview: {
+      "UpdatePurchasePrice": false,
+      "Supplier": "1154",
+      "InvoiceNo": "0003-00066149",
+      "Currency": "ARS",
+      "InvoiceAmount": 114800,
+      "NonDeductibleTaxAmount": 0,
+      "NonDedTaxDomAmt": 0,
+      "OrderNumbers": "152097",
+      "AccCompany": "LNM",
+      "IsPostingProposal": "FALSE",
+      "SupplierCorrespond": "ONLY_MATCH_CORRESPONDING",
+      "CompanyCorrespond": "ONLY_MATCH_COMP_CORRESPOND",
+      "InvoiceId": 323483,
+      "SeriesId": "FAP",
+      "InvoiceCurrencyRate": 1,
+      "ConversionFactor": 1,
+      "OrgInvoiceCurrencyRate": 1,
+      "OrgConversionFactor": 1,
+      "VoucherDate": "2025-06-11",
+      "PreMatchedNonDeductTaxAmt": 0,
+      "PreMatchedAmount": 0,
+      "RowCount": 1,
+      "ItemId": 1
+    }
+[2025-11-25 15:05:15.334] INFO: OC-MATCH ◀ RESPONSE MatchingHeader
+    status: 201
+    headersPreview: "{\"server\":\"nginx/1.20.0\",\"date\":\"Tue, 25 Nov 2025 15:05:15 GMT\",\"content-type\":\"application/json;odata.metadata=minimal\",\"transfer-encoding\":\"chunked\",\"connection\":\"keep-alive\",\"strict-transport-security\":\"max-age=63072000; includeSubDomains, max-age=63072000; includeSubDomains\",\"x-frame-options\":\"SAMEORIGIN\",\"x-content-type-options\":\"nosniff\",\"referrer-policy\":\"same-origin, same-origin\",\"location\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/PostFromPurchaseOrderHandling.svc/MatchingHeader(Objkey='99B0899449E54ABEB346CF59F674BCA2')\",\"odata-version\":\"4.0\",\"content-language\":\"en-US\",\"content-security-policy\":\"default-src 'self' style-src 'self' 'unsafe-inline';\",\"odata-entityid\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/PostFromPurchaseOrderHandling.svc/MatchingHeader(Objkey='99B0899449E54ABEB346CF59F674BCA2')\",\"set-cookie\":[\"JSESSIONID=hVG7jCVvvSWR3PUjyfdacujHvdezlsspgbS45sqTttLZOFLsHgj4!-368475243; path=/; HttpOnly\",\"_WL_AUTHCOOKIE_JSESSIONID=dvvGATrsEf1Mlupyhgsf; path=/; secure; HttpOnly\"],\"x-oracle-dms-ecid\":\"00jckBZy7d3Fw0zzFI03Nz0V4gE1jeYxk0001vg006WU9\",\"x-ifs-request-id\":\"a7aa48e1-fe58-4287-bf53-9202457a4a38\",\"x-xss-protection\":\"1; mode=block\",\"x-oracle-dms-rid\":\"0:1\",\"vary\":\"Accept-Encoding\",\"etag\":\"W/\\"OTlCMDg5OTQ0OUU1NEFCRUIzNDZDRjU5RjY3NEJDQTI=\\"\"}"
+    dataPreview: "{\"@odata.context\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/PostFromPurchaseOrderHandling.svc/$metadata#MatchingHeader/$entity\",\"@odata.etag\":\"W/\\"Vy8iOTlCMDg5OTQ0OUU1NEFCRUIzNDZDRjU5RjY3NEJDQTIi\\"\",\"luname\":\"MatchingHeaderVirtual\",\"keyref\":\"99B0899449E54ABEB346CF59F674BCA2\",\"Objkey\":\"99B0899449E54ABEB346CF59F674BCA2\",\"ParentObjkey\":null,\"Objmodified\":\"2025-11-25\",\"ObjCreatedBy\":\"XTRACT\",\"UpdatePurchasePrice\":false,\"Grouped\":false,\"Supplier\":\"1154\",\"InvoiceNo\":\"0003-00066149\",\"Currency\":\"ARS\",\"NetAmount\":114800,\"InvoiceAmount\":114800,\"NonDeductibleTaxAmount\":0,\"NonDedTaxDomAmt\":0,\"CurrencyRounding\":2,\"OrderNumbers\":\"152097\",\"ReceiptReferences\":null,\"InvoicingAdviceIds\":null,\"AccCompany\":\"LNM\",\"SequenceNo\":null,\"IsPostingProposal\":\"FALSE\",\"SupplierCorrespond\":\"ONLY_MATCH_CORRESPONDING\",\"CompanyCorrespond\":\"ONLY_MATCH_COMP_CORRESPOND\",\"PartNo\":null,\"InvoiceId\":323483,\"SeriesId\":\"FAP\",\"InvoiceCurrencyRate\":1,\"ConversionFactor\":1,\"OrgInvoiceCurrencyRate\":1,\"OrgConversionFactor\":1,\"VoucherDate\":\"2025-06-11\",\"PreMatchedNonDeductTaxAmt\":0,\"PreMatchedAmount\":0,\"RowCount\":1,\"TaxInformation\":\"!TAX_INFORMATION\n$TAX_ITEM_ID=-1\n$TAX_CALC_STRUCTURE_ID=\n$TAX_CALC_STRUCTURE_ITEM_ID=\n$TAX_CODE=PIB_BACOMPRAS\n$TAX_PERCENTAGE=0\n$TAX_TYPE_DB=TAX\n$TAX_TYPE=Tax\n$TOTAL_TAX_CURR_AMOUNT=459.2\n$TOTAL_TAX_DOM_AMOUNT=918.4\n$TOTAL_TAX_PARALLEL_AMOUNT=0\n$TAX_CURR_AMOUNT=459.2\n$TAX_DOM_AMOUNT=459.2\n$TAX_PARALLEL_AMOUNT=0\n$TAX_BASE_CURR_AMOUNT=0\n$TAX_BASE_DOM_AMOUNT=0\n$TAX_BASE_PARALLEL_AMOUNT=0\n$NON_DED_TAX_CURR_AMOUNT=0\n$NON_DED_TAX_DOM_AMOUNT=459.2\n$NON_DED_TAX_PARALLEL_AMOUNT=0\n$TAX_CODE_DOM_AMOUNT_LIMIT=0\n$TAX_LIMIT_CURR_AMOUNT=459.2\n$TRANSFERRED=FALSE\n$DEDUCTIBLE_PERCENTAGE=100\n$TAX_ITEM_ID=-1\n$TAX_CALC_STRUCTURE_ID=\n$TAX_CALC_STRUCTURE_ITEM_ID=\n$TAX_CODE=PIB_CABACOMPRAS\n$TAX_PERCENTAGE=0\n$TAX_TYPE_DB=TAX\n$TAX_TYPE=Tax\n$TOTAL_TAX_CURR_AMOUNT=574\n$TOTAL_TAX_DOM_AMOUNT=1148\n$TOTAL_TAX_PARALLEL_AMOUNT=0\n$TAX_CURR_AMOUNT=574\n$TAX_DOM …(+1102 chars)"
+[2025-11-25 15:05:15.334] INFO: OC-MATCH ▶ REQUEST MatchingPipeLine
+    urlPreview: "/PostFromPurchaseOrderHandling.svc/MatchingPipeLine(ParentObjkey='99B0899449E54ABEB346CF59F674BCA2',ShowAll='FALSE',OrderNo='152097',LineNo=null,ReleaseNo=null,ReceiptNo=null,SequenceNo=null,ReceiptReferences=null,InvoicingAdviceIds=null,Supplier='1154',IsPostingProposal='FALSE',TaxInformation=null,Currency='ARS',InvoiceCurrencyRate=1,ConversionFactor=1,VoucherDate=2025-06-11,CurrencyRounding=2,NetAmount=114800,NonDeductibleTaxAmount=0,NonDedTaxDomAmt=0,InvoiceId=323483,PartNo=null,CompanyCorrespond='ONLY_MATCH_COMP_CORRESPOND',SupplierCorrespond='ONLY_MATCH_CORRESPONDING',AccCompany='LNM',RowCount=1)?$select=AdditionalCostAmount,AdditionalCostInclTax,AlreadyMatched,ChargeType,Company,Discount,FbuyUnitPrice,FbuyUnitPriceInclTax,InvNonDedTaxAmt,InvNonDedTaxDomAmt,InvoicedNetAmount,InvoicedNetAmountInclTax,InvoicingAdviceId,LineNo,MatchSourceDb,MilestoneStageId,NetInvPriceCurr,OrderNo,ParentObjkey,PartNo,PoPrice,PoQty,PrQty,PriceQtyToMatch,PriceUnitMeas,ProjectTransactionSeq,ReceiptNo,ReceiptQty,ReceiptReference,ReleaseNo,SequenceNo,Contract,InventoryPart,PreAccountingId,Match,CurrencyConvRate,Grouped,InvoicingSupplier,MatchSource,NonDeductTaxAmount,PoAdditionalCostAmount,PoDiscount, …(+truncated)"
+[2025-11-25 15:05:15.551] INFO: OC-MATCH ◀ RESPONSE MatchingPipeLine
+    status: 200
+    headersPreview: {
+      "server": "nginx/1.20.0",
+      "date": "Tue, 25 Nov 2025 15:05:15 GMT",
+      "content-type": "application/json;odata.metadata=minimal",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "strict-transport-security": "max-age=63072000; includeSubDomains, max-age=63072000; includeSubDomains",
+      "x-frame-options": "SAMEORIGIN",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "same-origin, same-origin",
+      "odata-version": "4.0",
+      "x-ifs-request-id": "ba657b81-f7c1-4519-a767-b7fa8f145b79",
+      "content-security-policy": "default-src 'self' style-src 'self' 'unsafe-inline';",
+      "x-oracle-dms-rid": "0:1",
+      "x-oracle-dms-ecid": "00jckBZyx34Fw0zzFI03Nz0V4gE1jeYxk0001vg006WUA",
+      "content-language": "en-US",
+      "x-xss-protection": "1; mode=block",
+      "set-cookie": [
+        "JSESSIONID=kS27jCZJGJK73NZQO0GQxq9FeNgcIYq1iGqn1uUbgU94CYyb5iS9!-368475243; path=/; HttpOnly",
+        "_WL_AUTHCOOKIE_JSESSIONID=UqXXWRcz6BfK9HrFJYzG; path=/; secure; HttpOnly"
+      ],
+      "vary": "Accept-Encoding"
+    }
+    dataPreview: {
+      "count": 1,
+      "first": {
+        "luname": "PurchaseReceipt",
+        "keyref": "LINE_NO=1^ORDER_NO=152097^RECEIPT_NO=1^RELEASE_NO=1^",
+        "ParentObjkey": "99B0899449E54ABEB346CF59F674BCA2",
+        "Match": false,
+        "OrderNo": "152097",
+        "MatchSource": "Receipt",
+        "MatchSourceDb": "RECEIPT",
+        "AlreadyMatched": false,
+        "ReceiptReference": "LNM-0000041480",
+        "PartNo": "0BM01001045N",
+        "Description": "FILTRO SECADOR DE AIRE DE GOBERNADORA PLATA/ORO     000 429 57 95     140123.T250W /",
+        "VendorPartNo": null,
+        "VendorPartDescription": null,
+        "InvoicingSupplier": "1154",
+        "ReceiptQty": 7,
+        "ChargeType": null,
+        "PriceQtyToMatch": 7,
+        "MilestoneStageId": null,
+        "FbuyUnitPrice": 16400,
+        "FbuyUnitPriceInclTax": 16400,
+        "Discount": 0,
+        "TaxAmount": 24108,
+        "AdditionalCostAmount": 0,
+        "AdditionalCostInclTax": 0,
+        "PoAdditionalCostAmount": 0,
+        "NetInvPriceCurr": 16400,
+        "PriceUnitMeas": "pcs",
+        "PriceConvFactor": 1,
+        "QtyArrived": 7,
+        "QtyInvoiced": 0,
+        "BuyUnitMeas": "pcs",
+        "Contract": "NMSDO",
+        "ReceiptNo": 1,
+        "LineNo": "1",
+        "ReleaseNo": "1",
+        "SequenceNo": null,
+        "InventoryPart": true,
+        "PreAccountingId": 18940934,
+        "PrePosting": false,
+        "RequisitionNo": "98745",
+        "ReqLine": "35",
+        "ReqRelease": "1",
+        "DemandCode": "InventOrder",
+        "DemandOrderNo": null,
+        "Company": "LNM",
+        "ProjectTransactionSeq": null,
+        "InvoicingAdviceId": null,
+        "NonDeductTaxAmount": 0,
+        "InvoicedNetAmount": 114800,
+        "InvoicedNetAmountInclTax": 114800,
+        "InvNonDedTaxAmt": 0,
+        "InvNonDedTaxDomAmt": 0,
+        "PoPrice": 16400,
+        "PoDiscount": 0,
+        "PoQty": 7,
+        "CurrencyConvRate": 1,
+        "PrQty": 7,
+        "Grouped": "FALSE",
+        "InvoicingSupplierRef": {
+          "@odata.id": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/PostFromPurchaseOrderHandling.svc/MatchingLinesSet(OrderNo='152097',LineNo='1',ReleaseNo='1',ReceiptNo=1)/InvoicingSupplierRef",
+          "luname": "SUPPLIER",
+          "keyref": "SUPPLIER_ID=1154^",
+          "Objgrants": null,
+          "SupplierId": "1154",
+          "Name": "MERCEDES POMPEYA S.A"
+        }
+      }
+    }
+[2025-11-25 15:05:15.551] INFO: OC-MATCH ▶ REQUEST SetMatchedInfo
+    url: "/PostFromPurchaseOrderHandling.svc/SetMatchedInfo"
+    bodyPreview: {
+      "MatchingRecInfo": {
+        "ParentObjkey": "99B0899449E54ABEB346CF59F674BCA2",
+        "OrderNo": "152097",
+        "LineNo": "1",
+        "ReleaseNo": "1",
+        "ReceiptNo": 1,
+        "PartNo": "0BM01001045N",
+        "MatchSource": "Receipt",
+        "ReceiptQty": 7,
+        "PriceQtyToMatch": 7,
+        "FbuyUnitPrice": 16400,
+        "FbuyUnitPriceInclTax": 16400,
+        "AdditionalCostAmount": 0,
+        "AdditionalCostInclTax": 0,
+        "InvoicedNetAmount": 114800,
+        "InvoicedNetAmountInclTax": 114800,
+        "InvNonDedTaxAmt": 0,
+        "InvNonDedTaxDomAmt": 0,
+        "NonDeductTaxAmount": 0,
+        "Discount": 0,
+        "NetInvPriceCurr": 16400,
+        "TaxAmount": 24108,
+        "PriceConvFactor": 1,
+        "PoQty": 7,
+        "PrQty": 7,
+        "PoPrice": 16400,
+        "PoAdditionalCostAmount": 0,
+        "PoDiscount": 0,
+        "Company": "LNM",
+        "InvoicingSupplier": "1154",
+        "AlreadyMatched": false,
+        "Match": true,
+        "PriceUnitMeas": "pcs",
+        "CurrencyConvRate": 1,
+        "Grouped": "FALSE"
+      },
+      "AddModifyRecords": "TRUE"
+    }
+[2025-11-25 15:05:15.813] INFO: OC-MATCH ◀ RESPONSE SetMatchedInfo
+    status: 204
+    dataPreview: ""
+[2025-11-25 15:05:15.813] INFO: OC-MATCH ▶ REQUEST CreatePostings
+    url: "/PostFromPurchaseOrderHandling.svc/CreatePostings"
+    bodyPreview: {
+      "Objkey": "99B0899449E54ABEB346CF59F674BCA2"
+    }
+[2025-11-25 15:05:16.075] INFO: OC-MATCH ◀ RESPONSE CreatePostings
+    status: 204
+    headersPreview: {
+      "server": "nginx/1.20.0",
+      "date": "Tue, 25 Nov 2025 15:05:16 GMT",
+      "connection": "keep-alive",
+      "strict-transport-security": "max-age=63072000; includeSubDomains, max-age=63072000; includeSubDomains",
+      "x-frame-options": "SAMEORIGIN",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "same-origin, same-origin",
+      "odata-version": "4.0",
+      "x-ifs-request-id": "1845a449-5af5-4e3d-8abd-a9c36d0c2292",
+      "content-security-policy": "default-src 'self' style-src 'self' 'unsafe-inline';",
+      "x-oracle-dms-rid": "0:1",
+      "x-oracle-dms-ecid": "00jckB^0nJjFw0zzFI03Nz0V4gE1jeYxk0001vg006WUC",
+      "content-language": "en-US",
+      "x-xss-protection": "1; mode=block",
+      "set-cookie": [
+        "JSESSIONID=dTa7jCguthpTOapwdrzGbXBP8M6v8zWswZ1-5TLFBvhu2v8v2sJ8!-368475243; path=/; HttpOnly",
+        "_WL_AUTHCOOKIE_JSESSIONID=Uh-Ou7rg0b1Pr-Vx07k0; path=/; secure; HttpOnly"
+      ]
+    }
+    dataPreview: ""
+[2025-11-25 15:05:16.075] INFO: SUBMIT-OC – STEP M - Matching flow OK
+    ocResult: {
+      "parentObjkey": "99B0899449E54ABEB346CF59F674BCA2",
+      "matched": 1,
+      "postingsStatus": 204
+    }
+[2025-11-25 15:05:16.075] INFO: Xtract file_url - REQUEST
+    url: "https://api.xtract.app/api/v1/invoices/11581295/file_url"
+[2025-11-25 15:05:16.645] INFO: Xtract file_url - RESPONSE
+    status: 200
+    dataPreview: {
+      "hasUrl": true,
+      "filename": "2025-06-11__30708669071__00066149__f6c9a5a-EPmXAzTQIiwdoA.pdf"
+    }
+[2025-11-25 15:05:16.645] INFO: IFS CreateAndConnect - REQUEST
+    url: "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/DocumentHome.svc/CreateAndConnect"
+    bodyPreview: {
+      "LuName": "ManSuppInvoice",
+      "KeyRef": "COMPANY=LNM^INVOICE_ID=323483^",
+      "DocClass": "INVOICE",
+      "DocNo": null,
+      "DocSheet": null,
+      "DocRev": null,
+      "DocTitle": "2025-06-11__30708669071__00066149__f6c9a5a-EPmXAzTQIiwdoA.pdf",
+      "FormatSize": null,
+      "CreateFileRef": "TRUE"
+    }
+[2025-11-25 15:05:17.473] INFO: IFS CreateAndConnect - RESPONSE
+    status: 200
+    data: {
+      "@odata.context": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/DocumentHome.svc/$metadata#IfsApp.DocumentHome.DocKeysStruct",
+      "ContextDocClass": "INVOICE",
+      "ContextDocNo": "1353117",
+      "ContextDocSheet": "1",
+      "ContextDocRev": "A1"
+    }
+[2025-11-25 15:05:18.309] INFO: IFS FileData PATCH - REQUEST
+    url: "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/DocumentRevisionHandling.svc/DocIssueSet(DocClass='INVOICE',DocNo='1353117',DocSheet='1',DocRev='A1')/EdmFileRefArray(DocClass='INVOICE',DocNo='1353117',DocSheet='1',DocRev='A1',DocType='ORIGINAL',FileNo=1)/FileData"
+    docClass: "INVOICE"
+    docNo: "1353117"
+    docSheet: "1"
+    docRev: "A1"
+    filename: "2025-06-11__30708669071__00066149__f6c9a5a-EPmXAzTQIiwdoA.pdf"
+[2025-11-25 15:05:18.570] INFO: IFS FileData PATCH - RESPONSE
+    status: 204
+[2025-11-25 15:05:18.570] INFO: SUBMIT-OC – STEP PDF - FileData PATCH OK
+    ContextDocClass: "INVOICE"
+    ContextDocNo: "1353117"
+    ContextDocSheet: "1"
+    ContextDocRev: "A1"
+[2025-11-25 15:05:18.570] INFO: SUBMIT-OC – Datos enviados a contabilizarInvoice
+    step: "OC-CONTAB"
+    contabPayloadOC: {
+      "Company": "LNM",
+      "InvoiceId": 323483,
+      "Identity": "1154",
+      "SeriesId": "FAP",
+      "InvoiceNo": "0003-00066149",
+      "VoucherDate": "2025-11-25"
+    }
+[2025-11-25 15:05:19.919] INFO: SUBMIT-OC – STEP CONTAB - Contabilización OK
+    contabStatus: 200
+    invoiceIdValue: "323483"
+[2025-11-25 15:05:20.471] INFO: XTRACT PUT - RESPONSE
+    invoiceId: 11581295
+    putStatus: 200
+    baseURL: "https://private-anon-64fd10d015-xtractapi.apiary-proxy.com/api/v1"
+    attempt: 1
+    putDataPreview: {
+      "status": "ok"
+    }
+[2025-11-25 15:07:31.905] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11581283
+    orden_de_compra: "152972"
+[2025-11-25 15:07:32.124] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11581283
+    orden_de_compra: "152972"
+[2025-11-25 15:07:32.124] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11581283
+    orden_de_compra: "152972"
+[2025-11-25 15:07:32.661] INFO: IFS PO lookup - response status
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/Reference_PurchaseOrderMcLov(OrderNo='152972')"
+    oc: "152972"
+    status: 200
+[2025-11-25 15:07:32.661] INFO: IFS: Reference_PurchaseOrderMcLov result
+    invoiceId: 11581283
+    ocNormalized: "152972"
+    poRef: {
+      "@odata.context": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#IfsApp.ManualSupplierInvoiceAssistantHandling.PurchaseOrderMcLov",
+      "luname": "PurchaseOrder",
+      "keyref": "ORDER_NO=152972^",
+      "OrderNo": "152972",
+      "Company": "EGS",
+      "Contract": "ESEGS",
+      "VendorNo": "1154",
+      "VendorName": "MERCEDES POMPEYA S.A",
+      "WantedReceiptDate": "2025-06-20",
+      "BuyerCode": "JICASTRO",
+      "CurrencyCode": "ARS",
+      "DeliveryTerms": "FOB",
+      "ShipViaCode": "TT",
+      "PayTermId": "60",
+      "TextId$": "78EF6FED378A4C75A3FB4C70020CD6EF",
+      "ProjectId": null,
+      "Objstate": "Closed"
+    }
+[2025-11-25 15:07:39.923] INFO: IFS Currency Rate – valores aplicados
+    rateCompany: "EGS"
+    rateCurrency: "ARS"
+    rateCurr: 1
+    rateDiv: 1
+    rateParallel: 0.0008
+[2025-11-25 15:07:40.155] INFO: IFS Recipient – obtenido desde OC
+    source: "SupplierAnalysis (OC)"
+    company: "EGS"
+    identity: "1154"
+    invoiceRecipient: "MRAMON"
+    payTermId: "60"
+[2025-11-25 15:07:40.155] INFO: DEBUG – NCF_REFERENCE override en submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
+    step: "NCF_OVERRIDE"
+    invoiceId: 11581283
+    hasOC: true
+    ocNormForNcf: "152972"
+    remito: "0005-00038512"
+    vendorNoForNcf: "1154"
+    finalNcfReference: "152972 - 0005-00038512 - 1154"
+[2025-11-25 15:07:40.155] INFO: SUBMIT – STEP P1A - Header listo
+    step: "P1A"
+    company: "EGS"
+    identityFromHeader: "1154"
+    identityForLookup: ""
+    aux4Raw: "FAP"
+    aux4Norm: "FAP"
+    isCompInt: false
+    hasOC: true
+    ocNormalized: "152972"
+    headerPreview: {
+      "Company": "EGS",
+      "Identity": "1154",
+      "InvoiceNo": "0006-00068554",
+      "SeriesId": "FAP",
+      "InvoiceRecipient": "MRAMON",
+      "PayTermId": "60",
+      "InvActualNetCurrAmt": 256700,
+      "InvVatCurrAmt": 56217.3,
+      "InvGrossCurrAmt": 310607,
+      "Currency": "ARS",
+      "ParallelCurrRate": 0.0008,
+      "ParallelDivFactor": 1,
+      "PoRefNumber": "152972",
+      "NcfReference": "152972 - 0005-00038512 - 1154"
+    }
+[2025-11-25 15:07:40.155] INFO: IFS POST header - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet"
+    headers: {
+      "Content-Type": "application/json"
+    }
+    headerPreview: {
+      "Company": "EGS",
+      "Identity": "1154",
+      "InvoiceNo": "0006-00068554",
+      "SeriesId": "FAP",
+      "InvoiceRecipient": "MRAMON",
+      "PayTermId": "60",
+      "InvActualNetCurrAmt": 256700,
+      "InvVatCurrAmt": 56217.3,
+      "Currency": "ARS"
+    }
+[2025-11-25 15:07:40.365] INFO: SUBMIT – STEP P1B - POST header OK
+    postStatus: 201
+    objkey: "49E239239F9C40FAB6D0B1AE5F5BEF77"
+[2025-11-25 15:07:40.365] INFO: IFS PATCH header - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='49E239239F9C40FAB6D0B1AE5F5BEF77')"
+    headers: {
+      "Content-Type": "application/json",
+      "If-Match": "*"
+    }
+    objkey: "49E239239F9C40FAB6D0B1AE5F5BEF77"
+    headerPreview: {
+      "Company": "EGS",
+      "Identity": "1154",
+      "InvoiceNo": "0006-00068554",
+      "SeriesId": "FAP",
+      "InvoiceRecipient": "MRAMON",
+      "PayTermId": "60",
+      "InvActualNetCurrAmt": 256700,
+      "InvVatCurrAmt": 56217.3,
+      "Currency": "ARS"
+    }
+[2025-11-25 15:07:40.572] INFO: SUBMIT – STEP P1C - PATCH header OK
+    patchStatus: 200
+    objkey: "49E239239F9C40FAB6D0B1AE5F5BEF77"
+[2025-11-25 15:07:40.781] INFO: SUBMIT – STEP P2A - Línea base OK
+    objkey: "49E239239F9C40FAB6D0B1AE5F5BEF77"
+    lineStatus: 201
+    lineObjkey: "FF1E892843B54D72BA4E6E3E8DB58E2A"
+    vatCodeForLine: "IVA_CF21"
+    vatPctForLine: 21
+    vatAmountForLine: 53907
+    netForLine: 256700
+    isCompInt: false
+[2025-11-25 15:07:40.782] INFO: IFS SourceLines - POST (crear)
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines"
+    payload: {
+      "CalcBase": "NET_BASE",
+      "PackageName": "MAN_SUPP_INVOICE_API",
+      "SourceObjkey": "FF1E892843B54D72BA4E6E3E8DB58E2A"
+    }
+[2025-11-25 15:07:40.985] INFO: IFS SourceLines - creado
+    status: 201
+    Objkey: "401B1CAFD88A4A8295E83F79AE21AC9A"
+[2025-11-25 15:07:40.985] INFO: IFS SourceLines - POST TaxItem
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='401B1CAFD88A4A8295E83F79AE21AC9A')/TaxItems"
+    taxItemPayload: {
+      "ParentObjkey": "401B1CAFD88A4A8295E83F79AE21AC9A",
+      "TaxPercentageEditable": true,
+      "TaxCurrAmountEditable": true,
+      "TaxBaseCurrAmountEditable": true,
+      "NonDedTaxCurrAmtEditable": true,
+      "TotalTaxCurrAmountEditable": true,
+      "Transferred": false,
+      "Company": "EGS",
+      "TransactionCompany": "EGS",
+      "SourceRef2": "*",
+      "SourceRef3": "*",
+      "SourceRef4": "*",
+      "SourceRef5": "*",
+      "TaxCode": "PIB_BACOMPRAS",
+      "TaxType": "Tax",
+      "TaxPercentage": 0,
+      "DeductiblePercentage": 0,
+      "TaxCurrAmount": 1026.8,
+      "TaxDomAmount": 1026.8,
+      "TaxBaseCurrAmount": 0,
+      "TaxBaseDomAmount": 0,
+      "TaxBaseParallelAmount": 0,
+      "NonDedTaxCurrAmount": 0,
+      "NonDedTaxDomAmount": 1026.8,
+      "NonDedTaxParallelAmount": 0,
+      "TotalTaxCurrAmount": 1026.8,
+      "TotalTaxDomAmount": 1026.8
+    }
+[2025-11-25 15:07:41.183] INFO: IFS SourceLines - TaxItem OK
+    status: 201
+[2025-11-25 15:07:41.183] INFO: IFS SourceLines - POST TaxItem
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='401B1CAFD88A4A8295E83F79AE21AC9A')/TaxItems"
+    taxItemPayload: {
+      "ParentObjkey": "401B1CAFD88A4A8295E83F79AE21AC9A",
+      "TaxPercentageEditable": true,
+      "TaxCurrAmountEditable": true,
+      "TaxBaseCurrAmountEditable": true,
+      "NonDedTaxCurrAmtEditable": true,
+      "TotalTaxCurrAmountEditable": true,
+      "Transferred": false,
+      "Company": "EGS",
+      "TransactionCompany": "EGS",
+      "SourceRef2": "*",
+      "SourceRef3": "*",
+      "SourceRef4": "*",
+      "SourceRef5": "*",
+      "TaxCode": "PIB_CABACOMPRAS",
+      "TaxType": "Tax",
+      "TaxPercentage": 0,
+      "DeductiblePercentage": 0,
+      "TaxCurrAmount": 1283.5,
+      "TaxDomAmount": 1283.5,
+      "TaxBaseCurrAmount": 0,
+      "TaxBaseDomAmount": 0,
+      "TaxBaseParallelAmount": 0,
+      "NonDedTaxCurrAmount": 0,
+      "NonDedTaxDomAmount": 1283.5,
+      "NonDedTaxParallelAmount": 0,
+      "TotalTaxCurrAmount": 1283.5,
+      "TotalTaxDomAmount": 1283.5
+    }
+[2025-11-25 15:07:41.379] INFO: IFS SourceLines - TaxItem OK
+    status: 201
+[2025-11-25 15:07:41.379] INFO: IFS SourceLines - POST TaxItem
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='401B1CAFD88A4A8295E83F79AE21AC9A')/TaxItems"
+    taxItemPayload: {
+      "ParentObjkey": "401B1CAFD88A4A8295E83F79AE21AC9A",
+      "TaxPercentageEditable": true,
+      "TaxCurrAmountEditable": true,
+      "TaxBaseCurrAmountEditable": true,
+      "NonDedTaxCurrAmtEditable": true,
+      "TotalTaxCurrAmountEditable": true,
+      "Transferred": false,
+      "Company": "EGS",
+      "TransactionCompany": "EGS",
+      "SourceRef2": "*",
+      "SourceRef3": "*",
+      "SourceRef4": "*",
+      "SourceRef5": "*",
+      "TaxCode": "IVA_CF21",
+      "TaxType": "Tax",
+      "TaxPercentage": 21,
+      "DeductiblePercentage": 100,
+      "TaxCurrAmount": 53907,
+      "TaxDomAmount": 53907,
+      "TaxParallelAmount": 0,
+      "TaxBaseCurrAmount": 256700,
+      "TaxBaseDomAmount": 256700,
+      "TaxBaseParallelAmount": 0,
+      "NonDedTaxCurrAmount": 0,
+      "NonDedTaxDomAmount": 0,
+      "NonDedTaxParallelAmount": 0,
+      "TotalTaxCurrAmount": 53907,
+      "TotalTaxDomAmount": 53907,
+      "TotalTaxParallelAmount": 0
+    }
+[2025-11-25 15:07:41.578] INFO: IFS SourceLines - TaxItem OK
+    status: 201
+[2025-11-25 15:07:41.578] INFO: IFS SourceLines - SaveToSrcTaxItemTable
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='401B1CAFD88A4A8295E83F79AE21AC9A')/IfsApp.ManualSupplierInvoiceAssistantHandling.SourceLineVirtual.SaveToSrcTaxItemTable"
+[2025-11-25 15:07:41.832] INFO: IFS SourceLines - saved
+    status: 200
+    data: {
+      "@odata.context": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#IfsApp.ManualSupplierInvoiceAssistantHandling.RtnInfoAfterSaveStructure",
+      "TaxLimitApplied": null
+    }
+[2025-11-25 15:07:41.832] INFO: SUBMIT – STEP P2C - Percepciones guardadas
+    srcLineObjkey: "401B1CAFD88A4A8295E83F79AE21AC9A"
+    count: 3
+[2025-11-25 15:07:41.832] INFO: IFS FinishInvoice - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/FinishInvoice"
+    headers: {
+      "Accept": "application/json;odata.metadata=full;IEEE754Compatible=true",
+      "Content-Type": "application/json;IEEE754Compatible=true"
+    }
+    body: {
+      "Objkey": "49E239239F9C40FAB6D0B1AE5F5BEF77",
+      "Identity": "1154",
+      "UpdateHeader": false,
+      "IsZeroInv": false
+    }
+[2025-11-25 15:07:42.296] INFO: IFS FinishInvoice - RESPONSE OK
+    status: 200
+    data: {
+      "@odata.context": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#Edm.Decimal",
+      "value": "323484"
+    }
+    objkey: "49E239239F9C40FAB6D0B1AE5F5BEF77"
+[2025-11-25 15:07:42.297] INFO: SUBMIT-OC – STEP F1 - Finish OK (InvoiceId)
+    finishStatus: 200
+    invoiceIdValue: "323484"
+[2025-11-25 15:07:42.297] INFO: OC-MATCH ▶ REQUEST SendDataToPurchase
+    url: "/ManualSupplierInvoiceHandling.svc/SendDataToPurchase"
+    bodyPreview: {
+      "Company": "EGS",
+      "InvoiceId": 323484,
+      "CurrencyRate": 1,
+      "DivFactor": 1,
+      "NetCurrAmount": 256700,
+      "ItemId": 1,
+      "ProposalExist": "FALSE"
+    }
+[2025-11-25 15:07:42.514] INFO: OC-MATCH ◀ RESPONSE SendDataToPurchase
+    status: 200
+    headersPreview: {
+      "server": "nginx/1.20.0",
+      "date": "Tue, 25 Nov 2025 15:07:42 GMT",
+      "content-type": "application/json;odata.metadata=minimal",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "strict-transport-security": "max-age=63072000; includeSubDomains, max-age=63072000; includeSubDomains",
+      "x-frame-options": "SAMEORIGIN",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "same-origin, same-origin",
+      "odata-version": "4.0",
+      "x-ifs-request-id": "e3040fbc-0c86-4f07-a67d-e278d377ef76",
+      "content-security-policy": "default-src 'self' style-src 'self' 'unsafe-inline';",
+      "x-oracle-dms-rid": "0:1",
+      "x-oracle-dms-ecid": "00jckBgja3cFw0zzFI03Nz0V4gE1jeYxk0001vg006WWL",
+      "content-language": "en-US",
+      "x-xss-protection": "1; mode=block",
+      "set-cookie": [
+        "JSESSIONID=Wc-7jmRiqjh0IjWxfOqPUWkPCtnNOdw88IgCUHKcN7_KmZlZ-91s!-368475243; path=/; HttpOnly",
+        "_WL_AUTHCOOKIE_JSESSIONID=fVtX8kzEpUXUIysewx8b; path=/; secure; HttpOnly"
+      ],
+      "vary": "Accept-Encoding"
+    }
+    dataPreview: {
+      "@odata.context": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceHandling.svc/$metadata#IfsApp.ManualSupplierInvoiceHandling.SendDataToPurchStructure",
+      "InvCurrencyRate": 1,
+      "ConvFactor": 1,
+      "MatchedAmount": 0,
+      "MatchedNonDeductTaxAmount": 0,
+      "NetCurrAmount": 256700
+    }
+[2025-11-25 15:07:42.514] INFO: OC-MATCH ▶ REQUEST MatchingHeader
+    url: "/PostFromPurchaseOrderHandling.svc/MatchingHeader"
+    bodyPreview: {
+      "UpdatePurchasePrice": false,
+      "Supplier": "1154",
+      "InvoiceNo": "0006-00068554",
+      "Currency": "ARS",
+      "InvoiceAmount": 256700,
+      "NonDeductibleTaxAmount": 0,
+      "NonDedTaxDomAmt": 0,
+      "OrderNumbers": "152972",
+      "AccCompany": "EGS",
+      "IsPostingProposal": "FALSE",
+      "SupplierCorrespond": "ONLY_MATCH_CORRESPONDING",
+      "CompanyCorrespond": "ONLY_MATCH_COMP_CORRESPOND",
+      "InvoiceId": 323484,
+      "SeriesId": "FAP",
+      "InvoiceCurrencyRate": 1,
+      "ConversionFactor": 1,
+      "OrgInvoiceCurrencyRate": 1,
+      "OrgConversionFactor": 1,
+      "VoucherDate": "2025-06-19",
+      "PreMatchedNonDeductTaxAmt": 0,
+      "PreMatchedAmount": 0,
+      "RowCount": 1,
+      "ItemId": 1
+    }
+[2025-11-25 15:07:42.703] INFO: OC-MATCH ◀ RESPONSE MatchingHeader
+    status: 201
+    headersPreview: "{\"server\":\"nginx/1.20.0\",\"date\":\"Tue, 25 Nov 2025 15:07:42 GMT\",\"content-type\":\"application/json;odata.metadata=minimal\",\"transfer-encoding\":\"chunked\",\"connection\":\"keep-alive\",\"strict-transport-security\":\"max-age=63072000; includeSubDomains, max-age=63072000; includeSubDomains\",\"x-frame-options\":\"SAMEORIGIN\",\"x-content-type-options\":\"nosniff\",\"referrer-policy\":\"same-origin, same-origin\",\"location\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/PostFromPurchaseOrderHandling.svc/MatchingHeader(Objkey='FB3D5984FD624BCA841C25A82D6BFBCA')\",\"odata-version\":\"4.0\",\"content-language\":\"en-US\",\"content-security-policy\":\"default-src 'self' style-src 'self' 'unsafe-inline';\",\"odata-entityid\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/PostFromPurchaseOrderHandling.svc/MatchingHeader(Objkey='FB3D5984FD624BCA841C25A82D6BFBCA')\",\"set-cookie\":[\"JSESSIONID=8Xy7jmU9ixxDJlhzR5H2L6mRAboslVfOdWvUEuryzhIIYeIii9nM!-368475243; path=/; HttpOnly\",\"_WL_AUTHCOOKIE_JSESSIONID=2V2SmzyY.v0AW5Tsemct; path=/; secure; HttpOnly\"],\"x-oracle-dms-ecid\":\"00jckBgkRRtFw0zzFI03Nz0V4gE1jeYxk0001vg006WWM\",\"x-ifs-request-id\":\"c1941092-e1f0-465d-9e85-b80dc2ece312\",\"x-xss-protection\":\"1; mode=block\",\"x-oracle-dms-rid\":\"0:1\",\"vary\":\"Accept-Encoding\",\"etag\":\"W/\\"RkIzRDU5ODRGRDYyNEJDQTg0MUMyNUE4MkQ2QkZCQ0E=\\"\"}"
+    dataPreview: "{\"@odata.context\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/PostFromPurchaseOrderHandling.svc/$metadata#MatchingHeader/$entity\",\"@odata.etag\":\"W/\\"Vy8iRkIzRDU5ODRGRDYyNEJDQTg0MUMyNUE4MkQ2QkZCQ0Ei\\"\",\"luname\":\"MatchingHeaderVirtual\",\"keyref\":\"FB3D5984FD624BCA841C25A82D6BFBCA\",\"Objkey\":\"FB3D5984FD624BCA841C25A82D6BFBCA\",\"ParentObjkey\":null,\"Objmodified\":\"2025-11-25\",\"ObjCreatedBy\":\"XTRACT\",\"UpdatePurchasePrice\":false,\"Grouped\":false,\"Supplier\":\"1154\",\"InvoiceNo\":\"0006-00068554\",\"Currency\":\"ARS\",\"NetAmount\":256700,\"InvoiceAmount\":256700,\"NonDeductibleTaxAmount\":0,\"NonDedTaxDomAmt\":0,\"CurrencyRounding\":2,\"OrderNumbers\":\"152972\",\"ReceiptReferences\":null,\"InvoicingAdviceIds\":null,\"AccCompany\":\"EGS\",\"SequenceNo\":null,\"IsPostingProposal\":\"FALSE\",\"SupplierCorrespond\":\"ONLY_MATCH_CORRESPONDING\",\"CompanyCorrespond\":\"ONLY_MATCH_COMP_CORRESPOND\",\"PartNo\":null,\"InvoiceId\":323484,\"SeriesId\":\"FAP\",\"InvoiceCurrencyRate\":1,\"ConversionFactor\":1,\"OrgInvoiceCurrencyRate\":1,\"OrgConversionFactor\":1,\"VoucherDate\":\"2025-06-19\",\"PreMatchedNonDeductTaxAmt\":0,\"PreMatchedAmount\":0,\"RowCount\":1,\"TaxInformation\":\"!TAX_INFORMATION\n$TAX_ITEM_ID=-1\n$TAX_CALC_STRUCTURE_ID=\n$TAX_CALC_STRUCTURE_ITEM_ID=\n$TAX_CODE=PIB_BACOMPRAS\n$TAX_PERCENTAGE=0\n$TAX_TYPE_DB=TAX\n$TAX_TYPE=Tax\n$TOTAL_TAX_CURR_AMOUNT=1026.8\n$TOTAL_TAX_DOM_AMOUNT=2053.6\n$TOTAL_TAX_PARALLEL_AMOUNT=0\n$TAX_CURR_AMOUNT=1026.8\n$TAX_DOM_AMOUNT=1026.8\n$TAX_PARALLEL_AMOUNT=0\n$TAX_BASE_CURR_AMOUNT=0\n$TAX_BASE_DOM_AMOUNT=0\n$TAX_BASE_PARALLEL_AMOUNT=0\n$NON_DED_TAX_CURR_AMOUNT=0\n$NON_DED_TAX_DOM_AMOUNT=1026.8\n$NON_DED_TAX_PARALLEL_AMOUNT=0\n$TAX_CODE_DOM_AMOUNT_LIMIT=0\n$TAX_LIMIT_CURR_AMOUNT=1026.8\n$TRANSFERRED=FALSE\n$DEDUCTIBLE_PERCENTAGE=100\n$TAX_ITEM_ID=-1\n$TAX_CALC_STRUCTURE_ID=\n$TAX_CALC_STRUCTURE_ITEM_ID=\n$TAX_CODE=PIB_CABACOMPRAS\n$TAX_PERCENTAGE=0\n$TAX_TYPE_DB=TAX\n$TAX_TYPE=Tax\n$TOTAL_TAX_CURR_AMOUNT=1283.5\n$TOTAL_TAX_DOM_AMOUNT=2567\n$TOTAL_TAX_PARALLEL_AMOUNT=0\n$TAX_CURR_AMOUNT=1283 …(+1123 chars)"
+[2025-11-25 15:07:42.703] INFO: OC-MATCH ▶ REQUEST MatchingPipeLine
+    urlPreview: "/PostFromPurchaseOrderHandling.svc/MatchingPipeLine(ParentObjkey='FB3D5984FD624BCA841C25A82D6BFBCA',ShowAll='FALSE',OrderNo='152972',LineNo=null,ReleaseNo=null,ReceiptNo=null,SequenceNo=null,ReceiptReferences=null,InvoicingAdviceIds=null,Supplier='1154',IsPostingProposal='FALSE',TaxInformation=null,Currency='ARS',InvoiceCurrencyRate=1,ConversionFactor=1,VoucherDate=2025-06-19,CurrencyRounding=2,NetAmount=256700,NonDeductibleTaxAmount=0,NonDedTaxDomAmt=0,InvoiceId=323484,PartNo=null,CompanyCorrespond='ONLY_MATCH_COMP_CORRESPOND',SupplierCorrespond='ONLY_MATCH_CORRESPONDING',AccCompany='EGS',RowCount=1)?$select=AdditionalCostAmount,AdditionalCostInclTax,AlreadyMatched,ChargeType,Company,Discount,FbuyUnitPrice,FbuyUnitPriceInclTax,InvNonDedTaxAmt,InvNonDedTaxDomAmt,InvoicedNetAmount,InvoicedNetAmountInclTax,InvoicingAdviceId,LineNo,MatchSourceDb,MilestoneStageId,NetInvPriceCurr,OrderNo,ParentObjkey,PartNo,PoPrice,PoQty,PrQty,PriceQtyToMatch,PriceUnitMeas,ProjectTransactionSeq,ReceiptNo,ReceiptQty,ReceiptReference,ReleaseNo,SequenceNo,Contract,InventoryPart,PreAccountingId,Match,CurrencyConvRate,Grouped,InvoicingSupplier,MatchSource,NonDeductTaxAmount,PoAdditionalCostAmount,PoDiscount, …(+truncated)"
+[2025-11-25 15:07:42.921] INFO: OC-MATCH ◀ RESPONSE MatchingPipeLine
+    status: 200
+    headersPreview: {
+      "server": "nginx/1.20.0",
+      "date": "Tue, 25 Nov 2025 15:07:43 GMT",
+      "content-type": "application/json;odata.metadata=minimal",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "strict-transport-security": "max-age=63072000; includeSubDomains, max-age=63072000; includeSubDomains",
+      "x-frame-options": "SAMEORIGIN",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "same-origin, same-origin",
+      "odata-version": "4.0",
+      "x-ifs-request-id": "7b4f8ab4-5cbc-4f6a-b604-174829304854",
+      "content-security-policy": "default-src 'self' style-src 'self' 'unsafe-inline';",
+      "x-oracle-dms-rid": "0:1",
+      "x-oracle-dms-ecid": "00jckBglD1TFw0zzFI03Nz0V4gE1jeYxk0001vg006WWN",
+      "content-language": "en-US",
+      "x-xss-protection": "1; mode=block",
+      "set-cookie": [
+        "JSESSIONID=iEO7jmYI7PU-VxGCwQY8NnoNycO2KKkvaY3-uehOTlwpfCshqlDH!-368475243; path=/; HttpOnly",
+        "_WL_AUTHCOOKIE_JSESSIONID=jeXinDt.bYVxCpYp8RnW; path=/; secure; HttpOnly"
+      ],
+      "vary": "Accept-Encoding"
+    }
+    dataPreview: {
+      "count": 2,
+      "first": {
+        "luname": "PurchaseReceipt",
+        "keyref": "LINE_NO=1^ORDER_NO=152972^RECEIPT_NO=1^RELEASE_NO=1^",
+        "ParentObjkey": "FB3D5984FD624BCA841C25A82D6BFBCA",
+        "Match": false,
+        "OrderNo": "152972",
+        "MatchSource": "Receipt",
+        "MatchSourceDb": "RECEIPT",
+        "AlreadyMatched": false,
+        "ReceiptReference": "EGS-0000010077",
+        "PartNo": "0BM35042001N",
+        "Description": "CHUPADOR/MARCADOR/TANQUE RECTO     A696 542 00 03",
+        "VendorPartNo": null,
+        "VendorPartDescription": null,
+        "InvoicingSupplier": "1154",
+        "ReceiptQty": 5,
+        "ChargeType": null,
+        "PriceQtyToMatch": 5,
+        "MilestoneStageId": null,
+        "FbuyUnitPrice": 25670,
+        "FbuyUnitPriceInclTax": 25670,
+        "Discount": 0,
+        "TaxAmount": 26953.5,
+        "AdditionalCostAmount": 0,
+        "AdditionalCostInclTax": 0,
+        "PoAdditionalCostAmount": 0,
+        "NetInvPriceCurr": 25670,
+        "PriceUnitMeas": "pcs",
+        "PriceConvFactor": 1,
+        "QtyArrived": 5,
+        "QtyInvoiced": 0,
+        "BuyUnitMeas": "pcs",
+        "Contract": "ESEGS",
+        "ReceiptNo": 1,
+        "LineNo": "1",
+        "ReleaseNo": "1",
+        "SequenceNo": null,
+        "InventoryPart": true,
+        "PreAccountingId": 19047590,
+        "PrePosting": false,
+        "RequisitionNo": "99197",
+        "ReqLine": "119",
+        "ReqRelease": "1",
+        "DemandCode": "InventOrder",
+        "DemandOrderNo": null,
+        "Company": "EGS",
+        "ProjectTransactionSeq": null,
+        "InvoicingAdviceId": null,
+        "NonDeductTaxAmount": 0,
+        "InvoicedNetAmount": 128350,
+        "InvoicedNetAmountInclTax": 128350,
+        "InvNonDedTaxAmt": 0,
+        "InvNonDedTaxDomAmt": 0,
+        "PoPrice": 25670,
+        "PoDiscount": 0,
+        "PoQty": 5,
+        "CurrencyConvRate": 1,
+        "PrQty": 5,
+        "Grouped": "FALSE",
+        "InvoicingSupplierRef": {
+          "@odata.id": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/PostFromPurchaseOrderHandling.svc/MatchingLinesSet(OrderNo='152972',LineNo='1',ReleaseNo='1',ReceiptNo=1)/InvoicingSupplierRef",
+          "luname": "SUPPLIER",
+          "keyref": "SUPPLIER_ID=1154^",
+          "Objgrants": null,
+          "SupplierId": "1154",
+          "Name": "MERCEDES POMPEYA S.A"
+        }
+      }
+    }
+[2025-11-25 15:07:42.921] INFO: OC-MATCH ▶ REQUEST SetMatchedInfo
+    url: "/PostFromPurchaseOrderHandling.svc/SetMatchedInfo"
+    bodyPreview: {
+      "MatchingRecInfo": {
+        "ParentObjkey": "FB3D5984FD624BCA841C25A82D6BFBCA",
+        "OrderNo": "152972",
+        "LineNo": "1",
+        "ReleaseNo": "1",
+        "ReceiptNo": 1,
+        "PartNo": "0BM35042001N",
+        "MatchSource": "Receipt",
+        "ReceiptQty": 5,
+        "PriceQtyToMatch": 5,
+        "FbuyUnitPrice": 25670,
+        "FbuyUnitPriceInclTax": 25670,
+        "AdditionalCostAmount": 0,
+        "AdditionalCostInclTax": 0,
+        "InvoicedNetAmount": 128350,
+        "InvoicedNetAmountInclTax": 128350,
+        "InvNonDedTaxAmt": 0,
+        "InvNonDedTaxDomAmt": 0,
+        "NonDeductTaxAmount": 0,
+        "Discount": 0,
+        "NetInvPriceCurr": 25670,
+        "TaxAmount": 26953.5,
+        "PriceConvFactor": 1,
+        "PoQty": 5,
+        "PrQty": 5,
+        "PoPrice": 25670,
+        "PoAdditionalCostAmount": 0,
+        "PoDiscount": 0,
+        "Company": "EGS",
+        "InvoicingSupplier": "1154",
+        "AlreadyMatched": false,
+        "Match": true,
+        "PriceUnitMeas": "pcs",
+        "CurrencyConvRate": 1,
+        "Grouped": "FALSE"
+      },
+      "AddModifyRecords": "TRUE"
+    }
+[2025-11-25 15:07:43.095] INFO: OC-MATCH ◀ RESPONSE SetMatchedInfo
+    status: 204
+    dataPreview: ""
+[2025-11-25 15:07:43.095] INFO: OC-MATCH ▶ REQUEST SetMatchedInfo
+    url: "/PostFromPurchaseOrderHandling.svc/SetMatchedInfo"
+    bodyPreview: {
+      "MatchingRecInfo": {
+        "ParentObjkey": "FB3D5984FD624BCA841C25A82D6BFBCA",
+        "OrderNo": "152972",
+        "LineNo": "1",
+        "ReleaseNo": "2",
+        "ReceiptNo": 1,
+        "PartNo": "0BM35042001N",
+        "MatchSource": "Receipt",
+        "ReceiptQty": 5,
+        "PriceQtyToMatch": 5,
+        "FbuyUnitPrice": 25670,
+        "FbuyUnitPriceInclTax": 25670,
+        "AdditionalCostAmount": 0,
+        "AdditionalCostInclTax": 0,
+        "InvoicedNetAmount": 128350,
+        "InvoicedNetAmountInclTax": 128350,
+        "InvNonDedTaxAmt": 0,
+        "InvNonDedTaxDomAmt": 0,
+        "NonDeductTaxAmount": 0,
+        "Discount": 0,
+        "NetInvPriceCurr": 25670,
+        "TaxAmount": 26953.5,
+        "PriceConvFactor": 1,
+        "PoQty": 5,
+        "PrQty": 5,
+        "PoPrice": 25670,
+        "PoAdditionalCostAmount": 0,
+        "PoDiscount": 0,
+        "Company": "EGS",
+        "InvoicingSupplier": "1154",
+        "AlreadyMatched": false,
+        "Match": true,
+        "PriceUnitMeas": "pcs",
+        "CurrencyConvRate": 1,
+        "Grouped": "FALSE"
+      },
+      "AddModifyRecords": "TRUE"
+    }
+[2025-11-25 15:07:43.256] INFO: OC-MATCH ◀ RESPONSE SetMatchedInfo
+    status: 204
+    dataPreview: ""
+[2025-11-25 15:07:43.256] INFO: OC-MATCH ▶ REQUEST CreatePostings
+    url: "/PostFromPurchaseOrderHandling.svc/CreatePostings"
+    bodyPreview: {
+      "Objkey": "FB3D5984FD624BCA841C25A82D6BFBCA"
+    }
+[2025-11-25 15:07:43.559] INFO: OC-MATCH ◀ RESPONSE CreatePostings
+    status: 204
+    headersPreview: {
+      "server": "nginx/1.20.0",
+      "date": "Tue, 25 Nov 2025 15:07:43 GMT",
+      "connection": "keep-alive",
+      "strict-transport-security": "max-age=63072000; includeSubDomains, max-age=63072000; includeSubDomains",
+      "x-frame-options": "SAMEORIGIN",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "same-origin, same-origin",
+      "odata-version": "4.0",
+      "x-ifs-request-id": "10186825-b654-4796-a540-3be7adee32bf",
+      "content-security-policy": "default-src 'self' style-src 'self' 'unsafe-inline';",
+      "x-oracle-dms-rid": "0:1",
+      "x-oracle-dms-ecid": "00jckBgnIYbFw0zzFI03Nz0V4gE1jeYxk0001vg006WWQ",
+      "content-language": "en-US",
+      "x-xss-protection": "1; mode=block",
+      "set-cookie": [
+        "JSESSIONID=iwy7jmgrcdTXzUC3kN9FqZ-b4RX3ZDqbfc2zHusR74WsUOm9cUka!-368475243; path=/; HttpOnly",
+        "_WL_AUTHCOOKIE_JSESSIONID=Ub3WXt2aBNxQRm0kKMIG; path=/; secure; HttpOnly"
+      ]
+    }
+    dataPreview: ""
+[2025-11-25 15:07:43.559] INFO: SUBMIT-OC – STEP M - Matching flow OK
+    ocResult: {
+      "parentObjkey": "FB3D5984FD624BCA841C25A82D6BFBCA",
+      "matched": 2,
+      "postingsStatus": 204
+    }
+[2025-11-25 15:07:43.559] INFO: Xtract file_url - REQUEST
+    url: "https://api.xtract.app/api/v1/invoices/11581283/file_url"
+[2025-11-25 15:07:44.105] INFO: Xtract file_url - RESPONSE
+    status: 200
+    dataPreview: {
+      "hasUrl": true,
+      "filename": "2025-06-19__30708669071__00068554__671fbc9-rnTlf0HAM3S1Bg.pdf"
+    }
+[2025-11-25 15:07:44.105] INFO: IFS CreateAndConnect - REQUEST
+    url: "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/DocumentHome.svc/CreateAndConnect"
+    bodyPreview: {
+      "LuName": "ManSuppInvoice",
+      "KeyRef": "COMPANY=EGS^INVOICE_ID=323484^",
+      "DocClass": "INVOICE",
+      "DocNo": null,
+      "DocSheet": null,
+      "DocRev": null,
+      "DocTitle": "2025-06-19__30708669071__00068554__671fbc9-rnTlf0HAM3S1Bg.pdf",
+      "FormatSize": null,
+      "CreateFileRef": "TRUE"
+    }
+[2025-11-25 15:07:44.752] INFO: IFS CreateAndConnect - RESPONSE
+    status: 200
+    data: {
+      "@odata.context": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/DocumentHome.svc/$metadata#IfsApp.DocumentHome.DocKeysStruct",
+      "ContextDocClass": "INVOICE",
+      "ContextDocNo": "1353118",
+      "ContextDocSheet": "1",
+      "ContextDocRev": "A1"
+    }
+[2025-11-25 15:07:45.578] INFO: IFS FileData PATCH - REQUEST
+    url: "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/DocumentRevisionHandling.svc/DocIssueSet(DocClass='INVOICE',DocNo='1353118',DocSheet='1',DocRev='A1')/EdmFileRefArray(DocClass='INVOICE',DocNo='1353118',DocSheet='1',DocRev='A1',DocType='ORIGINAL',FileNo=1)/FileData"
+    docClass: "INVOICE"
+    docNo: "1353118"
+    docSheet: "1"
+    docRev: "A1"
+    filename: "2025-06-19__30708669071__00068554__671fbc9-rnTlf0HAM3S1Bg.pdf"
+[2025-11-25 15:07:45.845] INFO: IFS FileData PATCH - RESPONSE
+    status: 204
+[2025-11-25 15:07:45.845] INFO: SUBMIT-OC – STEP PDF - FileData PATCH OK
+    ContextDocClass: "INVOICE"
+    ContextDocNo: "1353118"
+    ContextDocSheet: "1"
+    ContextDocRev: "A1"
+[2025-11-25 15:07:45.845] INFO: SUBMIT-OC – Datos enviados a contabilizarInvoice
+    step: "OC-CONTAB"
+    contabPayloadOC: {
+      "Company": "EGS",
+      "InvoiceId": 323484,
+      "Identity": "1154",
+      "SeriesId": "FAP",
+      "InvoiceNo": "0006-00068554",
+      "VoucherDate": "2025-11-25"
+    }
+[2025-11-25 15:07:47.202] INFO: SUBMIT-OC – STEP CONTAB - Contabilización OK
+    contabStatus: 200
+    invoiceIdValue: "323484"
+[2025-11-25 15:07:48.657] INFO: XTRACT PUT - RESPONSE
+    invoiceId: 11581283
+    putStatus: 200
+    baseURL: "https://private-anon-64fd10d015-xtractapi.apiary-proxy.com/api/v1"
+    attempt: 1
+    putDataPreview: {
+      "status": "ok"
+    }
+[2025-11-25 15:20:27.092] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11581836
+    orden_de_compra: "153175"
+[2025-11-25 15:20:27.297] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11581836
+    orden_de_compra: "153175"
+[2025-11-25 15:20:27.297] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11581836
+    orden_de_compra: "153175"
+[2025-11-25 15:20:28.004] INFO: IFS PO lookup - response status
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/Reference_PurchaseOrderMcLov(OrderNo='153175')"
+    oc: "153175"
+    status: 200
+[2025-11-25 15:20:28.004] INFO: IFS: Reference_PurchaseOrderMcLov result
+    invoiceId: 11581836
+    ocNormalized: "153175"
+    poRef: {
+      "@odata.context": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#IfsApp.ManualSupplierInvoiceAssistantHandling.PurchaseOrderMcLov",
+      "luname": "PurchaseOrder",
+      "keyref": "ORDER_NO=153175^",
+      "OrderNo": "153175",
+      "Company": "CAB",
+      "Contract": "CAJCP",
+      "VendorNo": "1339",
+      "VendorName": "PINTURERIA DEL FONDO S A",
+      "WantedReceiptDate": "2025-06-06",
+      "BuyerCode": "ELUCCHETTA",
+      "CurrencyCode": "ARS",
+      "DeliveryTerms": "FOB",
+      "ShipViaCode": "TT",
+      "PayTermId": "60",
+      "TextId$": "117F87F694A44F47A66FE5D5E48742B3",
+      "ProjectId": null,
+      "Objstate": "Received"
+    }
+[2025-11-25 15:20:35.405] INFO: IFS Currency Rate – valores aplicados
+    rateCompany: "CAB"
+    rateCurrency: "ARS"
+    rateCurr: 1
+    rateDiv: 1
+    rateParallel: 0.0008
+[2025-11-25 15:20:35.637] INFO: IFS Recipient – obtenido desde OC
+    source: "SupplierAnalysis (OC)"
+    company: "CAB"
+    identity: "1339"
+    invoiceRecipient: "MRAMON"
+    payTermId: "60"
+[2025-11-25 15:20:35.638] INFO: DEBUG – NCF_REFERENCE override en submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
+    step: "NCF_OVERRIDE"
+    invoiceId: 11581836
+    hasOC: true
+    ocNormForNcf: "153175"
+    remito: ""
+    vendorNoForNcf: "1339"
+    finalNcfReference: "RAPIFIX 450 CINTA AISLADORA PVC NEGRA 19"
+[2025-11-25 15:20:35.638] INFO: SUBMIT – STEP P1A - Header listo
+    step: "P1A"
+    company: "CAB"
+    identityFromHeader: "1339"
+    identityForLookup: ""
+    aux4Raw: "FAP"
+    aux4Norm: "FAP"
+    isCompInt: false
+    hasOC: true
+    ocNormalized: "153175"
+    headerPreview: {
+      "Company": "CAB",
+      "Identity": "1339",
+      "InvoiceNo": "0016-00085367",
+      "SeriesId": "FAP",
+      "InvoiceRecipient": "MRAMON",
+      "PayTermId": "60",
+      "InvActualNetCurrAmt": 207961.76,
+      "InvVatCurrAmt": 43671.97,
+      "InvGrossCurrAmt": 470541.04,
+      "Currency": "ARS",
+      "ParallelCurrRate": 0.0008,
+      "ParallelDivFactor": 1,
+      "PoRefNumber": "153175",
+      "NcfReference": "RAPIFIX 450 CINTA AISLADORA PVC NEGRA 19"
+    }
+[2025-11-25 15:20:35.638] INFO: IFS POST header - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet"
+    headers: {
+      "Content-Type": "application/json"
+    }
+    headerPreview: {
+      "Company": "CAB",
+      "Identity": "1339",
+      "InvoiceNo": "0016-00085367",
+      "SeriesId": "FAP",
+      "InvoiceRecipient": "MRAMON",
+      "PayTermId": "60",
+      "InvActualNetCurrAmt": 207961.76,
+      "InvVatCurrAmt": 43671.97,
+      "Currency": "ARS"
+    }
+[2025-11-25 15:20:35.926] INFO: SUBMIT – STEP P1B - POST header OK
+    postStatus: 201
+    objkey: "D5E9BFD523154AFDB7BA2D3DB9B34DBB"
+[2025-11-25 15:20:35.926] INFO: IFS PATCH header - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='D5E9BFD523154AFDB7BA2D3DB9B34DBB')"
+    headers: {
+      "Content-Type": "application/json",
+      "If-Match": "*"
+    }
+    objkey: "D5E9BFD523154AFDB7BA2D3DB9B34DBB"
+    headerPreview: {
+      "Company": "CAB",
+      "Identity": "1339",
+      "InvoiceNo": "0016-00085367",
+      "SeriesId": "FAP",
+      "InvoiceRecipient": "MRAMON",
+      "PayTermId": "60",
+      "InvActualNetCurrAmt": 207961.76,
+      "InvVatCurrAmt": 43671.97,
+      "Currency": "ARS"
+    }
+[2025-11-25 15:20:36.134] INFO: SUBMIT – STEP P1C - PATCH header OK
+    patchStatus: 200
+    objkey: "D5E9BFD523154AFDB7BA2D3DB9B34DBB"
+[2025-11-25 15:20:36.332] INFO: SUBMIT – STEP P2A - Línea base OK
+    objkey: "D5E9BFD523154AFDB7BA2D3DB9B34DBB"
+    lineStatus: 201
+    lineObjkey: "8953BE6BAD434E55AB5BB41556DD3CE6"
+    vatCodeForLine: "IVA_CF21"
+    vatPctForLine: 21
+    vatAmountForLine: 43671.97
+    netForLine: 207961.76
+    isCompInt: false
+[2025-11-25 15:20:36.332] INFO: IFS SourceLines - POST (crear)
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines"
+    payload: {
+      "CalcBase": "NET_BASE",
+      "PackageName": "MAN_SUPP_INVOICE_API",
+      "SourceObjkey": "8953BE6BAD434E55AB5BB41556DD3CE6"
+    }
+[2025-11-25 15:20:36.543] INFO: IFS SourceLines - creado
+    status: 201
+    Objkey: "0E4E0E38C0E742EAB9E4050F24A9A043"
+[2025-11-25 15:20:36.544] INFO: IFS SourceLines - POST TaxItem
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='0E4E0E38C0E742EAB9E4050F24A9A043')/TaxItems"
+    taxItemPayload: {
+      "ParentObjkey": "0E4E0E38C0E742EAB9E4050F24A9A043",
+      "TaxPercentageEditable": true,
+      "TaxCurrAmountEditable": true,
+      "TaxBaseCurrAmountEditable": true,
+      "NonDedTaxCurrAmtEditable": true,
+      "TotalTaxCurrAmountEditable": true,
+      "Transferred": false,
+      "Company": "CAB",
+      "TransactionCompany": "CAB",
+      "SourceRef2": "*",
+      "SourceRef3": "*",
+      "SourceRef4": "*",
+      "SourceRef5": "*",
+      "TaxCode": "IVA_CF21",
+      "TaxType": "Tax",
+      "TaxPercentage": 21,
+      "DeductiblePercentage": 100,
+      "TaxCurrAmount": 43671.97,
+      "TaxDomAmount": 43671.97,
+      "TaxParallelAmount": 0,
+      "TaxBaseCurrAmount": 207961.76,
+      "TaxBaseDomAmount": 207961.76,
+      "TaxBaseParallelAmount": 0,
+      "NonDedTaxCurrAmount": 0,
+      "NonDedTaxDomAmount": 0,
+      "NonDedTaxParallelAmount": 0,
+      "TotalTaxCurrAmount": 43671.97,
+      "TotalTaxDomAmount": 43671.97,
+      "TotalTaxParallelAmount": 0
+    }
+[2025-11-25 15:20:36.748] INFO: IFS SourceLines - TaxItem OK
+    status: 201
+[2025-11-25 15:20:36.748] INFO: IFS SourceLines - SaveToSrcTaxItemTable
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='0E4E0E38C0E742EAB9E4050F24A9A043')/IfsApp.ManualSupplierInvoiceAssistantHandling.SourceLineVirtual.SaveToSrcTaxItemTable"
+[2025-11-25 15:20:37.003] INFO: IFS SourceLines - saved
+    status: 200
+    data: {
+      "@odata.context": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#IfsApp.ManualSupplierInvoiceAssistantHandling.RtnInfoAfterSaveStructure",
+      "TaxLimitApplied": null
+    }
+[2025-11-25 15:20:37.003] INFO: SUBMIT – STEP P2C - Percepciones guardadas
+    srcLineObjkey: "0E4E0E38C0E742EAB9E4050F24A9A043"
+    count: 1
+[2025-11-25 15:20:37.003] INFO: IFS FinishInvoice - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/FinishInvoice"
+    headers: {
+      "Accept": "application/json;odata.metadata=full;IEEE754Compatible=true",
+      "Content-Type": "application/json;IEEE754Compatible=true"
+    }
+    body: {
+      "Objkey": "D5E9BFD523154AFDB7BA2D3DB9B34DBB",
+      "Identity": "1339",
+      "UpdateHeader": false,
+      "IsZeroInv": false
+    }
+[2025-11-25 15:20:37.592] INFO: IFS FinishInvoice - RESPONSE OK
+    status: 200
+    data: {
+      "@odata.context": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#Edm.Decimal",
+      "value": "323485"
+    }
+    objkey: "D5E9BFD523154AFDB7BA2D3DB9B34DBB"
+[2025-11-25 15:20:37.592] INFO: SUBMIT-OC – STEP F1 - Finish OK (InvoiceId)
+    finishStatus: 200
+    invoiceIdValue: "323485"
+[2025-11-25 15:20:37.592] INFO: OC-MATCH ▶ REQUEST SendDataToPurchase
+    url: "/ManualSupplierInvoiceHandling.svc/SendDataToPurchase"
+    bodyPreview: {
+      "Company": "CAB",
+      "InvoiceId": 323485,
+      "CurrencyRate": 1,
+      "DivFactor": 1,
+      "NetCurrAmount": 207961.76,
+      "ItemId": 1,
+      "ProposalExist": "FALSE"
+    }
+[2025-11-25 15:20:37.810] INFO: OC-MATCH ◀ RESPONSE SendDataToPurchase
+    status: 200
+    headersPreview: {
+      "server": "nginx/1.20.0",
+      "date": "Tue, 25 Nov 2025 15:20:37 GMT",
+      "content-type": "application/json;odata.metadata=minimal",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "strict-transport-security": "max-age=63072000; includeSubDomains, max-age=63072000; includeSubDomains",
+      "x-frame-options": "SAMEORIGIN",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "same-origin, same-origin",
+      "odata-version": "4.0",
+      "x-ifs-request-id": "1b1433f5-bd76-495a-b398-b77419f786da",
+      "content-security-policy": "default-src 'self' style-src 'self' 'unsafe-inline';",
+      "x-oracle-dms-rid": "0:1",
+      "x-oracle-dms-ecid": "00jckCQxFC_Fw0zzFI03Nz0V4gE1jeYxk0001vg006Wc^",
+      "content-language": "en-US",
+      "x-xss-protection": "1; mode=block",
+      "set-cookie": [
+        "JSESSIONID=LwW7mjkCEHMBn9fYDHG_5EwMhobFUKPklkUADtmSsiG1pwPU--yH!-368475243; path=/; HttpOnly",
+        "_WL_AUTHCOOKIE_JSESSIONID=rB0TuvO2pL5VoCpKd8eu; path=/; secure; HttpOnly"
+      ],
+      "vary": "Accept-Encoding"
+    }
+    dataPreview: {
+      "@odata.context": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceHandling.svc/$metadata#IfsApp.ManualSupplierInvoiceHandling.SendDataToPurchStructure",
+      "InvCurrencyRate": 1,
+      "ConvFactor": 1,
+      "MatchedAmount": 0,
+      "MatchedNonDeductTaxAmount": 0,
+      "NetCurrAmount": 207961.76
+    }
+[2025-11-25 15:20:37.811] INFO: OC-MATCH ▶ REQUEST MatchingHeader
+    url: "/PostFromPurchaseOrderHandling.svc/MatchingHeader"
+    bodyPreview: {
+      "UpdatePurchasePrice": false,
+      "Supplier": "1339",
+      "InvoiceNo": "0016-00085367",
+      "Currency": "ARS",
+      "InvoiceAmount": 207961.76,
+      "NonDeductibleTaxAmount": 0,
+      "NonDedTaxDomAmt": 0,
+      "OrderNumbers": "153175",
+      "AccCompany": "CAB",
+      "IsPostingProposal": "FALSE",
+      "SupplierCorrespond": "ONLY_MATCH_CORRESPONDING",
+      "CompanyCorrespond": "ONLY_MATCH_COMP_CORRESPOND",
+      "InvoiceId": 323485,
+      "SeriesId": "FAP",
+      "InvoiceCurrencyRate": 1,
+      "ConversionFactor": 1,
+      "OrgInvoiceCurrencyRate": 1,
+      "OrgConversionFactor": 1,
+      "VoucherDate": "2025-06-30",
+      "PreMatchedNonDeductTaxAmt": 0,
+      "PreMatchedAmount": 0,
+      "RowCount": 1,
+      "ItemId": 1
+    }
+[2025-11-25 15:20:37.999] INFO: OC-MATCH ◀ RESPONSE MatchingHeader
+    status: 201
+    headersPreview: "{\"server\":\"nginx/1.20.0\",\"date\":\"Tue, 25 Nov 2025 15:20:38 GMT\",\"content-type\":\"application/json;odata.metadata=minimal\",\"transfer-encoding\":\"chunked\",\"connection\":\"keep-alive\",\"strict-transport-security\":\"max-age=63072000; includeSubDomains, max-age=63072000; includeSubDomains\",\"x-frame-options\":\"SAMEORIGIN\",\"x-content-type-options\":\"nosniff\",\"referrer-policy\":\"same-origin, same-origin\",\"location\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/PostFromPurchaseOrderHandling.svc/MatchingHeader(Objkey='5674B16A678C45369812BD4AB261BD18')\",\"odata-version\":\"4.0\",\"content-language\":\"en-US\",\"content-security-policy\":\"default-src 'self' style-src 'self' 'unsafe-inline';\",\"odata-entityid\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/PostFromPurchaseOrderHandling.svc/MatchingHeader(Objkey='5674B16A678C45369812BD4AB261BD18')\",\"set-cookie\":[\"JSESSIONID=cTq7mjndpCxukr89ZQ9_38XjffzUC12jXJgVrnaKWPm2xeBO9Mw7!-368475243; path=/; HttpOnly\",\"_WL_AUTHCOOKIE_JSESSIONID=MnEIkBu7NInpqPnekUHT; path=/; secure; HttpOnly\"],\"x-oracle-dms-ecid\":\"00jckCQy4a8Fw0zzFI03Nz0V4gE1jeYxk0001vg006Wc_\",\"x-ifs-request-id\":\"13840fa9-b514-4ca7-9732-4d13aa46640e\",\"x-xss-protection\":\"1; mode=block\",\"x-oracle-dms-rid\":\"0:1\",\"vary\":\"Accept-Encoding\",\"etag\":\"W/\\"NTY3NEIxNkE2NzhDNDUzNjk4MTJCRDRBQjI2MUJEMTg=\\"\"}"
+    dataPreview: "{\"@odata.context\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/PostFromPurchaseOrderHandling.svc/$metadata#MatchingHeader/$entity\",\"@odata.etag\":\"W/\\"Vy8iNTY3NEIxNkE2NzhDNDUzNjk4MTJCRDRBQjI2MUJEMTgi\\"\",\"luname\":\"MatchingHeaderVirtual\",\"keyref\":\"5674B16A678C45369812BD4AB261BD18\",\"Objkey\":\"5674B16A678C45369812BD4AB261BD18\",\"ParentObjkey\":null,\"Objmodified\":\"2025-11-25\",\"ObjCreatedBy\":\"XTRACT\",\"UpdatePurchasePrice\":false,\"Grouped\":false,\"Supplier\":\"1339\",\"InvoiceNo\":\"0016-00085367\",\"Currency\":\"ARS\",\"NetAmount\":207961.76,\"InvoiceAmount\":207961.76,\"NonDeductibleTaxAmount\":0,\"NonDedTaxDomAmt\":0,\"CurrencyRounding\":2,\"OrderNumbers\":\"153175\",\"ReceiptReferences\":null,\"InvoicingAdviceIds\":null,\"AccCompany\":\"CAB\",\"SequenceNo\":null,\"IsPostingProposal\":\"FALSE\",\"SupplierCorrespond\":\"ONLY_MATCH_CORRESPONDING\",\"CompanyCorrespond\":\"ONLY_MATCH_COMP_CORRESPOND\",\"PartNo\":null,\"InvoiceId\":323485,\"SeriesId\":\"FAP\",\"InvoiceCurrencyRate\":1,\"ConversionFactor\":1,\"OrgInvoiceCurrencyRate\":1,\"OrgConversionFactor\":1,\"VoucherDate\":\"2025-06-30\",\"PreMatchedNonDeductTaxAmt\":0,\"PreMatchedAmount\":0,\"RowCount\":1,\"TaxInformation\":\"!TAX_INFORMATION\n$TAX_ITEM_ID=-1\n$TAX_CALC_STRUCTURE_ID=\n$TAX_CALC_STRUCTURE_ITEM_ID=\n$TAX_CODE=IVA_CF21\n$TAX_PERCENTAGE=21\n$TAX_TYPE_DB=TAX\n$TAX_TYPE=Tax\n$TOTAL_TAX_CURR_AMOUNT=43671.97\n$TOTAL_TAX_DOM_AMOUNT=43671.97\n$TOTAL_TAX_PARALLEL_AMOUNT=0\n$TAX_CURR_AMOUNT=43671.97\n$TAX_DOM_AMOUNT=43671.97\n$TAX_PARALLEL_AMOUNT=0\n$TAX_BASE_CURR_AMOUNT=207961.76\n$TAX_BASE_DOM_AMOUNT=207961.76\n$TAX_BASE_PARALLEL_AMOUNT=0\n$NON_DED_TAX_CURR_AMOUNT=0\n$NON_DED_TAX_DOM_AMOUNT=0\n$NON_DED_TAX_PARALLEL_AMOUNT=0\n$TAX_CODE_DOM_AMOUNT_LIMIT=0\n$TAX_LIMIT_CURR_AMOUNT=43671.97\n$TRANSFERRED=FALSE\n$DEDUCTIBLE_PERCENTAGE=100\n\",\"LineNo\":null,\"ReleaseNo\":null,\"ReceiptNo\":null,\"ItemId\":1,\"Title\":\"Post from Purchase Order\",\"MatchedAmount\":0,\"RemainingNonDedTaxAmt\":0,\"RemainingAmount\":207961.76,\"ShowAll\":\"FALSE\",\"GroupRental\":\"TRUE\"}"
+[2025-11-25 15:20:37.999] INFO: OC-MATCH ▶ REQUEST MatchingPipeLine
+    urlPreview: "/PostFromPurchaseOrderHandling.svc/MatchingPipeLine(ParentObjkey='5674B16A678C45369812BD4AB261BD18',ShowAll='FALSE',OrderNo='153175',LineNo=null,ReleaseNo=null,ReceiptNo=null,SequenceNo=null,ReceiptReferences=null,InvoicingAdviceIds=null,Supplier='1339',IsPostingProposal='FALSE',TaxInformation=null,Currency='ARS',InvoiceCurrencyRate=1,ConversionFactor=1,VoucherDate=2025-06-30,CurrencyRounding=2,NetAmount=207961.76,NonDeductibleTaxAmount=0,NonDedTaxDomAmt=0,InvoiceId=323485,PartNo=null,CompanyCorrespond='ONLY_MATCH_COMP_CORRESPOND',SupplierCorrespond='ONLY_MATCH_CORRESPONDING',AccCompany='CAB',RowCount=1)?$select=AdditionalCostAmount,AdditionalCostInclTax,AlreadyMatched,ChargeType,Company,Discount,FbuyUnitPrice,FbuyUnitPriceInclTax,InvNonDedTaxAmt,InvNonDedTaxDomAmt,InvoicedNetAmount,InvoicedNetAmountInclTax,InvoicingAdviceId,LineNo,MatchSourceDb,MilestoneStageId,NetInvPriceCurr,OrderNo,ParentObjkey,PartNo,PoPrice,PoQty,PrQty,PriceQtyToMatch,PriceUnitMeas,ProjectTransactionSeq,ReceiptNo,ReceiptQty,ReceiptReference,ReleaseNo,SequenceNo,Contract,InventoryPart,PreAccountingId,Match,CurrencyConvRate,Grouped,InvoicingSupplier,MatchSource,NonDeductTaxAmount,PoAdditionalCostAmount,PoDiscou …(+truncated)"
+[2025-11-25 15:20:40.264] INFO: OC-MATCH ◀ RESPONSE MatchingPipeLine
+    status: 200
+    headersPreview: {
+      "server": "nginx/1.20.0",
+      "date": "Tue, 25 Nov 2025 15:20:40 GMT",
+      "content-type": "application/json;odata.metadata=minimal",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "strict-transport-security": "max-age=63072000; includeSubDomains, max-age=63072000; includeSubDomains",
+      "x-frame-options": "SAMEORIGIN",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "same-origin, same-origin",
+      "odata-version": "4.0",
+      "x-ifs-request-id": "79b97b29-6777-409e-95d8-c5f042530941",
+      "content-security-policy": "default-src 'self' style-src 'self' 'unsafe-inline';",
+      "x-oracle-dms-rid": "0:1",
+      "x-oracle-dms-ecid": "00jckCQyqC4Fw0zzFI03Nz0V4gE1jeYxk0001vg006Wca",
+      "content-language": "en-US",
+      "x-xss-protection": "1; mode=block",
+      "set-cookie": [
+        "JSESSIONID=nsC7mjqoGDhoXqU8x3o6sWlE-uFsTiOZRZTPNGDFI4fiMVBGKKHS!-368475243; path=/; HttpOnly",
+        "_WL_AUTHCOOKIE_JSESSIONID=MQIpU6mV.Og96sQK1FGP; path=/; secure; HttpOnly"
+      ],
+      "vary": "Accept-Encoding"
+    }
+    dataPreview: {
+      "count": 1,
+      "first": {
+        "luname": "PurchaseReceipt",
+        "keyref": "LINE_NO=1^ORDER_NO=153175^RECEIPT_NO=1^RELEASE_NO=1^",
+        "ParentObjkey": "5674B16A678C45369812BD4AB261BD18",
+        "Match": false,
+        "OrderNo": "153175",
+        "MatchSource": "Receipt",
+        "MatchSourceDb": "RECEIPT",
+        "AlreadyMatched": false,
+        "ReceiptReference": "CAB-0000010737",
+        "PartNo": "1GN49102012N",
+        "Description": "DILUYENTE RAPIDO PARA POLIURETANO 2K Y BC X LITRO",
+        "VendorPartNo": null,
+        "VendorPartDescription": null,
+        "InvoicingSupplier": "1339",
+        "ReceiptQty": 5,
+        "ChargeType": null,
+        "PriceQtyToMatch": 5,
+        "MilestoneStageId": null,
+        "FbuyUnitPrice": 8382.997,
+        "FbuyUnitPriceInclTax": 8382.997,
+        "Discount": 0,
+        "TaxAmount": 8802.15,
+        "AdditionalCostAmount": 0,
+        "AdditionalCostInclTax": 0,
+        "PoAdditionalCostAmount": 0,
+        "NetInvPriceCurr": 8382.997,
+        "PriceUnitMeas": "l",
+        "PriceConvFactor": 1,
+        "QtyArrived": 5,
+        "QtyInvoiced": 0,
+        "BuyUnitMeas": "l",
+        "Contract": "CAJCP",
+        "ReceiptNo": 1,
+        "LineNo": "1",
+        "ReleaseNo": "1",
+        "SequenceNo": null,
+        "InventoryPart": true,
+        "PreAccountingId": 19072881,
+        "PrePosting": false,
+        "RequisitionNo": "98177",
+        "ReqLine": "13",
+        "ReqRelease": "1",
+        "DemandCode": "InventOrder",
+        "DemandOrderNo": null,
+        "Company": "CAB",
+        "ProjectTransactionSeq": null,
+        "InvoicingAdviceId": null,
+        "NonDeductTaxAmount": 0,
+        "InvoicedNetAmount": 41914.99,
+        "InvoicedNetAmountInclTax": 41914.99,
+        "InvNonDedTaxAmt": 0,
+        "InvNonDedTaxDomAmt": 0,
+        "PoPrice": 8382.997,
+        "PoDiscount": 0,
+        "PoQty": 5,
+        "CurrencyConvRate": 1,
+        "PrQty": 5,
+        "Grouped": "FALSE",
+        "InvoicingSupplierRef": {
+          "@odata.id": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/PostFromPurchaseOrderHandling.svc/MatchingLinesSet(OrderNo='153175',LineNo='1',ReleaseNo='1',ReceiptNo=1)/InvoicingSupplierRef",
+          "luname": "SUPPLIER",
+          "keyref": "SUPPLIER_ID=1339^",
+          "Objgrants": null,
+          "SupplierId": "1339",
+          "Name": "PINTURERIA DEL FONDO S A"
+        }
+      }
+    }
+[2025-11-25 15:20:40.264] INFO: OC-MATCH ▶ REQUEST SetMatchedInfo
+    url: "/PostFromPurchaseOrderHandling.svc/SetMatchedInfo"
+    bodyPreview: {
+      "MatchingRecInfo": {
+        "ParentObjkey": "5674B16A678C45369812BD4AB261BD18",
+        "OrderNo": "153175",
+        "LineNo": "1",
+        "ReleaseNo": "1",
+        "ReceiptNo": 1,
+        "PartNo": "1GN49102012N",
+        "MatchSource": "Receipt",
+        "ReceiptQty": 5,
+        "PriceQtyToMatch": 5,
+        "FbuyUnitPrice": 8382.997,
+        "FbuyUnitPriceInclTax": 8382.997,
+        "AdditionalCostAmount": 0,
+        "AdditionalCostInclTax": 0,
+        "InvoicedNetAmount": 41914.99,
+        "InvoicedNetAmountInclTax": 41914.99,
+        "InvNonDedTaxAmt": 0,
+        "InvNonDedTaxDomAmt": 0,
+        "NonDeductTaxAmount": 0,
+        "Discount": 0,
+        "NetInvPriceCurr": 8382.997,
+        "TaxAmount": 8802.15,
+        "PriceConvFactor": 1,
+        "PoQty": 5,
+        "PrQty": 5,
+        "PoPrice": 8382.997,
+        "PoAdditionalCostAmount": 0,
+        "PoDiscount": 0,
+        "Company": "CAB",
+        "InvoicingSupplier": "1339",
+        "AlreadyMatched": false,
+        "Match": true,
+        "PriceUnitMeas": "pcs",
+        "CurrencyConvRate": 1,
+        "Grouped": "FALSE"
+      },
+      "AddModifyRecords": "TRUE"
+    }
+[2025-11-25 15:20:40.471] INFO: OC-MATCH ◀ RESPONSE SetMatchedInfo
+    status: 204
+    dataPreview: ""
+[2025-11-25 15:20:40.471] INFO: OC-MATCH ▶ REQUEST CreatePostings
+    url: "/PostFromPurchaseOrderHandling.svc/CreatePostings"
+    bodyPreview: {
+      "Objkey": "5674B16A678C45369812BD4AB261BD18"
+    }
+[2025-11-25 15:20:40.735] INFO: OC-MATCH ◀ RESPONSE CreatePostings
+    status: 204
+    headersPreview: {
+      "server": "nginx/1.20.0",
+      "date": "Tue, 25 Nov 2025 15:20:40 GMT",
+      "connection": "keep-alive",
+      "strict-transport-security": "max-age=63072000; includeSubDomains, max-age=63072000; includeSubDomains",
+      "x-frame-options": "SAMEORIGIN",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "same-origin, same-origin",
+      "odata-version": "4.0",
+      "x-ifs-request-id": "0590ceb6-3fdb-4e68-bd09-dd7cea541d7d",
+      "content-security-policy": "default-src 'self' style-src 'self' 'unsafe-inline';",
+      "x-oracle-dms-rid": "0:1",
+      "x-oracle-dms-ecid": "00jckCR8FoiFw0zzFI03Nz0V4gE1jeYxk0001vg006Wce",
+      "content-language": "en-US",
+      "x-xss-protection": "1; mode=block",
+      "set-cookie": [
+        "JSESSIONID=hc27mkRKkC-m0zhYijyaOxu6OvNIfgYzvpzQJtNMD23kAKhOA59_!-368475243; path=/; HttpOnly",
+        "_WL_AUTHCOOKIE_JSESSIONID=twptRDUiWRPFlBXRajKN; path=/; secure; HttpOnly"
+      ]
+    }
+    dataPreview: ""
+[2025-11-25 15:20:40.735] INFO: SUBMIT-OC – STEP M - Matching flow OK
+    ocResult: {
+      "parentObjkey": "5674B16A678C45369812BD4AB261BD18",
+      "matched": 1,
+      "postingsStatus": 204
+    }
+[2025-11-25 15:20:40.735] INFO: Xtract file_url - REQUEST
+    url: "https://api.xtract.app/api/v1/invoices/11581836/file_url"
+[2025-11-25 15:20:41.302] INFO: Xtract file_url - RESPONSE
+    status: 200
+    dataPreview: {
+      "hasUrl": true,
+      "filename": "2025-06-30__30646127064__00085367__1fbed38-Q4IwJYVbgilsWQ.pdf"
+    }
+[2025-11-25 15:20:41.302] INFO: IFS CreateAndConnect - REQUEST
+    url: "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/DocumentHome.svc/CreateAndConnect"
+    bodyPreview: {
+      "LuName": "ManSuppInvoice",
+      "KeyRef": "COMPANY=CAB^INVOICE_ID=323485^",
+      "DocClass": "INVOICE",
+      "DocNo": null,
+      "DocSheet": null,
+      "DocRev": null,
+      "DocTitle": "2025-06-30__30646127064__00085367__1fbed38-Q4IwJYVbgilsWQ.pdf",
+      "FormatSize": null,
+      "CreateFileRef": "TRUE"
+    }
+[2025-11-25 15:20:42.054] INFO: IFS CreateAndConnect - RESPONSE
+    status: 200
+    data: {
+      "@odata.context": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/DocumentHome.svc/$metadata#IfsApp.DocumentHome.DocKeysStruct",
+      "ContextDocClass": "INVOICE",
+      "ContextDocNo": "1353119",
+      "ContextDocSheet": "1",
+      "ContextDocRev": "A1"
+    }
+[2025-11-25 15:20:43.516] INFO: IFS FileData PATCH - REQUEST
+    url: "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/DocumentRevisionHandling.svc/DocIssueSet(DocClass='INVOICE',DocNo='1353119',DocSheet='1',DocRev='A1')/EdmFileRefArray(DocClass='INVOICE',DocNo='1353119',DocSheet='1',DocRev='A1',DocType='ORIGINAL',FileNo=1)/FileData"
+    docClass: "INVOICE"
+    docNo: "1353119"
+    docSheet: "1"
+    docRev: "A1"
+    filename: "2025-06-30__30646127064__00085367__1fbed38-Q4IwJYVbgilsWQ.pdf"
+[2025-11-25 15:20:44.377] INFO: IFS FileData PATCH - RESPONSE
+    status: 204
+[2025-11-25 15:20:44.378] INFO: SUBMIT-OC – STEP PDF - FileData PATCH OK
+    ContextDocClass: "INVOICE"
+    ContextDocNo: "1353119"
+    ContextDocSheet: "1"
+    ContextDocRev: "A1"
+[2025-11-25 15:20:44.378] INFO: SUBMIT-OC – Datos enviados a contabilizarInvoice
+    step: "OC-CONTAB"
+    contabPayloadOC: {
+      "Company": "CAB",
+      "InvoiceId": 323485,
+      "Identity": "1339",
+      "SeriesId": "FAP",
+      "InvoiceNo": "0016-00085367",
+      "VoucherDate": "2025-11-25"
+    }
+[2025-11-25 15:20:45.249] INFO: SUBMIT-OC – STEP CONTAB - Contabilización OK
+    contabStatus: 200
+    invoiceIdValue: "323485"
+[2025-11-25 15:20:46.488] INFO: XTRACT PUT - RESPONSE
+    invoiceId: 11581836
+    putStatus: 200
+    baseURL: "https://private-anon-64fd10d015-xtractapi.apiary-proxy.com/api/v1"
+    attempt: 1
+    putDataPreview: {
+      "status": "ok"
+    }

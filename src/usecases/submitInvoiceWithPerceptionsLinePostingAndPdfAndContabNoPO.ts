@@ -592,55 +592,9 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
             );
           }
 
+          // Re-lanzamos para que el caller sepa que esta factura falló por NO_MATCHING_LINES
           const errToThrow: any = new Error(msgNoLines);
           errToThrow.code = "NO_MATCHING_LINES";
-          throw errToThrow;
-        }
-
-        // 🔴 Nuevo caso: el remito no matchea con ningún ReceiptReference
-        if (e?.code === "REMITO_MISMATCH") {
-          const remito =
-            (inv as any)?.extras?.remito ??
-            (inv as any)?.remito ??
-            "sin remito";
-
-          const msgRemito =
-            `IFS: la factura quedó en estado PRELIMINAR porque ninguna línea de OC ` +
-            `tiene ReceiptReference igual al remito de Xtract (${remito}).`;
-
-          logger.warn(
-            {
-              invoiceId: input.invoiceId,
-              invoiceIdValue,
-              objkey,
-              remitoXtract: remito,
-              errCode: e.code,
-              errMsg: e.message,
-            },
-            "SUBMIT-OC – REMITO_MISMATCH, se corta flujo antes de CONTAB"
-          );
-
-          try {
-            await putXtract(input.invoiceId, {
-              accounted: "with_errors",
-              message: msgRemito,
-              integration_response: {
-                message: msgRemito,
-                code: "REMITO_MISMATCH",
-              },
-            });
-          } catch (putErr: any) {
-            logger.error(
-              {
-                invoiceId: input.invoiceId,
-                putErr: putErr?.message,
-              },
-              "XTRACT PUT accounted=with_errors (REMITO_MISMATCH) FAILED"
-            );
-          }
-
-          const errToThrow: any = new Error(msgRemito);
-          errToThrow.code = "REMITO_MISMATCH";
           throw errToThrow;
         }
 

@@ -21,62 +21,34 @@ const toNumber = (n: any): number => {
 const getSubtotalSinIva = (inv: XtractInvoice): number =>
   toNumber(inv?.extras?.subtotal_sin_iva ?? 0);
 
-/**
- * OC normalizada desde la factura (solo dígitos, sin ceros a la izquierda)
- */
 const getOC = (inv: XtractInvoice): string =>
-  String(
-    (inv as any)?.orden_de_compra ??
-      (inv as any)?.extras?.orden_de_compra ??
-      ""
-  )
+  String((inv as any)?.orden_de_compra ?? (inv as any)?.extras?.orden_de_compra ?? "")
     .trim()
     .replace(/\D+/g, "")
     .replace(/^0+/, "");
 
-/**
- * Normalizador suave para comparar strings (solo trim).
- */
-const norm = (s?: string | null) => String(s ?? "").trim();
-
 export async function runOcMatchingFlow(args: {
-  header: IfsMappedInvoice; // ya mapeado (Company, Identity, InvoiceNo, SeriesId…)
-  inv: XtractInvoice;       // Xtract original (currency, date, subtotal, OC, remito)
+  header: IfsMappedInvoice; // el que ya mapeaste (con Company, Identity, InvoiceNo, SeriesId…)
+  inv: XtractInvoice;       // Xtract original (para currency, date, subtotal, OC)
   invoiceIdValue: number;   // value que devolvió finish
 }) {
   const { header, inv, invoiceIdValue } = args;
 
   const company = String(header.Company ?? "").trim();
-  const identity = String(header.Identity ?? "").trim(); // Supplier (numérico)
+  const identity = String(header.Identity ?? "").trim();         // Supplier (numérico)
   const invoiceNo = String(header.InvoiceNo ?? "").trim();
   const currency = String(inv.currency ?? header.Currency ?? "ARS").trim();
   const seriesId = String(header.SeriesId ?? "").trim();
-
-  // OC: primero intentamos PoRefNumber del header, si no, la OC desde Xtract
-  const ocFromHeader = String((header as any)?.PoRefNumber ?? "").trim();
-  const ocFromXtract = getOC(inv);
-  const oc = ocFromHeader || ocFromXtract;
+  const oc = getOC(inv);
 
   if (!company || !invoiceIdValue || !oc) {
-    throw new Error(
-      `runOcMatchingFlow: faltan datos mínimos (company=${company}, invoiceIdValue=${invoiceIdValue}, oc=${oc}).`
-    );
+    throw new Error(`runOcMatchingFlow: faltan datos mínimos (company=${company}, invoiceIdValue=${invoiceIdValue}, oc=${oc}).`);
   }
 
-  const voucherDate = String(header.InvoiceDate ?? "").trim(); // ISO YYYY-MM-DD
-  let net = getSubtotalSinIva(inv);                            // NetCurrAmount / InvoiceAmount
+  const voucherDate = String(header.InvoiceDate ?? "").trim(); // ya está en ISO YYYY-MM-DD
+  const net = getSubtotalSinIva(inv);                           // NetCurrAmount / InvoiceAmount
 
-  // fallback si subtotal_sin_iva no viene
-  if (!net) {
-    net =
-      toNumber((header as any).NetCurrAmount) ||
-      toNumber((header as any).InvActualNetCurrAmt) ||
-      0;
-  }
-
-  // ─────────────────────────────────────────────
   // Paso 1 — SendDataToPurchase
-  // ─────────────────────────────────────────────
   await sendDataToPurchase({
     Company: company,
     InvoiceId: Number(invoiceIdValue),
@@ -87,9 +59,7 @@ export async function runOcMatchingFlow(args: {
     ProposalExist: "FALSE",
   });
 
-  // ─────────────────────────────────────────────
   // Paso 2 — MatchingHeader (obtiene Objkey)
-  // ─────────────────────────────────────────────
   const mh = await createMatchingHeader({
     UpdatePurchasePrice: false,
     Supplier: identity,                  // Identity
@@ -110,7 +80,7 @@ export async function runOcMatchingFlow(args: {
     OrgInvoiceCurrencyRate: 1,
     OrgConversionFactor: 1,
     VoucherDate: voucherDate,
-    PreMatchedNonDeductTaxAmt: 0, 
+    PreMatchedNonDeductTaxAmt: 0,
     PreMatchedAmount: 0,
     RowCount: 1,
     ItemId: 1,
@@ -121,10 +91,7 @@ export async function runOcMatchingFlow(args: {
     throw new Error("MatchingHeader no devolvió Objkey");
   }
 
-  // ─────────────────────────────────────────────
   // Paso 3 — MatchingPipeLine: Trae líneas disponibles para conciliar
-  // (mismos campos que en la versión anterior)
-  // ─────────────────────────────────────────────
   const ml = await getMatchingLines({
     ParentObjkey: parentObjkey,
     ShowAll: "FALSE",
@@ -154,84 +121,18 @@ export async function runOcMatchingFlow(args: {
   });
 
   const lines: any[] = Array.isArray(ml.data?.value) ? ml.data.value : [];
-
-  logger.info(
-    {
-      parentObjkey,
-      oc,
-      totalLines: lines.length,
-      firstLinePreview: lines[0] ?? null,
-    },
-    "OC-MATCH: MatchingPipeLine líneas recibidas"
-  );
-
   if (lines.length === 0) {
-    const err: any = new Error(
-      "La factura no tiene líneas de OC para conciliar en IFS. La factura quedó en estado preliminar."
-    );
-    err.code = "NO_MATCHING_LINES";
-    throw err;
+    logger.warn({ parentObjkey, oc }, "OC-MATCH: MatchingPipeLine sin líneas para conciliar");
+    return { matched: 0, parentObjkey };
   }
 
-  // ─────────────────────────────────────────────
-  // ✅ Validación de remito:
-  //   ReceiptReference (IFS) debe coincidir con remito Xtract
-  // ─────────────────────────────────────────────
-  const remitoFromXtract = norm(
-    (inv as any)?.remito ?? (inv as any)?.extras?.remito ?? ""
-  );
-
-  // Primero filtramos por líneas no conciliadas (como antes)
-  let candidates: any[] = lines.filter(l => !Boolean(l?.Match));
-
-  if (!candidates.length) {
-    logger.warn(
-      { parentObjkey, oc },
-      "OC-MATCH: todas las líneas ya aparecen conciliadas (Match = true)"
-    );
-    const err: any = new Error(
-      "No hay líneas de OC disponibles para conciliar en IFS (todas aparecen ya conciliadas)."
-    );
-    err.code = "NO_MATCHING_LINES";
-    throw err;
-  }
-
-  if (remitoFromXtract) {
-    const beforeCount = candidates.length;
-
-    candidates = candidates.filter(l => {
-      const receiptRef = norm(l?.ReceiptReference);
-      return receiptRef === remitoFromXtract;
-    });
-
-    logger.info(
-      {
-        remitoFromXtract,
-        beforeCount,
-        afterCount: candidates.length,
-        firstMatch: candidates[0] ?? null,
-      },
-      "OC-MATCH: filtrado por ReceiptReference == remito Xtract"
-    );
-
-    if (!candidates.length) {
-      const err: any = new Error(
-        `No se encontraron líneas de OC en IFS cuyo ReceiptReference coincida con el remito de Xtract (${remitoFromXtract}).`
-      );
-      err.code = "REMITO_MISMATCH";
-      throw err;
-    }
-  } else {
-    logger.warn(
-      { parentObjkey, oc },
-      "OC-MATCH: la factura no trae remito en Xtract; se concilia solo por OC como antes"
-    );
-  }
+  // Opcional: si querés sólo las no conciliadas:
+  const candidates = lines.filter(l => !Boolean(l?.Match));
 
   let matchedCount = 0;
 
   for (const l of candidates) {
-    // Mapear campos del GET para el SetMatchedInfo (mismos campos que antes)
+    // Mapear campos del GET para el SetMatchedInfo
     const payload = {
       MatchingRecInfo: {
         ParentObjkey: parentObjkey,
