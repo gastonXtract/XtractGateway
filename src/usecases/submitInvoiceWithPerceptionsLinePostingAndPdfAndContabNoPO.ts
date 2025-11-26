@@ -41,7 +41,7 @@ import {
 import { uploadOriginalFileData } from "../services/ifs/documentRevisionHandlingClient.js";
 
 import { contabilizarInvoice } from "../services/ifs/contabClient.js";
-import { xtractHttp } from "../config/http.js";
+import { xtractHttp, ifsHttp } from "../config/http.js";
 
 // Flujo de conciliación por OC
 import { runOcMatchingFlow } from "../usecases/ocMatchingFlow.js";
@@ -186,6 +186,60 @@ async function putXtract(invoiceId: number, body: Record<string, any>) {
     }
   }
   return lastStatus;
+}
+
+// ─────────────────────────────────────────────
+// CheckBalanceForPost – validar balance antes de contabilizar
+// ─────────────────────────────────────────────
+type CheckBalanceParams = {
+  company: string;
+  invoiceId: number;
+  grossCurrAmount: number;
+  netCurrAmount: number;
+};
+
+/**
+ * Llama a ManualSupplierInvoiceHandling.svc/CheckBalanceForPost.
+ * Devuelve true si la factura está balanceada, false si no lo está.
+ * Lanza error si la llamada HTTP no es 2xx.
+ */
+async function checkBalanceForPost(params: CheckBalanceParams): Promise<boolean> {
+  const { company, invoiceId, grossCurrAmount, netCurrAmount } = params;
+
+  // Se asume que ifsHttp tiene baseURL en .../projection/v1
+  const path =
+    `/ManualSupplierInvoiceHandling.svc/CheckBalanceForPost(` +
+    `Company='${encodeURIComponent(company)}',` +
+    `InvoiceId=${invoiceId},` +
+    `AdvInv='FALSE',` +
+    `GrossCurrAmount=${grossCurrAmount},` +
+    `NetCurrAmount=${netCurrAmount}` +
+    `)`;
+
+  const resp = await ifsHttp.get(path, {
+    validateStatus: () => true,
+  });
+
+  logger.info(
+    {
+      company,
+      invoiceId,
+      grossCurrAmount,
+      netCurrAmount,
+      status: resp.status,
+      data: resp.data,
+    },
+    "CHECK_BALANCE_FOR_POST – response"
+  );
+
+  if (resp.status < 200 || resp.status >= 300) {
+    throw new Error(
+      `CheckBalanceForPost devolvió status ${resp.status} (body=${JSON.stringify(resp.data)})`
+    );
+  }
+
+  const value = Boolean(resp.data?.value);
+  return value;
 }
 
 // ───────────── main use-case ─────────────
@@ -419,6 +473,12 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
   let lineObjkey: string | null = null;
   let invoiceIdValue = "";
 
+  // Totales desde el header (fallback a neto+iva)
+  const headerGross =
+    (header as any).InvGrossCurrAmt ??
+    (header as any).GrossCurrAmount ??
+    (toNumber(header.InvActualNetCurrAmt) + toNumber(header.InvVatCurrAmt));
+
   try {
     // 1) POST & PATCH header
     const { objkey: ok, status: postStatus } = await createVirtualInvoice(header);
@@ -432,12 +492,6 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
     // FLUJO CON/SIN OC — preparar línea base y percepciones
     // (en OC también creamos la línea y percepciones ANTES de finalizar)
     // ─────────────────────────────────────────────────────────────
-
-    // Totales desde el header (fallback a neto+iva)
-    const headerGross =
-      (header as any).InvGrossCurrAmt ??
-      (header as any).GrossCurrAmount ??
-      (toNumber(header.InvActualNetCurrAmt) + toNumber(header.InvVatCurrAmt));
 
     // Resolver IVA desde taxes de Xtract (soporta iva_105 → IVACF_10.5)
     const taxesArr = Array.isArray((inv as any).taxes) ? (inv as any).taxes : [];
@@ -534,7 +588,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
     // BRANCHING
     // ─────────────────────────────────────────────────────────────
     if (hasOC) {
-      // ========= FLUJO CON OC: línea + percepciones + finish + matching + PDF + CONTAB =========
+      // ========= FLUJO CON OC: línea + percepciones + finish + matching + PDF + CHECK BALANCE + CONTAB =========
 
       // 4) Finish para obtener InvoiceId (ya hay línea → no falla)
       const rFinish = await finishInvoice({
@@ -636,7 +690,36 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
         "SUBMIT-OC – STEP PDF - FileData PATCH OK"
       );
 
-      // 7) Contabilización IFS (OC) → VoucherDate = hoy
+      // 7) CheckBalanceForPost – si devuelve false, NO se contabiliza
+      const grossForCheckOC = toNumber(headerGross);
+      const netForCheckOC = toNumber(header.NetCurrAmount);
+
+      const isBalancedOC = await checkBalanceForPost({
+        company: header.Company || effectiveCompany,
+        invoiceId: Number(invoiceIdValue),
+        grossCurrAmount: grossForCheckOC,
+        netCurrAmount: netForCheckOC,
+      });
+
+      if (!isBalancedOC) {
+        const msgBalance =
+          "Factura mal balanceada - con saldo - estado preliminar";
+        logger.warn(
+          {
+            invoiceId: input.invoiceId,
+            invoiceIdValue,
+            company: header.Company || effectiveCompany,
+            grossForCheckOC,
+            netForCheckOC,
+          },
+          "SUBMIT-OC – CheckBalanceForPost devolvió FALSE, se corta antes de CONTAB"
+        );
+        const err: any = new Error(msgBalance);
+        err.code = "UNBALANCED_INVOICE";
+        throw err;
+      }
+
+      // 8) Contabilización IFS (OC) → VoucherDate = hoy
       const invoiceNoForContabOC = isCompInt ? "" : (header.InvoiceNo ?? "");
       const contabPayloadOC = {
         Company: header.Company || effectiveCompany,
@@ -654,7 +737,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
         "SUBMIT-OC – STEP CONTAB - Contabilización OK"
       );
 
-      // 8) PUT Xtract según resultado
+      // 9) PUT Xtract según resultado
       const okOC = contabResOC.status >= 200 && contabResOC.status < 300;
       if (okOC) {
         const successMsg = `Contabilizada en IFS (OC) – InvoiceId=${invoiceIdValue}`;
@@ -855,6 +938,35 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
       "SUBMIT – STEP P5 - FileData PATCH OK"
     );
 
+    // CheckBalanceForPost – si devuelve false, NO se contabiliza
+    const grossForCheck = toNumber(headerGross);
+    const netForCheck = toNumber(header.NetCurrAmount);
+
+    const isBalanced = await checkBalanceForPost({
+      company: header.Company || effectiveCompany,
+      invoiceId: Number(invoiceIdValue),
+      grossCurrAmount: grossForCheck,
+      netCurrAmount: netForCheck,
+    });
+
+    if (!isBalanced) {
+      const msgBalance =
+        "Factura mal balanceada - con saldo - estado preliminar";
+      logger.warn(
+        {
+          invoiceId: input.invoiceId,
+          invoiceIdValue,
+          company: header.Company || effectiveCompany,
+          grossForCheck,
+          netForCheck,
+        },
+        "SUBMIT – CheckBalanceForPost devolvió FALSE, se corta antes de CONTAB"
+      );
+      const err: any = new Error(msgBalance);
+      err.code = "UNBALANCED_INVOICE";
+      throw err;
+    }
+
     // Contabilización IFS (sin OC) → VoucherDate = hoy
     const invoiceNoForContab = isCompInt ? "" : (header.InvoiceNo ?? "");
     const contabRes = await contabilizarInvoice({
@@ -907,6 +1019,9 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
     if (err?.code === "NO_MATCHING_LINES") {
       msg =
         "IFS: la factura quedó en estado PRELIMINAR sin líneas de OC para conciliar. Verificar orden de compra.";
+    } else if (err?.code === "UNBALANCED_INVOICE") {
+      // Caso explícito de factura desbalanceada
+      msg = err.message || "Factura mal balanceada - con saldo - estado preliminar";
     } else {
       msg = extractIfsError(err);
     }
