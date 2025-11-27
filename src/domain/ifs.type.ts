@@ -86,7 +86,10 @@ export interface IfsInvoiceLine {
   TaxReceivedDb: string;
   PostPropLineAuthorized: string;
   EditableInvoice: string;
-  Irs1099TypeId: string;
-  InternalIncomeType: number;
+
+  // ⬇️ Ajustados para permitir null cuando ReportAndWithhold = "Blocked"
+  Irs1099TypeId: string | null;
+  InternalIncomeType: number | null;
+
   CPurchaseType: string; // ⬅️ NUEVO
 }

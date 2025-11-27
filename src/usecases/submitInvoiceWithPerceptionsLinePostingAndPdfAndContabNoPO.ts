@@ -242,6 +242,92 @@ async function checkBalanceForPost(params: CheckBalanceParams): Promise<boolean>
   return value;
 }
 
+// ─────────────────────────────────────────────
+// IdentityInvoiceInfoSet – ReportAndWithhold
+// ─────────────────────────────────────────────
+type IdentityInvoiceInfoParams = {
+  company: string;
+  identity: string;
+};
+
+/**
+ * Consulta TaxWithholdingReportingHandling.svc/IdentityInvoiceInfoSet
+ * y devuelve el valor de ReportAndWithhold (o null si no se encuentra / error).
+ *
+ * Debe llamarse EXACTAMENTE así (con %20 y %27 en el $filter):
+ *
+ * GET IdentityInvoiceInfoSet?$filter=
+ *   Company%20eq%20%27{company}%27%20and%20Identity%20eq%20%27{identity}%27%20and%20cast(PartyType,Edm.String)%20eq%20%27SUPPLIER%27
+ */
+async function getReportAndWithholdFromIFS(
+  params: IdentityInvoiceInfoParams
+): Promise<string | null> {
+  const company = params.company.trim();
+  const identity = params.identity.trim();
+
+  if (!company || !identity) {
+    logger.warn(
+      { company, identity },
+      "IdentityInvoiceInfoSet – company/identity vacíos, se devuelve null"
+    );
+    return null;
+  }
+
+  // IMPORTANTE: armar el $filter ya URL-encoded, sin usar `params` de Axios
+  const url =
+    `/TaxWithholdingReportingHandling.svc/IdentityInvoiceInfoSet` +
+    `?$filter=Company%20eq%20%27${company}%27` +
+    `%20and%20Identity%20eq%20%27${identity}%27` +
+    `%20and%20cast(PartyType,Edm.String)%20eq%20%27SUPPLIER%27`;
+
+  const resp = await ifsHttp.get(url, {
+    validateStatus: () => true,
+  });
+
+  logger.info(
+    {
+      url,
+      status: resp.status,
+      dataPreview: Array.isArray(resp.data?.value)
+        ? { length: resp.data.value.length }
+        : resp.data,
+    },
+    "IdentityInvoiceInfoSet – respuesta"
+  );
+
+  if (resp.status < 200 || resp.status >= 300) {
+    logger.warn(
+      {
+        company,
+        identity,
+        status: resp.status,
+        data: resp.data,
+      },
+      "IdentityInvoiceInfoSet – status no 2xx, se asume null"
+    );
+    return null;
+  }
+
+  const arr = Array.isArray(resp.data?.value) ? resp.data.value : [];
+  const first = arr[0];
+  const reportAndWithhold: string | null =
+    typeof first?.ReportAndWithhold === "string"
+      ? first.ReportAndWithhold
+      : null;
+
+  logger.info(
+    {
+      company,
+      identity,
+      reportAndWithhold,
+    },
+    "IdentityInvoiceInfoSet – ReportAndWithhold obtenido"
+  );
+
+  return reportAndWithhold;
+}
+
+
 // ───────────── main use-case ─────────────
 export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO(
   input: Input
@@ -469,6 +555,38 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
     "SUBMIT – STEP P1A - Header listo"
   );
 
+  // ─────────────────────────────────────────────
+  // NUEVO: consultar IdentityInvoiceInfoSet para ReportAndWithhold
+  // antes de crear la línea
+  // ─────────────────────────────────────────────
+  let isWithholdBlocked = false;
+  try {
+    const rep = await getReportAndWithholdFromIFS({
+      company: (header.Company || effectiveCompany || "").toString(),
+      identity: (header.Identity || identityForLookup || "").toString(),
+    });
+    isWithholdBlocked = rep === "Blocked";
+  } catch (e: any) {
+    logger.warn(
+      {
+        company: header.Company || effectiveCompany,
+        identity: header.Identity || identityForLookup,
+        err: e?.message,
+      },
+      "IdentityInvoiceInfoSet – error consultando, se asume no bloqueado"
+    );
+    isWithholdBlocked = false;
+  }
+
+  logger.info(
+    {
+      company: header.Company || effectiveCompany,
+      identity: header.Identity,
+      isWithholdBlocked,
+    },
+    "SUBMIT – ReportAndWithhold evaluado (blocked / no blocked)"
+  );
+
   let objkey = "";
   let lineObjkey: string | null = null;
   let invoiceIdValue = "";
@@ -533,6 +651,9 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
         // ⇒ seteo de CPurchaseType: auxiliar8 si HAY OC, "02" si NO OC (el builder lo resuelve)
         hasOC,
         cpurchaseTypeFromAux8: String(inv?.imputations?.auxiliar8 ?? "").trim(),
+
+        // NUEVO: si ReportAndWithhold = "Blocked", IRS/IncomeType se van en null
+        withholdBlocked: isWithholdBlocked,
       }
     );
 
@@ -549,6 +670,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
         vatAmountForLine,
         netForLine,
         isCompInt,
+        withholdBlocked: isWithholdBlocked,
       },
       "SUBMIT – STEP P2A - Línea base OK"
     );

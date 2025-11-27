@@ -1,4 +1,3 @@
-// src/mapping/line.mapper.ts
 import type { IfsMappedInvoice, IfsInvoiceLine } from '../domain/ifs.type.js';
 
 /**
@@ -54,6 +53,8 @@ export function resolveVatFromXtractTaxes(
  *  - Para IVA 10.5% usá:
  *      vatPercentage: 10.5  y (opcional) vatCode: 'IVACF_10.5'
  *    Si NO pasás vatCode, el builder elige automáticamente 'IVACF_10.5' cuando vatPercentage = 10.5.
+ *
+ * - withholdBlocked: si es true, se envían Irs1099TypeId e InternalIncomeType en null.
  */
 export function buildIfsInvoiceLine(
   objkey: string,
@@ -76,6 +77,9 @@ export function buildIfsInvoiceLine(
     hasOC?: boolean;
     /** Valor de Xtract imputations.auxiliar8 */
     cpurchaseTypeFromAux8?: string | null | undefined;
+
+    /** Si true, proveedor bloqueado para retenciones ⇒ IRS / IncomeType en null */
+    withholdBlocked?: boolean;
   }
 ): IfsInvoiceLine {
   // Determinar porcentaje
@@ -113,6 +117,8 @@ export function buildIfsInvoiceLine(
       : String(aux8Raw ?? '').trim();
   const cPurchaseType = aux8 || '02';
 
+  const isWithholdBlocked = opts?.withholdBlocked === true;
+
   return {
     ParentObjkey: objkey,
     Company: hdr.Company,
@@ -149,8 +155,10 @@ export function buildIfsInvoiceLine(
     TaxReceivedDb: '1',
     PostPropLineAuthorized: 'FALSE',
     EditableInvoice: 'TRUE',
-    Irs1099TypeId: '78',
-    InternalIncomeType: 24,
+
+    // Regla nueva: si ReportAndWithhold = "Blocked" ⇒ null
+    Irs1099TypeId: isWithholdBlocked ? "" : '78',
+    InternalIncomeType: isWithholdBlocked ? null : 24,
 
     // Regla solicitada: CPurchaseType viene de auxiliar8 (Xtract), default '02'
     CPurchaseType: cPurchaseType,
