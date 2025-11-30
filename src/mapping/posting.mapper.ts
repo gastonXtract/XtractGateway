@@ -309,7 +309,8 @@ export function buildAccountingPostingBody(params: {
       CurrCode: header.Currency,
       CurrRate: '1',
       DivFactor: '1',
-      ParallelCurrRate: '0.0008',
+      // 🔸 AHORA: tomamos ParallelCurrRate desde el header (que ya viene del API de tipo de cambio)
+      ParallelCurrRate: toDecimalStrFloor((header as any).ParallelCurrRate ?? 0, 4),
       ParallelDivFactor: toDecimalStrFloor((header as any).ParallelDivFactor ?? 1, 4),
       RequiredString: 'S;S;S;S;S;S;S;S;S;K;K;K;N;',
     };
@@ -369,7 +370,8 @@ export function buildAccountingPostingBody(params: {
       CurrCode: header.Currency,
       CurrRate: '1',
       DivFactor: '1',
-      ParallelCurrRate: '0.0008',
+      // 🔸 Usamos nuevamente el valor real del header
+      ParallelCurrRate: toDecimalStrFloor((header as any).ParallelCurrRate ?? 0, 4),
       ParallelDivFactor: toDecimalStrFloor((header as any).ParallelDivFactor ?? 1, 4),
       RequiredString: 'S;S;S;S;S;S;S;S;S;K;K;K;N;',
     };
@@ -414,7 +416,8 @@ export function buildAccountingPostingBody(params: {
     CurrCode: header.Currency,
     CurrRate: '1',
     DivFactor: '1',
-    ParallelCurrRate: '0.0008',
+    // 🔸 De nuevo: nada hardcodeado, se toma de la tasa
+    ParallelCurrRate: toDecimalStrFloor((header as any).ParallelCurrRate ?? 0, 4),
     ParallelDivFactor: toDecimalStrFloor((header as any).ParallelDivFactor ?? 1, 4),
     RequiredString: 'S;S;S;S;S;S;S;S;S;K;K;K;N;',
   };
