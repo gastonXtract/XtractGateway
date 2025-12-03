@@ -8,6 +8,7 @@ import {
   getMatchingLines,
   setMatchedInfo,
   createPostingsForMatch,
+  getReceiptReferenceByRemito,
 } from "../services/ifs/purchaseOrderMatchingClient.js";
 
 // helpers
@@ -22,14 +23,18 @@ const getSubtotalSinIva = (inv: XtractInvoice): number =>
   toNumber(inv?.extras?.subtotal_sin_iva ?? 0);
 
 const getOC = (inv: XtractInvoice): string =>
-  String((inv as any)?.orden_de_compra ?? (inv as any)?.extras?.orden_de_compra ?? "")
+  String(
+    (inv as any)?.orden_de_compra ??
+      (inv as any)?.extras?.orden_de_compra ??
+      ""
+  )
     .trim()
     .replace(/\D+/g, "")
     .replace(/^0+/, "");
 
 export async function runOcMatchingFlow(args: {
   header: IfsMappedInvoice; // el que ya mapeaste (con Company, Identity, InvoiceNo, SeriesId…)
-  inv: XtractInvoice;       // Xtract original (para currency, date, subtotal, OC)
+  inv: XtractInvoice;       // Xtract original (para currency, date, subtotal, OC, remito)
   invoiceIdValue: number;   // value que devolvió finish
 }) {
   const { header, inv, invoiceIdValue } = args;
@@ -42,8 +47,31 @@ export async function runOcMatchingFlow(args: {
   const oc = getOC(inv);
 
   if (!company || !invoiceIdValue || !oc) {
-    throw new Error(`runOcMatchingFlow: faltan datos mínimos (company=${company}, invoiceIdValue=${invoiceIdValue}, oc=${oc}).`);
+    throw new Error(
+      `runOcMatchingFlow: faltan datos mínimos (company=${company}, invoiceIdValue=${invoiceIdValue}, oc=${oc}).`
+    );
   }
+
+  // Remito desde Xtract (extras.remito o remito plano)
+  const remitoRaw =
+    (inv as any)?.extras?.remito ??
+    (inv as any)?.remito ??
+    "";
+  const remito = String(remitoRaw ?? "").trim();
+
+  if (!remito) {
+    const err: any = new Error("ReceiptInfoSet - no devuelve el campo ReceiptReference");
+    err.code = "RECEIPT_REFERENCE_NOT_FOUND";
+    throw err;
+  }
+
+  // Consulta ReceiptInfoSet -> ReceiptReference (si no devuelve nada, lanza el mismo mensaje)
+  const receiptReference = await getReceiptReferenceByRemito(remito);
+
+  logger.info(
+    { company, oc, remito, receiptReference },
+    "OC-MATCH – Datos para MatchingPipeLine (OC + remito + ReceiptReference)"
+  );
 
   const voucherDate = String(header.InvoiceDate ?? "").trim(); // ya está en ISO YYYY-MM-DD
   const net = getSubtotalSinIva(inv);                           // NetCurrAmount / InvoiceAmount
@@ -80,7 +108,7 @@ export async function runOcMatchingFlow(args: {
     OrgInvoiceCurrencyRate: 1,
     OrgConversionFactor: 1,
     VoucherDate: voucherDate,
-    PreMatchedNonDeductTaxAmt: 0,
+    PreMatchedNonDedTaxAmt: 0,
     PreMatchedAmount: 0,
     RowCount: 1,
     ItemId: 1,
@@ -92,16 +120,11 @@ export async function runOcMatchingFlow(args: {
   }
 
   // Paso 3 — MatchingPipeLine: Trae líneas disponibles para conciliar
+  // AHORA filtrando por ReceiptReferences = ReceiptReference obtenido de ReceiptInfoSet
   const ml = await getMatchingLines({
     ParentObjkey: parentObjkey,
     ShowAll: "FALSE",
     OrderNo: oc,
-    LineNo: null,
-    ReleaseNo: null,
-    ReceiptNo: null,
-    SequenceNo: null,
-    ReceiptReferences: null,
-    InvoicingAdviceIds: null,
     Supplier: identity,
     IsPostingProposal: "FALSE",
     Currency: currency,
@@ -113,16 +136,21 @@ export async function runOcMatchingFlow(args: {
     NonDeductibleTaxAmount: 0,
     NonDedTaxDomAmt: 0,
     InvoiceId: Number(invoiceIdValue),
-    PartNo: null,
+    AccCompany: company,
     CompanyCorrespond: "ONLY_MATCH_COMP_CORRESPOND",
     SupplierCorrespond: "ONLY_MATCH_CORRESPONDING",
-    AccCompany: company,
     RowCount: 1,
+    ReceiptReferences: receiptReference,
   });
 
-  const lines: any[] = Array.isArray(ml.data?.value) ? ml.data.value : [];
+  const lines: any[] = Array.isArray(ml.valueArray) ? ml.valueArray : [];
   if (lines.length === 0) {
-    logger.warn({ parentObjkey, oc }, "OC-MATCH: MatchingPipeLine sin líneas para conciliar");
+    // Normalmente no se llega acá porque getMatchingLines ya lanza:
+    // "MatchingPipeLine - no devuelve nada"
+    logger.warn(
+      { parentObjkey, oc, remito, receiptReference },
+      "OC-MATCH: MatchingPipeLine sin líneas para conciliar (valueArray vacío)"
+    );
     return { matched: 0, parentObjkey };
   }
 
@@ -179,6 +207,18 @@ export async function runOcMatchingFlow(args: {
 
   // Paso 5 — Cierre de postings del matching
   const cp = await createPostingsForMatch(parentObjkey);
+
+  logger.info(
+    {
+      parentObjkey,
+      matchedCount,
+      postingsStatus: cp.status,
+      oc,
+      remito,
+      receiptReference,
+    },
+    "OC-MATCH – Flujo de matching por OC finalizado"
+  );
 
   return {
     parentObjkey,

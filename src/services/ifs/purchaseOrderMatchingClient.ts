@@ -11,6 +11,78 @@ function preview(obj: unknown, max = 2000) {
   }
 }
 
+// ─────────────────────────────────────────────────────────────
+// ReceiptInfoSet – obtener ReceiptReference desde remito (CSupRefNo)
+// ─────────────────────────────────────────────────────────────
+
+export async function getReceiptReferenceByRemito(remito: string): Promise<string | null> {
+  const raw = (remito ?? "").trim();
+  if (!raw) {
+    logger.warn({ remito }, "ReceiptInfoSet – remito vacío, no se consulta");
+    const err: any = new Error("ReceiptInfoSet - no devuelve el campo ReceiptReference");
+    err.code = "RECEIPT_REFERENCE_NOT_FOUND";
+    throw err;
+  }
+
+  // escapamos comillas simples por seguridad
+  const escRemito = raw.replace(/'/g, "''");
+
+  const filter = `CSupRefNo eq '${escRemito}'`;
+  const url =
+    `/ReceiptHandling.svc/ReceiptInfoSet` +
+    `?$filter=${encodeURIComponent(filter)}`;
+
+  const resp = await ifsHttp.get(url, {
+    validateStatus: () => true,
+  });
+
+  logger.info(
+    {
+      url,
+      status: resp.status,
+      dataPreview: Array.isArray(resp.data?.value)
+        ? { length: resp.data.value.length }
+        : resp.data,
+    },
+    "ReceiptInfoSet – respuesta"
+  );
+
+  if (resp.status < 200 || resp.status >= 300) {
+    logger.warn(
+      { remito: raw, status: resp.status, data: resp.data },
+      "ReceiptInfoSet – status no 2xx"
+    );
+    const err: any = new Error("ReceiptInfoSet - no devuelve el campo ReceiptReference");
+    err.code = "RECEIPT_REFERENCE_NOT_FOUND";
+    throw err;
+  }
+
+  const arr = Array.isArray(resp.data?.value) ? resp.data.value : [];
+  const first = arr[0];
+
+  const receiptReference =
+    typeof first?.ReceiptReference === "string"
+      ? first.ReceiptReference.trim()
+      : "";
+
+  if (!receiptReference) {
+    const err: any = new Error("ReceiptInfoSet - no devuelve el campo ReceiptReference");
+    err.code = "RECEIPT_REFERENCE_NOT_FOUND";
+    throw err;
+  }
+
+  logger.info(
+    { remito: raw, receiptReference },
+    "ReceiptInfoSet – ReceiptReference obtenido"
+  );
+
+  return receiptReference;
+}
+
+// ─────────────────────────────────────────────────────────────
+// SendDataToPurchase
+// ─────────────────────────────────────────────────────────────
+
 export type SendDataToPurchaseBody = {
   Company: string;       // header.Company
   InvoiceId: number;     // value que devuelve finish
@@ -32,8 +104,8 @@ export async function sendDataToPurchase(body: SendDataToPurchaseBody) {
     logger.info(
       {
         status,
-        headersPreview: JSON.parse(preview(headers)),
-        dataPreview: JSON.parse(preview(data)),
+        headersPreview: preview(headers),
+        dataPreview: preview(data),
       },
       "OC-MATCH ◀ RESPONSE SendDataToPurchase"
     );
@@ -45,7 +117,6 @@ export async function sendDataToPurchase(body: SendDataToPurchaseBody) {
         url,
         errMsg: err?.message,
         status: err?.response?.status,
-        // ⚠ no intentamos parsear a JSON si puede venir "undefined" o texto raro
         dataPreview: rawData !== undefined ? preview(rawData) : undefined,
       },
       "OC-MATCH ✖ ERROR SendDataToPurchase"
@@ -54,10 +125,14 @@ export async function sendDataToPurchase(body: SendDataToPurchaseBody) {
   }
 }
 
+// ─────────────────────────────────────────────────────────────
+// MatchingHeader
+// ─────────────────────────────────────────────────────────────
+
 export type MatchingHeaderBody = {
   UpdatePurchasePrice: boolean;                         // false
   Supplier: string;                                     // Identity (numérico)
-  InvoiceNo: string;                                    // header.InvoiceNo (ej. "00012-00000012")
+  InvoiceNo: string;                                    // header.InvoiceNo
   Currency: string;                                     // inv.currency
   InvoiceAmount: number;                                // subtotal_sin_iva
   NonDeductibleTaxAmount: number;                       // 0
@@ -68,13 +143,13 @@ export type MatchingHeaderBody = {
   SupplierCorrespond: "ONLY_MATCH_CORRESPONDING";       // fijo
   CompanyCorrespond: "ONLY_MATCH_COMP_CORRESPOND";      // fijo
   InvoiceId: number;                                    // finish value
-  SeriesId: string;                                     // header.SeriesId (FAP/FCP/…)
+  SeriesId: string;                                     // header.SeriesId
   InvoiceCurrencyRate: number;                          // 1
   ConversionFactor: number;                             // 1
   OrgInvoiceCurrencyRate: number;                       // 1
   OrgConversionFactor: number;                          // 1
   VoucherDate: string;                                  // inv.date (YYYY-MM-DD)
-  PreMatchedNonDeductTaxAmt: number;                    // 0
+  PreMatchedNonDedTaxAmt: number;                       // 0
   PreMatchedAmount: number;                             // 0
   RowCount: number;                                     // 1
   ItemId: number;                                       // 1
@@ -100,8 +175,8 @@ export async function createMatchingHeader(body: MatchingHeaderBody) {
     logger.info(
       {
         status,
-        headersPreview: preview(headers), // antes: JSON.parse(preview(headers))
-        dataPreview: preview(data),       // antes: JSON.parse(preview(data))
+        headersPreview: preview(headers),
+        dataPreview: preview(data),
       },
       "OC-MATCH ◀ RESPONSE MatchingHeader"
     );
@@ -124,7 +199,6 @@ export async function createMatchingHeader(body: MatchingHeaderBody) {
         url,
         errMsg: err?.message,
         status,
-        // También sin JSON.parse aquí
         dataPreview: rawData !== undefined ? preview(rawData) : undefined,
         headersPreview: err?.response?.headers
           ? preview(err.response.headers)
@@ -136,6 +210,9 @@ export async function createMatchingHeader(body: MatchingHeaderBody) {
   }
 }
 
+// ─────────────────────────────────────────────────────────────
+// MatchingPipeLine
+// ─────────────────────────────────────────────────────────────
 
 export type MatchingPipelineParams = {
   ParentObjkey: string;
@@ -156,19 +233,30 @@ export type MatchingPipelineParams = {
   CompanyCorrespond: "ONLY_MATCH_COMP_CORRESPOND";
   SupplierCorrespond: "ONLY_MATCH_CORRESPONDING";
   RowCount: number;                 // 1
-  // Campos null/fijos que IFS pide en la URL:
-  LineNo?: null; ReleaseNo?: null; ReceiptNo?: null; SequenceNo?: null;
-  ReceiptReferences?: null; InvoicingAdviceIds?: null; PartNo?: null;
+
+  // Campos null/fijos en la URL:
+  LineNo?: null;
+  ReleaseNo?: null;
+  ReceiptNo?: null;
+  SequenceNo?: null;
+  ReceiptReferences?: string | null;  // AHORA admite el ReceiptReference
+  InvoicingAdviceIds?: null;
+  PartNo?: null;
 };
 
 export async function getMatchingLines(p: MatchingPipelineParams) {
   const base = "/PostFromPurchaseOrderHandling.svc/MatchingPipeLine";
+
+  const receiptRefsLiteral = p.ReceiptReferences
+    ? `'${encodeURIComponent(p.ReceiptReferences)}'`
+    : "null";
+
   const qp =
     `ParentObjkey='${encodeURIComponent(p.ParentObjkey)}'` +
     `,ShowAll='${p.ShowAll}'` +
     `,OrderNo='${p.OrderNo}'` +
     `,LineNo=null,ReleaseNo=null,ReceiptNo=null,SequenceNo=null` +
-    `,ReceiptReferences=null,InvoicingAdviceIds=null` +
+    `,ReceiptReferences=${receiptRefsLiteral},InvoicingAdviceIds=null` +
     `,Supplier='${p.Supplier}'` +
     `,IsPostingProposal='${p.IsPostingProposal}'` +
     `,TaxInformation=null` +
@@ -213,7 +301,7 @@ export async function getMatchingLines(p: MatchingPipelineParams) {
     logger.info(
       {
         status,
-        headersPreview: JSON.parse(preview(headers)),
+        headersPreview: preview(headers),
         dataPreview: valueArray.length
           ? { count: valueArray.length, first: valueArray[0] }
           : { count: 0 },
@@ -222,10 +310,8 @@ export async function getMatchingLines(p: MatchingPipelineParams) {
     );
 
     if (!valueArray.length) {
-      const err: any = new Error(
-        "La factura no tiene líneas de OC para conciliar en IFS. La factura quedó en estado preliminar."
-      );
-      err.code = "NO_MATCHING_LINES";
+      const err: any = new Error("MatchingPipeLine - no devuelve nada");
+      err.code = "MATCHING_PIPELINE_EMPTY";
       err.status = status;
       err.data = data;
 
@@ -234,13 +320,13 @@ export async function getMatchingLines(p: MatchingPipelineParams) {
           status,
           message: "Sin líneas de OC para conciliar (MatchingPipeLine devolvió 0 registros).",
         },
-        "OC-MATCH ⚠ NO_MATCHING_LINES"
+        "OC-MATCH ⚠ MATCHING_PIPELINE_EMPTY"
       );
 
       throw err;
     }
 
-    return { status, data };
+    return { status, data, valueArray };
   } catch (err: any) {
     const rawData = err?.response?.data ?? err?.data;
     logger.error(
@@ -256,17 +342,21 @@ export async function getMatchingLines(p: MatchingPipelineParams) {
   }
 }
 
+// ─────────────────────────────────────────────────────────────
+// SetMatchedInfo
+// ─────────────────────────────────────────────────────────────
+
 export type SetMatchedInfoBody = {
   MatchingRecInfo: {
     ParentObjkey: string;
-    OrderNo: string;
-    LineNo: string;             // "1"
-    ReleaseNo: string;          // "1"
-    ReceiptNo: number;          // 1
-    PartNo: string;             // del GET anterior
-    MatchSource: "Receipt";     // fijo
-    ReceiptQty: number;         // 1
-    PriceQtyToMatch: number;    // 1
+    OrderNo: string;             // "1"
+    LineNo: string;              // "1"
+    ReleaseNo: string;           // "1"
+    ReceiptNo: number;           // 1
+    PartNo: string;              // del GET anterior
+    MatchSource: "Receipt";      // fijo
+    ReceiptQty: number;          // 1
+    PriceQtyToMatch: number;     // 1
     FbuyUnitPrice: number;
     FbuyUnitPriceInclTax: number;
     AdditionalCostAmount: number;
@@ -305,7 +395,10 @@ export async function setMatchedInfo(body: SetMatchedInfoBody) {
   try {
     const resp = await ifsHttp.post(url, body, { validateStatus: () => true });
     logger.info(
-      { status: resp.status, dataPreview: JSON.parse(preview(resp.data)) },
+      {
+        status: resp.status,
+        dataPreview: preview(resp.data),
+      },
       "OC-MATCH ◀ RESPONSE SetMatchedInfo"
     );
     return { status: resp.status, data: resp.data };
@@ -324,6 +417,10 @@ export async function setMatchedInfo(body: SetMatchedInfoBody) {
   }
 }
 
+// ─────────────────────────────────────────────────────────────
+// CreatePostingsForMatch
+// ─────────────────────────────────────────────────────────────
+
 export async function createPostingsForMatch(objkey: string) {
   const url = "/PostFromPurchaseOrderHandling.svc/CreatePostings";
   logger.info(
@@ -335,8 +432,8 @@ export async function createPostingsForMatch(objkey: string) {
     logger.info(
       {
         status,
-        headersPreview: JSON.parse(preview(headers)),
-        dataPreview: JSON.parse(preview(data)),
+        headersPreview: preview(headers),
+        dataPreview: preview(data),
       },
       "OC-MATCH ◀ RESPONSE CreatePostings"
     );

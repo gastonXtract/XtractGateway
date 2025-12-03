@@ -271,7 +271,16 @@ export function mapXtractToIFS(params: {
   const creator = 'MAN_SUPP_INVOICE_API';
   const userId = 'XTRACT';
 
-  const currRate = rate?.CurrRate ?? 1;
+  // ───────────────────────── CurrRate (nuevo requerimiento) ───────────────────
+  // 1) Si viene extras.tipo_de_cambio, usamos ese valor
+  // 2) Si no viene / es 0, usamos rate?.ParallelCurrRate ?? 0
+  const tipoCambioRaw = inv.extras?.tipo_de_cambio ?? null;
+  const currRateFromXtract = tipoCambioRaw ? toNumber(tipoCambioRaw) : 0;
+  const currRate =
+    currRateFromXtract > 0
+      ? currRateFromXtract
+      : (rate?.ParallelCurrRate ?? 0);
+
   const divFactor = rate?.DivFactor ?? 1;
 
   const authIdRaw =

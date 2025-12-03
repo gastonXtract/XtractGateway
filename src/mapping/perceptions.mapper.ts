@@ -79,6 +79,9 @@ export function mapKeyToTaxCode(key: string, ivaPct?: number): string {
   if (k === "percepciones_iibb_bs_as") return "PIB_BACOMPRAS";
   if (k === "percepciones_iibb_caba") return "PIB_CABACOMPRAS";
 
+  // NUEVO: percepcion_iibb_arba → también PIB_BACOMPRAS
+  if (k === "percepcion_iibb_arba") return "PIB_BACOMPRAS";
+
   // Percepción IVA específica: aceptamos prefijos tipo "percepcion_iva_*"
   if (normalizeSeparators(key).startsWith("percepcion_iva")) return "PERC_IVA3";
 
@@ -139,10 +142,22 @@ export function buildPerceptions(inv: XtractInvoice): PerceptionItem[] {
     const k = norm(t.key);
 
     const percIva = isPercepcionIva(t.key, t.label);
-    if (k.startsWith("percepciones_") || percIva) {
+
+    // NUEVO:
+    // - seguimos tomando "percepciones_*" como percepciones
+    // - además, tratamos cualquier "percepcion_iibb_*" (ej: percepcion_iibb_arba) como percepción IIBB
+    const isIibbPerception = k.startsWith("percepcion_iibb");
+
+    if (k.startsWith("percepciones_") || percIva || isIibbPerception) {
       const base = {
         key: percIva ? "percepcion_iva" : k,
-        label: t.label || (percIva ? "Percepción IVA" : k),
+        label:
+          t.label ||
+          (percIva
+            ? "Percepción IVA"
+            : isIibbPerception
+              ? "Percepción IIBB"
+              : k),
         amount: Math.abs(t.amount),
         kind: "percepcion" as const,
       };
@@ -155,9 +170,13 @@ export function buildPerceptions(inv: XtractInvoice): PerceptionItem[] {
     .filter((t) => {
       const kk = norm(t.key);
       const isPercIva = isPercepcionIva(t.key, t.label);
-      // Excluir IVA_* y percepciones (incluye Percepción IVA)
+      const isIibbPerception = kk.startsWith("percepcion_iibb");
+      // Excluir IVA_* y percepciones (incluye Percepción IVA + percepcion_iibb_*)
       return (
-        !kk.startsWith("iva_") && !kk.startsWith("percepciones_") && !isPercIva
+        !kk.startsWith("iva_") &&
+        !kk.startsWith("percepciones_") &&
+        !isPercIva &&
+        !isIibbPerception
       );
     })
     .reduce((acc, t) => acc + t.amount, 0);
