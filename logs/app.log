@@ -1,171 +1,171 @@
-[2025-12-02 18:17:49.125] INFO: HTTP server listening on http://localhost:3000
-[2025-12-02 18:17:57.342] INFO: Xtract: factura CON OC detectada
-    invoiceId: 11582041
-    orden_de_compra: "152353"
-[2025-12-02 18:17:57.540] INFO: Xtract: factura CON OC detectada
-    invoiceId: 11582041
-    orden_de_compra: "152353"
-[2025-12-02 18:17:57.540] INFO: Xtract: factura CON OC detectada
-    invoiceId: 11582041
-    orden_de_compra: "152353"
-[2025-12-02 18:17:58.482] INFO: IFS PO lookup - response status
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/Reference_PurchaseOrderMcLov(OrderNo='152353')"
-    oc: "152353"
+[2025-12-04 15:58:39.843] INFO: HTTP server listening on http://localhost:3000
+[2025-12-04 15:58:51.596] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11571467
+    orden_de_compra: "152896"
+[2025-12-04 15:58:51.808] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11571467
+    orden_de_compra: "152896"
+[2025-12-04 15:58:51.809] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11571467
+    orden_de_compra: "152896"
+[2025-12-04 15:58:52.567] INFO: IFS PO lookup - response status
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/Reference_PurchaseOrderMcLov(OrderNo='152896')"
+    oc: "152896"
     status: 200
-[2025-12-02 18:17:58.482] INFO: IFS: Reference_PurchaseOrderMcLov result
-    invoiceId: 11582041
-    ocNormalized: "152353"
+[2025-12-04 15:58:52.567] INFO: IFS: Reference_PurchaseOrderMcLov result
+    invoiceId: 11571467
+    ocNormalized: "152896"
     poRef: {
       "@odata.context": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#IfsApp.ManualSupplierInvoiceAssistantHandling.PurchaseOrderMcLov",
       "luname": "PurchaseOrder",
-      "keyref": "ORDER_NO=152353^",
-      "OrderNo": "152353",
-      "Company": "LNM",
-      "Contract": "NMSTF",
-      "VendorNo": "545",
-      "VendorName": "DI GILIO HERMANOS E HIJOS SA",
-      "WantedReceiptDate": "2025-06-13",
+      "keyref": "ORDER_NO=152896^",
+      "OrderNo": "152896",
+      "Company": "LSM",
+      "Contract": "SMMER",
+      "VendorNo": "302",
+      "VendorName": "BLUECAR S.A.",
+      "WantedReceiptDate": "2025-06-21",
       "BuyerCode": "KMARTINEZ",
-      "CurrencyCode": "USD",
+      "CurrencyCode": "ARS",
       "DeliveryTerms": "FOB",
       "ShipViaCode": "TT",
       "PayTermId": "60",
-      "TextId$": "49572270E70B431C8B80F1EA4A2ABD05",
+      "TextId$": "677A13C973AC4974BC68210BDF775899",
       "ProjectId": null,
       "Objstate": "Closed"
     }
-[2025-12-02 18:18:06.118] INFO: IFS Currency Rate – valores aplicados
-    rateCompany: "LNM"
-    rateCurrency: "USD"
+[2025-12-04 15:59:00.119] INFO: IFS Currency Rate – valores aplicados
+    rateCompany: "LSM"
+    rateCurrency: "ARS"
     rateCurr: 1
     rateDiv: 1
-    rateParallel: 1600
-[2025-12-02 18:18:06.358] INFO: IFS Recipient – obtenido desde OC
+    rateParallel: 0.0074
+[2025-12-04 15:59:00.364] INFO: IFS Recipient – obtenido desde OC
     source: "SupplierAnalysis (OC)"
-    company: "LNM"
-    identity: "545"
+    company: "LSM"
+    identity: "302"
     invoiceRecipient: "MRAMON"
     payTermId: "60"
-[2025-12-02 18:18:06.361] INFO: DEBUG – NCF_REFERENCE override en submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
+[2025-12-04 15:59:00.366] INFO: DEBUG – NCF_REFERENCE override en submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
     step: "NCF_OVERRIDE"
-    invoiceId: 11582041
+    invoiceId: 11571467
     hasOC: true
-    ocNormForNcf: "152353"
-    remito: "-1-187775"
-    vendorNoForNcf: "545"
-    finalNcfReference: "152353 - -1-187775 - 545"
-[2025-12-02 18:18:06.361] INFO: SUBMIT – STEP P1A - Header listo
+    ocNormForNcf: "152896"
+    remito: "0044-00046486"
+    vendorNoForNcf: "302"
+    finalNcfReference: "152896 - 0044-00046486 - 302"
+[2025-12-04 15:59:00.367] INFO: SUBMIT – STEP P1A - Header listo
     step: "P1A"
-    company: "LNM"
-    identityFromHeader: "545"
+    company: "LSM"
+    identityFromHeader: "302"
     identityForLookup: ""
     aux4Raw: "FAP"
     aux4Norm: "FAP"
     isCompInt: false
     hasOC: true
-    ocNormalized: "152353"
+    ocNormalized: "152896"
     headerPreview: {
-      "Company": "LNM",
-      "Identity": "545",
-      "InvoiceNo": "0003-00103452",
+      "Company": "LSM",
+      "Identity": "302",
+      "InvoiceNo": "00019-00094347",
       "SeriesId": "FAP",
       "InvoiceRecipient": "MRAMON",
       "PayTermId": "60",
-      "InvActualNetCurrAmt": 269.12,
-      "InvVatCurrAmt": 57.6,
-      "InvGrossCurrAmt": 326.71,
-      "Currency": "USD",
-      "ParallelCurrRate": 1600,
+      "InvActualNetCurrAmt": 83544.24,
+      "InvVatCurrAmt": 18881,
+      "InvGrossCurrAmt": 101088.53,
+      "Currency": "ARS",
+      "ParallelCurrRate": 0.0074,
       "ParallelDivFactor": 1,
-      "PoRefNumber": "152353",
-      "NcfReference": "152353 - -1-187775 - 545"
+      "PoRefNumber": "152896",
+      "NcfReference": "152896 - 0044-00046486 - 302"
     }
-[2025-12-02 18:18:06.542] INFO: IdentityInvoiceInfoSet – respuesta
-    url: "/TaxWithholdingReportingHandling.svc/IdentityInvoiceInfoSet?$filter=Company%20eq%20%27LNM%27%20and%20Identity%20eq%20%27545%27%20and%20cast(PartyType,Edm.String)%20eq%20%27SUPPLIER%27"
+[2025-12-04 15:59:00.550] INFO: IdentityInvoiceInfoSet – respuesta
+    url: "/TaxWithholdingReportingHandling.svc/IdentityInvoiceInfoSet?$filter=Company%20eq%20%27LSM%27%20and%20Identity%20eq%20%27302%27%20and%20cast(PartyType,Edm.String)%20eq%20%27SUPPLIER%27"
     status: 200
     dataPreview: {
       "length": 1
     }
-[2025-12-02 18:18:06.542] INFO: IdentityInvoiceInfoSet – ReportAndWithhold obtenido
-    company: "LNM"
-    identity: "545"
+[2025-12-04 15:59:00.550] INFO: IdentityInvoiceInfoSet – ReportAndWithhold obtenido
+    company: "LSM"
+    identity: "302"
     reportAndWithhold: "ReportIncomeWithholdTax"
-[2025-12-02 18:18:06.542] INFO: SUBMIT – ReportAndWithhold evaluado (blocked / no blocked)
-    company: "LNM"
-    identity: "545"
+[2025-12-04 15:59:00.550] INFO: SUBMIT – ReportAndWithhold evaluado (blocked / no blocked)
+    company: "LSM"
+    identity: "302"
     isWithholdBlocked: false
-[2025-12-02 18:18:06.542] INFO: IFS POST header - REQUEST
+[2025-12-04 15:59:00.550] INFO: IFS POST header - REQUEST
     url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet"
     headers: {
       "Content-Type": "application/json"
     }
     headerPreview: {
-      "Company": "LNM",
-      "Identity": "545",
-      "InvoiceNo": "0003-00103452",
+      "Company": "LSM",
+      "Identity": "302",
+      "InvoiceNo": "00019-00094347",
       "SeriesId": "FAP",
       "InvoiceRecipient": "MRAMON",
       "PayTermId": "60",
-      "InvActualNetCurrAmt": 269.12,
-      "InvVatCurrAmt": 57.6,
-      "Currency": "USD"
+      "InvActualNetCurrAmt": 83544.24,
+      "InvVatCurrAmt": 18881,
+      "Currency": "ARS"
     }
-[2025-12-02 18:18:06.767] INFO: SUBMIT – STEP P1B - POST header OK
+[2025-12-04 15:59:00.760] INFO: SUBMIT – STEP P1B - POST header OK
     postStatus: 201
-    objkey: "81A98B7D3C724CCF8524862095985F74"
-[2025-12-02 18:18:06.767] INFO: IFS PATCH header - REQUEST
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='81A98B7D3C724CCF8524862095985F74')"
+    objkey: "27A2A295AD4D4B9B8C35DB968309A3B4"
+[2025-12-04 15:59:00.760] INFO: IFS PATCH header - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='27A2A295AD4D4B9B8C35DB968309A3B4')"
     headers: {
       "Content-Type": "application/json",
       "If-Match": "*"
     }
-    objkey: "81A98B7D3C724CCF8524862095985F74"
+    objkey: "27A2A295AD4D4B9B8C35DB968309A3B4"
     headerPreview: {
-      "Company": "LNM",
-      "Identity": "545",
-      "InvoiceNo": "0003-00103452",
+      "Company": "LSM",
+      "Identity": "302",
+      "InvoiceNo": "00019-00094347",
       "SeriesId": "FAP",
       "InvoiceRecipient": "MRAMON",
       "PayTermId": "60",
-      "InvActualNetCurrAmt": 269.12,
-      "InvVatCurrAmt": 57.6,
-      "Currency": "USD"
+      "InvActualNetCurrAmt": 83544.24,
+      "InvVatCurrAmt": 18881,
+      "Currency": "ARS"
     }
-[2025-12-02 18:18:06.980] INFO: SUBMIT – STEP P1C - PATCH header OK
+[2025-12-04 15:59:00.977] INFO: SUBMIT – STEP P1C - PATCH header OK
     patchStatus: 200
-    objkey: "81A98B7D3C724CCF8524862095985F74"
-[2025-12-02 18:18:07.195] INFO: SUBMIT – STEP P2A - Línea base OK
-    objkey: "81A98B7D3C724CCF8524862095985F74"
+    objkey: "27A2A295AD4D4B9B8C35DB968309A3B4"
+[2025-12-04 15:59:01.187] INFO: SUBMIT – STEP P2A - Línea base OK
+    objkey: "27A2A295AD4D4B9B8C35DB968309A3B4"
     lineStatus: 201
-    lineObjkey: "2CA76CCB44E74BABA582AEECCF18BC83"
+    lineObjkey: "CF8BD30BB6D949978B91C94DE9F64344"
     vatCodeForLine: "IVA_CF21"
     vatPctForLine: 21
-    vatAmountForLine: 56.52
-    netForLine: 269.12
+    vatAmountForLine: 17544.29
+    netForLine: 83544.24
     isCompInt: false
     withholdBlocked: false
-[2025-12-02 18:18:07.195] INFO: IFS SourceLines - POST (crear)
+[2025-12-04 15:59:01.188] INFO: IFS SourceLines - POST (crear)
     url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines"
     payload: {
       "CalcBase": "NET_BASE",
       "PackageName": "MAN_SUPP_INVOICE_API",
-      "SourceObjkey": "2CA76CCB44E74BABA582AEECCF18BC83"
+      "SourceObjkey": "CF8BD30BB6D949978B91C94DE9F64344"
     }
-[2025-12-02 18:18:07.407] INFO: IFS SourceLines - creado
+[2025-12-04 15:59:01.396] INFO: IFS SourceLines - creado
     status: 201
-    Objkey: "77E9843E67E6449DB8428DA9ADF74BCE"
-[2025-12-02 18:18:07.407] INFO: IFS SourceLines - POST TaxItem
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='77E9843E67E6449DB8428DA9ADF74BCE')/TaxItems"
+    Objkey: "C5CF12D6D21041659CA716A1E45AAB5D"
+[2025-12-04 15:59:01.397] INFO: IFS SourceLines - POST TaxItem
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='C5CF12D6D21041659CA716A1E45AAB5D')/TaxItems"
     taxItemPayload: {
-      "ParentObjkey": "77E9843E67E6449DB8428DA9ADF74BCE",
+      "ParentObjkey": "C5CF12D6D21041659CA716A1E45AAB5D",
       "TaxPercentageEditable": true,
       "TaxCurrAmountEditable": true,
       "TaxBaseCurrAmountEditable": true,
       "NonDedTaxCurrAmtEditable": true,
       "TotalTaxCurrAmountEditable": true,
       "Transferred": false,
-      "Company": "LNM",
-      "TransactionCompany": "LNM",
+      "Company": "LSM",
+      "TransactionCompany": "LSM",
       "SourceRef2": "*",
       "SourceRef3": "*",
       "SourceRef4": "*",
@@ -174,31 +174,31 @@
       "TaxType": "Tax",
       "TaxPercentage": 0,
       "DeductiblePercentage": 0,
-      "TaxCurrAmount": 1.08,
-      "TaxDomAmount": 1.08,
+      "TaxCurrAmount": 1336.71,
+      "TaxDomAmount": 1336.71,
       "TaxBaseCurrAmount": 0,
       "TaxBaseDomAmount": 0,
       "TaxBaseParallelAmount": 0,
       "NonDedTaxCurrAmount": 0,
-      "NonDedTaxDomAmount": 1.08,
+      "NonDedTaxDomAmount": 0,
       "NonDedTaxParallelAmount": 0,
-      "TotalTaxCurrAmount": 1.08,
-      "TotalTaxDomAmount": 1.08
+      "TotalTaxCurrAmount": 1336.71,
+      "TotalTaxDomAmount": 1336.71
     }
-[2025-12-02 18:18:07.613] INFO: IFS SourceLines - TaxItem OK
+[2025-12-04 15:59:01.744] INFO: IFS SourceLines - TaxItem OK
     status: 201
-[2025-12-02 18:18:07.614] INFO: IFS SourceLines - POST TaxItem
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='77E9843E67E6449DB8428DA9ADF74BCE')/TaxItems"
+[2025-12-04 15:59:01.744] INFO: IFS SourceLines - POST TaxItem
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='C5CF12D6D21041659CA716A1E45AAB5D')/TaxItems"
     taxItemPayload: {
-      "ParentObjkey": "77E9843E67E6449DB8428DA9ADF74BCE",
+      "ParentObjkey": "C5CF12D6D21041659CA716A1E45AAB5D",
       "TaxPercentageEditable": true,
       "TaxCurrAmountEditable": true,
       "TaxBaseCurrAmountEditable": true,
       "NonDedTaxCurrAmtEditable": true,
       "TotalTaxCurrAmountEditable": true,
       "Transferred": false,
-      "Company": "LNM",
-      "TransactionCompany": "LNM",
+      "Company": "LSM",
+      "TransactionCompany": "LSM",
       "SourceRef2": "*",
       "SourceRef3": "*",
       "SourceRef4": "*",
@@ -207,73 +207,409 @@
       "TaxType": "Tax",
       "TaxPercentage": 21,
       "DeductiblePercentage": 100,
-      "TaxCurrAmount": 56.52,
-      "TaxDomAmount": 56.52,
+      "TaxCurrAmount": 17544.29,
+      "TaxDomAmount": 17544.29,
       "TaxParallelAmount": 0,
-      "TaxBaseCurrAmount": 269.12,
-      "TaxBaseDomAmount": 269.12,
+      "TaxBaseCurrAmount": 83544.24,
+      "TaxBaseDomAmount": 83544.24,
       "TaxBaseParallelAmount": 0,
       "NonDedTaxCurrAmount": 0,
       "NonDedTaxDomAmount": 0,
       "NonDedTaxParallelAmount": 0,
-      "TotalTaxCurrAmount": 56.52,
-      "TotalTaxDomAmount": 56.52,
+      "TotalTaxCurrAmount": 17544.29,
+      "TotalTaxDomAmount": 17544.29,
       "TotalTaxParallelAmount": 0
     }
-[2025-12-02 18:18:07.812] INFO: IFS SourceLines - TaxItem OK
+[2025-12-04 15:59:01.992] INFO: IFS SourceLines - TaxItem OK
     status: 201
-[2025-12-02 18:18:07.812] INFO: IFS SourceLines - SaveToSrcTaxItemTable
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='77E9843E67E6449DB8428DA9ADF74BCE')/IfsApp.ManualSupplierInvoiceAssistantHandling.SourceLineVirtual.SaveToSrcTaxItemTable"
-[2025-12-02 18:18:08.070] INFO: IFS SourceLines - saved
+[2025-12-04 15:59:01.992] INFO: IFS SourceLines - SaveToSrcTaxItemTable
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='C5CF12D6D21041659CA716A1E45AAB5D')/IfsApp.ManualSupplierInvoiceAssistantHandling.SourceLineVirtual.SaveToSrcTaxItemTable"
+[2025-12-04 15:59:02.294] INFO: IFS SourceLines - saved
     status: 200
     data: {
       "@odata.context": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#IfsApp.ManualSupplierInvoiceAssistantHandling.RtnInfoAfterSaveStructure",
       "TaxLimitApplied": null
     }
-[2025-12-02 18:18:08.070] INFO: SUBMIT – STEP P2C - Percepciones guardadas
-    srcLineObjkey: "77E9843E67E6449DB8428DA9ADF74BCE"
+[2025-12-04 15:59:02.294] INFO: SUBMIT – STEP P2C - Percepciones guardadas
+    srcLineObjkey: "C5CF12D6D21041659CA716A1E45AAB5D"
     count: 2
-[2025-12-02 18:18:08.071] INFO: IFS FinishInvoice - REQUEST
+[2025-12-04 15:59:02.294] INFO: IFS FinishInvoice - REQUEST
     url: "/ManualSupplierInvoiceAssistantHandling.svc/FinishInvoice"
     headers: {
       "Accept": "application/json;odata.metadata=full;IEEE754Compatible=true",
       "Content-Type": "application/json;IEEE754Compatible=true"
     }
     body: {
-      "Objkey": "81A98B7D3C724CCF8524862095985F74",
-      "Identity": "545",
+      "Objkey": "27A2A295AD4D4B9B8C35DB968309A3B4",
+      "Identity": "302",
       "UpdateHeader": false,
       "IsZeroInv": false
     }
-[2025-12-02 18:18:08.662] INFO: IFS FinishInvoice - RESPONSE OK
+[2025-12-04 15:59:02.710] INFO: IFS FinishInvoice - RESPONSE OK
     status: 200
     data: {
       "@odata.context": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#Edm.Decimal",
-      "value": "323601"
+      "value": "323641"
     }
-    objkey: "81A98B7D3C724CCF8524862095985F74"
-[2025-12-02 18:18:08.662] INFO: SUBMIT-OC – STEP F1 - Finish OK (InvoiceId)
+    objkey: "27A2A295AD4D4B9B8C35DB968309A3B4"
+[2025-12-04 15:59:02.710] INFO: SUBMIT-OC – STEP F1 - Finish OK (InvoiceId)
     finishStatus: 200
-    invoiceIdValue: "323601"
-[2025-12-02 18:18:08.986] INFO: ReceiptInfoSet – respuesta
-    url: "/ReceiptHandling.svc/ReceiptInfoSet?$filter=CSupRefNo%20eq%20'-1-187775'"
+    invoiceIdValue: "323641"
+[2025-12-04 15:59:03.013] INFO: ReceiptInfoSet – respuesta
+    url: "/ReceiptHandling.svc/ReceiptInfoSet?$filter=CSupRefNo%20eq%20'044-046486'"
     status: 200
     dataPreview: {
-      "length": 0
+      "length": 1,
+      "first": {
+        "@odata.etag": "W/\"Vy8iQUFBYk9aQUFnQUFLaStRQUFCOjIwMjUwNjEzMTI0OTM4Ig==\"",
+        "luname": "ReceiptInfo",
+        "keyref": "RECEIPT_SEQUENCE=457985^",
+        "Objstate": "Received",
+        "Objgrants": null,
+        "ReceiptSequence": 457985,
+        "SourceRef1": "152896",
+        "SourceRef2": "1",
+        "SourceRef3": "1",
+        "SourceRef4": null,
+        "SourceRefType": "PurchaseOrder",
+        "ReceiptNo": 1,
+        "ReceiptReference": "LSM-0000006057",
+        "Contract": "SMMER",
+        "SourcePartNo": "0GN21034016N",
+        "Description": "DESTELLADOR 4 FICHAS 24V P/O-4     388 544 77 32     9047 vdo d09771",
+        "NoteText": null,
+        "ConvFactor": 1,
+        "InvUnitMeas": "pcs",
+        "SourceUnitMeas": "pcs",
+        "SourceQtyArrived": 26,
+        "InvQtyArrived": 26,
+        "CatchQtyArrived": null,
+        "SourceQtyInspected": 0,
+        "SourceQtyToInspect": 0,
+        "ArrivalDate": "2025-06-13T12:49:25Z",
+        "DeliveryDate": "2025-06-13T00:00:00Z",
+        "ApprovedDate": "2025-06-13T12:49:38Z",
+        "Receiver": "MSISLO",
+        "Sender": "302",
+        "SenderType": "Supplier",
+        "QcCode": null,
+        "NoOfInspections": 0,
+        "ReceiveCase": "Receive into Arrival",
+        "NoteId": 15235624,
+        "PrintedArrivalFlag": false,
+        "PrintedReturnFlag": false,
+        "AirwayBillNo": null,
+        "InventoryPart": true,
+        "CSupRefNo": "044-046486",
+        "Ownership": "Company Owned",
+        "Owner": null,
+        "OwnerName": null,
+        "ProjectId": null,
+        "ActivitySequence": 0,
+        "SenderName": "BLUECAR S.A.",
+        "InspectionCode": null,
+        "PrintedReturnFlagDb": false,
+        "PrintedArrivalFlagDb": false,
+        "DocumentText": false,
+        "PendingSupplierShipments": false,
+        "ConfigurationId": "*",
+        "Configurable": "NotConfigured",
+        "SourceRefTypeDb": "PURCHASE_ORDER",
+        "ScrappedQty": 0,
+        "ScrappedCreditQty": 0,
+        "ReturnedQty": 0,
+        "SourceQtyToReturn": 0,
+        "DispatchAdviceExistDb": false,
+        "ArrivalQaLinesExist": 0,
+        "QtyTransportAvailable": 26,
+        "ReceiptInPlace": "FALSE",
+        "DemandCodeDb": "IO",
+        "AnalysisExist": false,
+        "ExpLicenseConnectIds": null,
+        "ControlPlanExist": 0,
+        "ConnectedControlPlanNo": null,
+        "CheckEnableCancel": true,
+        "ErrorInvoiceQty": 0,
+        "DemandOrderNo": null,
+        "DemandOrderRef2": null,
+        "DemandOrderRef3": null,
+        "DemandOrderRef4": null,
+        "InvQtyInStore": 26,
+        "MrbCaseExists": false,
+        "Cf_Almacen_Detalle": "RECEPCION",
+        "Cf_Def_Location": "MERLO-C1-2-15",
+        "Cf_Nro_Provision": null
+      }
     }
-[2025-12-02 18:18:08.987] ERROR: SUBMIT – ERROR
-    invoiceId: 11582041
-    objkey: "81A98B7D3C724CCF8524862095985F74"
-    errMsg: "ReceiptInfoSet - no devuelve el campo ReceiptReference"
-    errCode: "RECEIPT_REFERENCE_NOT_FOUND"
-[2025-12-02 18:18:09.978] INFO: XTRACT PUT - RESPONSE
-    invoiceId: 11582041
+[2025-12-04 15:59:03.013] INFO: ReceiptInfoSet – ReceiptReference obtenido
+    remito: "0044-00046486"
+    receiptReference: "LSM-0000006057"
+    rows: 1
+[2025-12-04 15:59:03.013] INFO: OC-MATCH – Datos para MatchingPipeLine (OC + remito + ReceiptReference)
+    company: "LSM"
+    oc: "152896"
+    remito: "0044-00046486"
+    receiptReference: "LSM-0000006057"
+[2025-12-04 15:59:03.013] INFO: OC-MATCH ▶ REQUEST SendDataToPurchase
+    url: "/ManualSupplierInvoiceHandling.svc/SendDataToPurchase"
+    bodyPreview: {
+      "Company": "LSM",
+      "InvoiceId": 323641,
+      "CurrencyRate": 1,
+      "DivFactor": 1,
+      "NetCurrAmount": 83544.24,
+      "ItemId": 1,
+      "ProposalExist": "FALSE"
+    }
+[2025-12-04 15:59:03.256] INFO: OC-MATCH ◀ RESPONSE SendDataToPurchase
+    status: 200
+    headersPreview: "{\"server\":\"nginx/1.20.0\",\"date\":\"Thu, 04 Dec 2025 15:59:03 GMT\",\"content-type\":\"application/json;odata.metadata=minimal\",\"transfer-encoding\":\"chunked\",\"connection\":\"keep-alive\",\"strict-transport-security\":\"max-age=63072000; includeSubDomains, max-age=63072000; includeSubDomains\",\"x-frame-options\":\"SAMEORIGIN\",\"x-content-type-options\":\"nosniff\",\"referrer-policy\":\"same-origin, same-origin\",\"odata-version\":\"4.0\",\"x-ifs-request-id\":\"03017ad2-debd-40ba-92f4-42e9333d95dd\",\"content-security-policy\":\"default-src 'self' style-src 'self' 'unsafe-inline';\",\"x-oracle-dms-rid\":\"0:1\",\"x-oracle-dms-ecid\":\"00jcvYkw5A_Fw0zzFI03Nz0V4gE1jeYxk0001vg0077ky\",\"content-language\":\"en-US\",\"x-xss-protection\":\"1; mode=block\",\"set-cookie\":[\"JSESSIONID=OOPqFqJSpZLh2FRREjmsU5U9oXoQRKI4h1ZP-kPWEA6iajeULyuS!-368475243; path=/; HttpOnly\",\"_WL_AUTHCOOKIE_JSESSIONID=5DwiEsjWF4yWlsecknM8; path=/; secure; HttpOnly\"],\"vary\":\"Accept-Encoding\"}"
+    dataPreview: "{\"@odata.context\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceHandling.svc/$metadata#IfsApp.ManualSupplierInvoiceHandling.SendDataToPurchStructure\",\"InvCurrencyRate\":1,\"ConvFactor\":1,\"MatchedAmount\":0,\"MatchedNonDeductTaxAmount\":0,\"NetCurrAmount\":83544.24}"
+[2025-12-04 15:59:03.256] INFO: OC-MATCH ▶ REQUEST MatchingHeader
+    url: "/PostFromPurchaseOrderHandling.svc/MatchingHeader"
+    bodyPreview: {
+      "UpdatePurchasePrice": false,
+      "Supplier": "302",
+      "InvoiceNo": "00019-00094347",
+      "Currency": "ARS",
+      "InvoiceAmount": 83544.24,
+      "NonDeductibleTaxAmount": 0,
+      "NonDedTaxDomAmt": 0,
+      "OrderNumbers": "152896",
+      "AccCompany": "LSM",
+      "IsPostingProposal": "FALSE",
+      "SupplierCorrespond": "ONLY_MATCH_CORRESPONDING",
+      "CompanyCorrespond": "ONLY_MATCH_COMP_CORRESPOND",
+      "InvoiceId": 323641,
+      "SeriesId": "FAP",
+      "InvoiceCurrencyRate": 1,
+      "ConversionFactor": 1,
+      "OrgInvoiceCurrencyRate": 1,
+      "OrgConversionFactor": 1,
+      "VoucherDate": "2025-06-30",
+      "PreMatchedAmount": 0,
+      "RowCount": 1,
+      "ItemId": 1
+    }
+[2025-12-04 15:59:03.453] INFO: OC-MATCH ◀ RESPONSE MatchingHeader
+    status: 201
+    headersPreview: "{\"server\":\"nginx/1.20.0\",\"date\":\"Thu, 04 Dec 2025 15:59:03 GMT\",\"content-type\":\"application/json;odata.metadata=minimal\",\"transfer-encoding\":\"chunked\",\"connection\":\"keep-alive\",\"strict-transport-security\":\"max-age=63072000; includeSubDomains, max-age=63072000; includeSubDomains\",\"x-frame-options\":\"SAMEORIGIN\",\"x-content-type-options\":\"nosniff\",\"referrer-policy\":\"same-origin, same-origin\",\"location\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/PostFromPurchaseOrderHandling.svc/MatchingHeader(Objkey='653B8D86F90C414BBCE7B11ADE8CFBCA')\",\"odata-version\":\"4.0\",\"content-language\":\"en-US\",\"content-security-policy\":\"default-src 'self' style-src 'self' 'unsafe-inline';\",\"odata-entityid\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/PostFromPurchaseOrderHandling.svc/MatchingHeader(Objkey='653B8D86F90C414BBCE7B11ADE8CFBCA')\",\"set-cookie\":[\"JSESSIONID=6sjqFqMtEyO5aV0xaxZpJQkFMh2-dOQJdxLLiXxQKJrQzCotraMR!-368475243; path=/; HttpOnly\",\"_WL_AUTHCOOKIE_JSESSIONID=RyqwaKfsF49uYN2agYF3; path=/; secure; HttpOnly\"],\"x-oracle-dms-ecid\":\"00jcvYkwu^4Fw0zzFI03Nz0V4gE1jeYxk0001vg0077kz\",\"x-ifs-request-id\":\"fe084533-03cc-48d9-a2e7-c773c001733e\",\"x-xss-protection\":\"1; mode=block\",\"x-oracle-dms-rid\":\"0:1\",\"vary\":\"Accept-Encoding\",\"etag\":\"W/\\"NjUzQjhEODZGOTBDNDE0QkJDRTdCMTFBREU4Q0ZCQ0E=\\"\"}"
+    dataPreview: "{\"@odata.context\":\"https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/PostFromPurchaseOrderHandling.svc/$metadata#MatchingHeader/$entity\",\"@odata.etag\":\"W/\\"Vy8iNjUzQjhEODZGOTBDNDE0QkJDRTdCMTFBREU4Q0ZCQ0Ei\\"\",\"luname\":\"MatchingHeaderVirtual\",\"keyref\":\"653B8D86F90C414BBCE7B11ADE8CFBCA\",\"Objkey\":\"653B8D86F90C414BBCE7B11ADE8CFBCA\",\"ParentObjkey\":null,\"Objmodified\":\"2025-12-04\",\"ObjCreatedBy\":\"XTRACT\",\"UpdatePurchasePrice\":false,\"Grouped\":false,\"Supplier\":\"302\",\"InvoiceNo\":\"00019-00094347\",\"Currency\":\"ARS\",\"NetAmount\":83544.24,\"InvoiceAmount\":83544.24,\"NonDeductibleTaxAmount\":0,\"NonDedTaxDomAmt\":0,\"CurrencyRounding\":2,\"OrderNumbers\":\"152896\",\"ReceiptReferences\":null,\"InvoicingAdviceIds\":null,\"AccCompany\":\"LSM\",\"SequenceNo\":null,\"IsPostingProposal\":\"FALSE\",\"SupplierCorrespond\":\"ONLY_MATCH_CORRESPONDING\",\"CompanyCorrespond\":\"ONLY_MATCH_COMP_CORRESPOND\",\"PartNo\":null,\"InvoiceId\":323641,\"SeriesId\":\"FAP\",\"InvoiceCurrencyRate\":1,\"ConversionFactor\":1,\"OrgInvoiceCurrencyRate\":1,\"OrgConversionFactor\":1,\"VoucherDate\":\"2025-06-30\",\"PreMatchedNonDeductTaxAmt\":null,\"PreMatchedAmount\":0,\"RowCount\":1,\"TaxInformation\":\"!TAX_INFORMATION\n$TAX_ITEM_ID=-1\n$TAX_CALC_STRUCTURE_ID=\n$TAX_CALC_STRUCTURE_ITEM_ID=\n$TAX_CODE=PIB_BACOMPRAS\n$TAX_PERCENTAGE=0\n$TAX_TYPE_DB=TAX\n$TAX_TYPE=Tax\n$TOTAL_TAX_CURR_AMOUNT=1336.71\n$TOTAL_TAX_DOM_AMOUNT=1336.71\n$TOTAL_TAX_PARALLEL_AMOUNT=0\n$TAX_CURR_AMOUNT=1336.71\n$TAX_DOM_AMOUNT=1336.71\n$TAX_PARALLEL_AMOUNT=0\n$TAX_BASE_CURR_AMOUNT=0\n$TAX_BASE_DOM_AMOUNT=0\n$TAX_BASE_PARALLEL_AMOUNT=0\n$NON_DED_TAX_CURR_AMOUNT=0\n$NON_DED_TAX_DOM_AMOUNT=0\n$NON_DED_TAX_PARALLEL_AMOUNT=0\n$TAX_CODE_DOM_AMOUNT_LIMIT=0\n$TAX_LIMIT_CURR_AMOUNT=1336.71\n$TRANSFERRED=FALSE\n$DEDUCTIBLE_PERCENTAGE=100\n$TAX_ITEM_ID=-1\n$TAX_CALC_STRUCTURE_ID=\n$TAX_CALC_STRUCTURE_ITEM_ID=\n$TAX_CODE=IVA_CF21\n$TAX_PERCENTAGE=21\n$TAX_TYPE_DB=TAX\n$TAX_TYPE=Tax\n$TOTAL_TAX_CURR_AMOUNT=17544.29\n$TOTAL_TAX_DOM_AMOUNT=17544.29\n$TOTAL_TAX_PARALLEL_AMOUNT=0\n$TAX_CURR_AMOU …(+562 chars)"
+[2025-12-04 15:59:03.454] INFO: OC-MATCH ▶ REQUEST MatchingPipeLine
+    urlPreview: "/PostFromPurchaseOrderHandling.svc/MatchingPipeLine(ParentObjkey='653B8D86F90C414BBCE7B11ADE8CFBCA',ShowAll='FALSE',OrderNo='152896',LineNo=null,ReleaseNo=null,ReceiptNo=null,SequenceNo=null,ReceiptReferences='LSM-0000006057',InvoicingAdviceIds=null,Supplier='302',IsPostingProposal='FALSE',TaxInformation=null,Currency='ARS',InvoiceCurrencyRate=1,ConversionFactor=1,VoucherDate=2025-06-30,CurrencyRounding=2,NetAmount=83544.24,NonDeductibleTaxAmount=0,NonDedTaxDomAmt=0,InvoiceId=323641,PartNo=null,CompanyCorrespond='ONLY_MATCH_COMP_CORRESPOND',SupplierCorrespond='ONLY_MATCH_CORRESPONDING',AccCompany='LSM',RowCount=1)?$select=AdditionalCostAmount,AdditionalCostInclTax,AlreadyMatched,ChargeType,Company,Discount,FbuyUnitPrice,FbuyUnitPriceInclTax,InvNonDedTaxAmt,InvNonDedTaxDomAmt,InvoicedNetAmount,InvoicedNetAmountInclTax,InvoicingAdviceId,LineNo,MatchSourceDb,MilestoneStageId,NetInvPriceCurr,OrderNo,ParentObjkey,PartNo,PoPrice,PoQty,PrQty,PriceQtyToMatch,PriceUnitMeas,ProjectTransactionSeq,ReceiptNo,ReceiptQty,ReceiptReference,ReleaseNo,SequenceNo,Contract,InventoryPart,PreAccountingId,Match,CurrencyConvRate,Grouped,InvoicingSupplier,MatchSource,NonDeductTaxAmount,PoAdditionalCostAmoun …(+truncated)"
+[2025-12-04 15:59:03.738] INFO: OC-MATCH ◀ RESPONSE MatchingPipeLine
+    status: 200
+    headersPreview: "{\"server\":\"nginx/1.20.0\",\"date\":\"Thu, 04 Dec 2025 15:59:03 GMT\",\"content-type\":\"application/json;odata.metadata=minimal\",\"transfer-encoding\":\"chunked\",\"connection\":\"keep-alive\",\"strict-transport-security\":\"max-age=63072000; includeSubDomains, max-age=63072000; includeSubDomains\",\"x-frame-options\":\"SAMEORIGIN\",\"x-content-type-options\":\"nosniff\",\"referrer-policy\":\"same-origin, same-origin\",\"odata-version\":\"4.0\",\"x-ifs-request-id\":\"a67ddf90-518a-4033-8f9e-58724dfceb6f\",\"content-security-policy\":\"default-src 'self' style-src 'self' 'unsafe-inline';\",\"x-oracle-dms-rid\":\"0:1\",\"x-oracle-dms-ecid\":\"00jcvYkxjxuFw0zzFI03Nz0V4gE1jeYxk0001vg0077l0\",\"content-language\":\"en-US\",\"x-xss-protection\":\"1; mode=block\",\"set-cookie\":[\"JSESSIONID=QfPqFqQIP2i2HLy1fUIsOGZ5HFW_18rnXcYD7yewjxXhWMGHFgRF!-368475243; path=/; HttpOnly\",\"_WL_AUTHCOOKIE_JSESSIONID=bN4g0Tsyvb7QlsG.i0U8; path=/; secure; HttpOnly\"],\"vary\":\"Accept-Encoding\"}"
+    dataPreview: {
+      "count": 1,
+      "first": {
+        "luname": "PurchaseReceipt",
+        "keyref": "LINE_NO=1^ORDER_NO=152896^RECEIPT_NO=1^RELEASE_NO=1^",
+        "ParentObjkey": "653B8D86F90C414BBCE7B11ADE8CFBCA",
+        "Match": false,
+        "OrderNo": "152896",
+        "MatchSource": "Receipt",
+        "MatchSourceDb": "RECEIPT",
+        "AlreadyMatched": false,
+        "ReceiptReference": "LSM-0000006057",
+        "PartNo": "0GN21034016N",
+        "Description": "DESTELLADOR 4 FICHAS 24V P/O-4     388 544 77 32     9047 vdo d09771",
+        "VendorPartNo": null,
+        "VendorPartDescription": null,
+        "InvoicingSupplier": "302",
+        "ReceiptQty": 26,
+        "ChargeType": null,
+        "PriceQtyToMatch": 26,
+        "MilestoneStageId": null,
+        "FbuyUnitPrice": 3213.2403,
+        "FbuyUnitPriceInclTax": 3213.2403,
+        "Discount": 0,
+        "TaxAmount": 17544.29,
+        "AdditionalCostAmount": 0,
+        "AdditionalCostInclTax": 0,
+        "PoAdditionalCostAmount": 0,
+        "NetInvPriceCurr": 3213.2403,
+        "PriceUnitMeas": "pcs",
+        "PriceConvFactor": 1,
+        "QtyArrived": 26,
+        "QtyInvoiced": 0,
+        "BuyUnitMeas": "pcs",
+        "Contract": "SMMER",
+        "ReceiptNo": 1,
+        "LineNo": "1",
+        "ReleaseNo": "1",
+        "SequenceNo": null,
+        "InventoryPart": true,
+        "PreAccountingId": 19033859,
+        "PrePosting": false,
+        "RequisitionNo": "99303",
+        "ReqLine": "31",
+        "ReqRelease": "1",
+        "DemandCode": "InventOrder",
+        "DemandOrderNo": null,
+        "Company": "LSM",
+        "ProjectTransactionSeq": null,
+        "InvoicingAdviceId": null,
+        "NonDeductTaxAmount": 0,
+        "InvoicedNetAmount": 83544.25,
+        "InvoicedNetAmountInclTax": 83544.25,
+        "InvNonDedTaxAmt": 0,
+        "InvNonDedTaxDomAmt": 0,
+        "PoPrice": 3213.2403,
+        "PoDiscount": 0,
+        "PoQty": 26,
+        "CurrencyConvRate": 1,
+        "PrQty": 26,
+        "Grouped": "FALSE",
+        "InvoicingSupplierRef": {
+          "@odata.id": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/PostFromPurchaseOrderHandling.svc/MatchingLinesSet(OrderNo='152896',LineNo='1',ReleaseNo='1',ReceiptNo=1)/InvoicingSupplierRef",
+          "luname": "SUPPLIER",
+          "keyref": "SUPPLIER_ID=302^",
+          "Objgrants": null,
+          "SupplierId": "302",
+          "Name": "BLUECAR S.A."
+        }
+      }
+    }
+[2025-12-04 15:59:03.739] INFO: OC-MATCH ▶ REQUEST SetMatchedInfo
+    url: "/PostFromPurchaseOrderHandling.svc/SetMatchedInfo"
+    bodyPreview: {
+      "MatchingRecInfo": {
+        "ParentObjkey": "653B8D86F90C414BBCE7B11ADE8CFBCA",
+        "OrderNo": "152896",
+        "LineNo": "1",
+        "ReleaseNo": "1",
+        "ReceiptNo": 1,
+        "PartNo": "0GN21034016N",
+        "MatchSource": "Receipt",
+        "ReceiptQty": 26,
+        "PriceQtyToMatch": 26,
+        "FbuyUnitPrice": 3213.2403,
+        "FbuyUnitPriceInclTax": 3213.2403,
+        "AdditionalCostAmount": 0,
+        "AdditionalCostInclTax": 0,
+        "InvoicedNetAmount": 83544.25,
+        "InvoicedNetAmountInclTax": 83544.25,
+        "InvNonDedTaxAmt": 0,
+        "InvNonDedTaxDomAmt": 0,
+        "NonDeductTaxAmount": 0,
+        "Discount": 0,
+        "NetInvPriceCurr": 3213.2403,
+        "TaxAmount": 17544.29,
+        "PriceConvFactor": 1,
+        "PoQty": 26,
+        "PrQty": 26,
+        "PoPrice": 3213.2403,
+        "PoAdditionalCostAmount": 0,
+        "PoDiscount": 0,
+        "Company": "LSM",
+        "InvoicingSupplier": "302",
+        "AlreadyMatched": false,
+        "Match": true,
+        "PriceUnitMeas": "pcs",
+        "CurrencyConvRate": 1,
+        "Grouped": "FALSE"
+      },
+      "AddModifyRecords": "TRUE"
+    }
+[2025-12-04 15:59:04.014] INFO: OC-MATCH ◀ RESPONSE SetMatchedInfo
+    status: 204
+    dataPreview: "\"\""
+[2025-12-04 15:59:04.014] INFO: OC-MATCH ▶ REQUEST CreatePostings
+    url: "/PostFromPurchaseOrderHandling.svc/CreatePostings"
+    bodyPreview: {
+      "Objkey": "653B8D86F90C414BBCE7B11ADE8CFBCA"
+    }
+[2025-12-04 15:59:04.351] INFO: OC-MATCH ◀ RESPONSE CreatePostings
+    status: 204
+    headersPreview: "{\"server\":\"nginx/1.20.0\",\"date\":\"Thu, 04 Dec 2025 15:59:04 GMT\",\"connection\":\"keep-alive\",\"strict-transport-security\":\"max-age=63072000; includeSubDomains, max-age=63072000; includeSubDomains\",\"x-frame-options\":\"SAMEORIGIN\",\"x-content-type-options\":\"nosniff\",\"referrer-policy\":\"same-origin, same-origin\",\"odata-version\":\"4.0\",\"x-ifs-request-id\":\"50a3bdb3-ec8a-4b28-85fd-38bb7ae8a6e8\",\"content-security-policy\":\"default-src 'self' style-src 'self' 'unsafe-inline';\",\"x-oracle-dms-rid\":\"0:1\",\"x-oracle-dms-ecid\":\"00jcvYkzpUuFw0zzFI03Nz0V4gE1jeYxk0001vg0077l2\",\"content-language\":\"en-US\",\"x-xss-protection\":\"1; mode=block\",\"set-cookie\":[\"JSESSIONID=qyHqFqYqovu-ETWXOPmMWLSkmwbnaJk4wfaU7LrROP_ubqOkgrPI!-368475243; path=/; HttpOnly\",\"_WL_AUTHCOOKIE_JSESSIONID=lkJt6bfIwbZG4jv0wkvP; path=/; secure; HttpOnly\"]}"
+    dataPreview: "\"\""
+[2025-12-04 15:59:04.351] INFO: OC-MATCH – Flujo de matching por OC finalizado
+    parentObjkey: "653B8D86F90C414BBCE7B11ADE8CFBCA"
+    matchedCount: 1
+    postingsStatus: 204
+    oc: "152896"
+    remito: "0044-00046486"
+    receiptReference: "LSM-0000006057"
+[2025-12-04 15:59:04.351] INFO: SUBMIT-OC – STEP M - Matching flow OK
+    ocResult: {
+      "parentObjkey": "653B8D86F90C414BBCE7B11ADE8CFBCA",
+      "matched": 1,
+      "postingsStatus": 204
+    }
+[2025-12-04 15:59:04.351] INFO: Xtract file_url - REQUEST
+    url: "https://api.xtract.app/api/v1/invoices/11571467/file_url"
+[2025-12-04 15:59:04.883] INFO: Xtract file_url - RESPONSE
+    status: 200
+    dataPreview: {
+      "hasUrl": true,
+      "filename": "2025-06-30__30707924906__00094347__47ffb2d-7P4SztJynu4G7A.pdf"
+    }
+[2025-12-04 15:59:04.883] INFO: IFS CreateAndConnect - REQUEST
+    url: "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/DocumentHome.svc/CreateAndConnect"
+    bodyPreview: {
+      "LuName": "ManSuppInvoice",
+      "KeyRef": "COMPANY=LSM^INVOICE_ID=323641^",
+      "DocClass": "INVOICE",
+      "DocNo": null,
+      "DocSheet": null,
+      "DocRev": null,
+      "DocTitle": "2025-06-30__30707924906__00094347__47ffb2d-7P4SztJynu4G7A.pdf",
+      "FormatSize": null,
+      "CreateFileRef": "TRUE"
+    }
+[2025-12-04 15:59:06.335] INFO: IFS CreateAndConnect - RESPONSE
+    status: 200
+    data: {
+      "@odata.context": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/DocumentHome.svc/$metadata#IfsApp.DocumentHome.DocKeysStruct",
+      "ContextDocClass": "INVOICE",
+      "ContextDocNo": "1353201",
+      "ContextDocSheet": "1",
+      "ContextDocRev": "A1"
+    }
+[2025-12-04 15:59:07.769] INFO: IFS FileData PATCH - REQUEST
+    url: "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/DocumentRevisionHandling.svc/DocIssueSet(DocClass='INVOICE',DocNo='1353201',DocSheet='1',DocRev='A1')/EdmFileRefArray(DocClass='INVOICE',DocNo='1353201',DocSheet='1',DocRev='A1',DocType='ORIGINAL',FileNo=1)/FileData"
+    docClass: "INVOICE"
+    docNo: "1353201"
+    docSheet: "1"
+    docRev: "A1"
+    filename: "2025-06-30__30707924906__00094347__47ffb2d-7P4SztJynu4G7A.pdf"
+[2025-12-04 15:59:08.511] INFO: IFS FileData PATCH - RESPONSE
+    status: 204
+[2025-12-04 15:59:08.511] INFO: SUBMIT-OC – STEP PDF - FileData PATCH OK
+    ContextDocClass: "INVOICE"
+    ContextDocNo: "1353201"
+    ContextDocSheet: "1"
+    ContextDocRev: "A1"
+[2025-12-04 15:59:08.745] INFO: CHECK_BALANCE_FOR_POST – response
+    company: "LSM"
+    invoiceId: 323641
+    grossCurrAmount: 101088.53
+    netCurrAmount: 83544.24
+    status: 200
+    data: {
+      "@odata.context": "https://metropol.ifsar.com.ar:47050/int/ifsapplications/projection/v1/ManualSupplierInvoiceHandling.svc/$metadata#Edm.Boolean",
+      "value": false
+    }
+[2025-12-04 15:59:08.745] WARN: SUBMIT-OC – CheckBalanceForPost devolvió FALSE, se corta antes de CONTAB
+    invoiceId: 11571467
+    invoiceIdValue: "323641"
+    company: "LSM"
+    grossForCheckOC: 101088.53
+    netForCheckOC: 83544.24
+[2025-12-04 15:59:08.745] ERROR: SUBMIT – ERROR
+    invoiceId: 11571467
+    objkey: "27A2A295AD4D4B9B8C35DB968309A3B4"
+    errMsg: "Factura mal balanceada - con saldo - estado preliminar"
+    errCode: "UNBALANCED_INVOICE"
+[2025-12-04 15:59:09.522] INFO: XTRACT PUT - RESPONSE
+    invoiceId: 11571467
     putStatus: 200
     baseURL: "https://private-anon-64fd10d015-xtractapi.apiary-proxy.com/api/v1"
     attempt: 1
     putDataPreview: {
       "status": "ok"
     }
-[2025-12-02 18:18:09.978] ERROR: BATCH SUBMIT - ERROR
-    invoiceId: 11582041
-    err: "ReceiptInfoSet - no devuelve el campo ReceiptReference"
+[2025-12-04 15:59:09.522] ERROR: BATCH SUBMIT - ERROR
+    invoiceId: 11571467
+    err: "Factura mal balanceada - con saldo - estado preliminar"

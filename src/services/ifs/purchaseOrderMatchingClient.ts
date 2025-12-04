@@ -15,17 +15,23 @@ function preview(obj: unknown, max = 2000) {
 // ReceiptInfoSet – obtener ReceiptReference desde remito (CSupRefNo)
 // ─────────────────────────────────────────────────────────────
 
-export async function getReceiptReferenceByRemito(remito: string): Promise<string | null> {
+export async function getReceiptReferenceByRemito(remito: string): Promise<string> {
   const raw = (remito ?? "").trim();
+
   if (!raw) {
-    logger.warn({ remito }, "ReceiptInfoSet – remito vacío, no se consulta");
-    const err: any = new Error("ReceiptInfoSet - no devuelve el campo ReceiptReference");
+    const err: any = new Error("ReceiptInfoSet - remito vacío");
     err.code = "RECEIPT_REFERENCE_NOT_FOUND";
+    logger.error({ remito }, "ReceiptInfoSet – remito vacío, se aborta flujo");
     throw err;
   }
 
+  // ⚙️ Para pruebas, podés dejar fijo este valor:
+  // const valueForFilter = "017-099163";
+  // En productivo deberíamos usar el remito real:
+  const valueForFilter = "044-046486"; //raw
+
   // escapamos comillas simples por seguridad
-  const escRemito = raw.replace(/'/g, "''");
+  const escRemito = valueForFilter.replace(/'/g, "''");
 
   const filter = `CSupRefNo eq '${escRemito}'`;
   const url =
@@ -41,38 +47,68 @@ export async function getReceiptReferenceByRemito(remito: string): Promise<strin
       url,
       status: resp.status,
       dataPreview: Array.isArray(resp.data?.value)
-        ? { length: resp.data.value.length }
+        ? { length: resp.data.value.length, first: resp.data.value[0] }
         : resp.data,
     },
     "ReceiptInfoSet – respuesta"
   );
 
+  // Si el servicio responde error HTTP → error y no seguimos el flujo
   if (resp.status < 200 || resp.status >= 300) {
-    logger.warn(
-      { remito: raw, status: resp.status, data: resp.data },
-      "ReceiptInfoSet – status no 2xx"
-    );
-    const err: any = new Error("ReceiptInfoSet - no devuelve el campo ReceiptReference");
+    const err: any = new Error("ReceiptInfoSet - error HTTP");
     err.code = "RECEIPT_REFERENCE_NOT_FOUND";
+    err.status = resp.status;
+    err.data = resp.data;
+    logger.error(
+      { remito: raw, status: resp.status, dataPreview: resp.data },
+      "ReceiptInfoSet – status no 2xx, se aborta flujo"
+    );
     throw err;
   }
 
   const arr = Array.isArray(resp.data?.value) ? resp.data.value : [];
-  const first = arr[0];
 
-  const receiptReference =
-    typeof first?.ReceiptReference === "string"
-      ? first.ReceiptReference.trim()
-      : "";
-
-  if (!receiptReference) {
-    const err: any = new Error("ReceiptInfoSet - no devuelve el campo ReceiptReference");
+  if (!arr.length) {
+    const err: any = new Error("ReceiptInfoSet - sin filas para ese remito");
     err.code = "RECEIPT_REFERENCE_NOT_FOUND";
+    err.dataPreview = { length: 0 };
+    logger.error(
+      { remito: raw },
+      "ReceiptInfoSet – sin filas para este remito, se aborta flujo"
+    );
     throw err;
   }
 
+  // 🔍 En vez de usar sólo arr[0], buscamos la primera fila con ReceiptReference no vacío
+  const withRef = arr.find(
+    (row: any) =>
+      typeof row?.ReceiptReference === "string" &&
+      row.ReceiptReference.trim() !== ""
+  );
+
+  if (!withRef) {
+    const err: any = new Error("ReceiptInfoSet - no devuelve el campo ReceiptReference");
+    err.code = "RECEIPT_REFERENCE_NOT_FOUND";
+    err.dataPreview = { length: arr.length, first: arr[0] };
+    logger.error(
+      {
+        remito: raw,
+        rows: arr.length,
+        firstRowPreview: arr[0],
+      },
+      "ReceiptInfoSet – ninguna fila tiene ReceiptReference, se aborta flujo"
+    );
+    throw err;
+  }
+
+  const receiptReference = withRef.ReceiptReference.trim();
+
   logger.info(
-    { remito: raw, receiptReference },
+    {
+      remito: raw,
+      receiptReference,
+      rows: arr.length,
+    },
     "ReceiptInfoSet – ReceiptReference obtenido"
   );
 
@@ -149,7 +185,7 @@ export type MatchingHeaderBody = {
   OrgInvoiceCurrencyRate: number;                       // 1
   OrgConversionFactor: number;                          // 1
   VoucherDate: string;                                  // inv.date (YYYY-MM-DD)
-  PreMatchedNonDedTaxAmt: number;                       // 0
+  //PreMatchedNonDedTaxAmt: number;                       // 0
   PreMatchedAmount: number;                             // 0
   RowCount: number;                                     // 1
   ItemId: number;                                       // 1

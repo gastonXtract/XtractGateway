@@ -79,8 +79,8 @@ export function mapKeyToTaxCode(key: string, ivaPct?: number): string {
   if (k === "percepciones_iibb_bs_as") return "PIB_BACOMPRAS";
   if (k === "percepciones_iibb_caba") return "PIB_CABACOMPRAS";
 
-  // NUEVO: percepcion_iibb_arba → también PIB_BACOMPRAS
-  if (k === "percepcion_iibb_arba") return "PIB_BACOMPRAS";
+  // 🔁 AJUSTE: percepcion_iibb_arba funciona igual que percepciones_iibb_caba
+  if (k === "percepcion_iibb_arba") return "PIB_CABACOMPRAS";
 
   // Percepción IVA específica: aceptamos prefijos tipo "percepcion_iva_*"
   if (normalizeSeparators(key).startsWith("percepcion_iva")) return "PERC_IVA3";
@@ -143,9 +143,8 @@ export function buildPerceptions(inv: XtractInvoice): PerceptionItem[] {
 
     const percIva = isPercepcionIva(t.key, t.label);
 
-    // NUEVO:
-    // - seguimos tomando "percepciones_*" como percepciones
-    // - además, tratamos cualquier "percepcion_iibb_*" (ej: percepcion_iibb_arba) como percepción IIBB
+    // seguimos tomando "percepciones_*" como percepciones
+    // y cualquier "percepcion_iibb_*" (ej: percepcion_iibb_arba) como percepción IIBB
     const isIibbPerception = k.startsWith("percepcion_iibb");
 
     if (k.startsWith("percepciones_") || percIva || isIibbPerception) {
@@ -275,7 +274,7 @@ export function buildRequiredTaxItemPayload(args: {
     TaxParallelAmount = 0;
 
     NonDedTaxCurrAmount = 0;
-    NonDedTaxDomAmount = amount;
+    NonDedTaxDomAmount = 0;
   } else if (isVat21 || isVat27 || isVat105) {
     TotalTaxCurrAmount = amount;
     TotalTaxDomAmount = amount;
