@@ -1631,13 +1631,13 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
     } else if (err?.code === "UNBALANCED_INVOICE") {
       msg = "Factura mal balanceada - con saldo";
     } else if (err?.code === "BALANCE_DIFF_OUT_OF_TOLERANCE") {
-      msg = "Diferencia de balanceo supera la tolerancia – factura en preliminar";
+      msg = "Diferencia de balanceo supera la tolerancia";
     } else if (err?.code === "BALANCE_NO_POSTINGS") {
       msg = "No se encontraron postings para balancear la factura";
     } else if (err?.code === "ROUNDING_POSTING_FAILED") {
       msg = "Error al generar línea de redondeo";
     } else if (err?.code === "BALANCE_COMPANY_INFO_NOT_FOUND") {
-      msg = "No se pudo obtener configuración de tolerancia para la compañía – factura en preliminar";
+      msg = "No se pudo obtener configuración de tolerancia para la compañía";
     } else {
       // base
       msg = extractIfsError(err);
