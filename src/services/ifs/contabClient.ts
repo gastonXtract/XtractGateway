@@ -58,7 +58,7 @@ export async function contabilizarInvoice(
   });
 
   if (resp.status < 200 || resp.status >= 300) {
-    const err: any = new Error(`IFS PostInvoices failed: ${resp.status}`);
+    const err: any = new Error(`IFS PostInvoices failed El grupo de la factura esta cerrado en IFS: ${resp.status}`);
     err.status = resp.status;
     err.data = resp.data;
     throw err;

@@ -1,3 +1,4 @@
+// src/services/ifs/accountingPostingsClient.ts
 import { ifsHttp } from '../../config/http.js';
 import { logger } from '../../utils/logger.js';
 
@@ -5,17 +6,33 @@ type PostingBody = Record<string, any>;
 
 type SendPostingParams = {
   objkey: string;
-  postingJson: PostingBody;       // línea base (única)
-  extraLines?: PostingBody[];     // NO usar para este flujo (vacío)
+  postingJson: PostingBody;
+  extraLines?: PostingBody[];
+
+  /**
+   * Modo de envío:
+   * - 'VIRTUAL' (default): ManualSupplierInvoiceAssistantHandling.svc
+   * - 'FINAL':   ManualSupplierInvoiceHandling.svc
+   */
+  mode?: 'VIRTUAL' | 'FINAL';
+
+  /** Requeridos si mode === 'FINAL' */
+  company?: string;
+  invoiceId?: number;
+
+  /**
+   * Si se pasa un motivo de cancelación, NO se enviará el batch a IFS.
+   * Se loguea explícitamente y se devuelve { ok: false, cancelled: true }.
+   */
+  cancelReason?: string;
 };
 
-// Boundary FIJO solicitado
+// Boundary fijo solicitado
 const FIXED_BOUNDARY = '84fbdd18-d876-4693-ad12-05110eba1544';
 
-/**
- * Construye una parte application/http con Content-Id y request HTTP embebido.
- * Respeta los CRLF (\r\n) requeridos por OData Batch.
- */
+// ----------------------------------------------------------------------------
+// Construcción de partes HTTP dentro del multipart OData Batch
+// ----------------------------------------------------------------------------
 function buildHttpPart(
   contentId: number,
   requestLine: string,
@@ -41,11 +58,11 @@ function buildHttpPart(
   ].join('\r\n');
 }
 
-/** Heurística simple para validar que el batch fue OK. */
+// ----------------------------------------------------------------------------
+/** Heurística para evaluar batch OK */
 function evaluateBatchOk(respBody: unknown): { ok: boolean; details: string } {
   try {
     const s = typeof respBody === 'string' ? respBody : JSON.stringify(respBody ?? '');
-    // Debe haber una creación (201 Created) del PostingsArray (al menos una)
     const createdMatches = s.match(/HTTP\/1\.1\s+201\s+Created/gi) || [];
     const noContents = (s.match(/HTTP\/1\.1\s+204\s+No\s+Content/gi) || []).length;
 
@@ -58,11 +75,58 @@ function evaluateBatchOk(respBody: unknown): { ok: boolean; details: string } {
   }
 }
 
+// ----------------------------------------------------------------------------
+// ENVÍO PRINCIPAL
+// ----------------------------------------------------------------------------
 export async function sendAccountingPostingsMultipart(params: SendPostingParams) {
-  const { objkey, postingJson, extraLines = [] } = params;
+  const {
+    objkey,
+    postingJson,
+    extraLines = [],
+    mode = 'VIRTUAL',
+    company,
+    invoiceId,
+    cancelReason,
+  } = params;
 
-  // Part 1: SaveCheckOk { Init: true }
+  const useFinal = mode === 'FINAL';
+
+  // ------------------------------------------------------------
+  // CANCELACIÓN PREVIA AL ENVÍO
+  // ------------------------------------------------------------
+  if (cancelReason) {
+    logger.warn(
+      {
+        objkey,
+        reason: cancelReason,
+        cancelled: true,
+        postingJson,
+        extraCount: extraLines.length,
+      },
+      'IFS postings CANCELLED before sending batch'
+    );
+
+    return {
+      ok: false,
+      cancelled: true,
+      reason: cancelReason,
+      message: `El batch no se envió a IFS porque el flujo fue cancelado: ${cancelReason}`,
+    };
+  }
+
+  // Validación para modo FINAL
+  if (useFinal && (!company || invoiceId === undefined || invoiceId === null)) {
+    throw new Error(
+      'sendAccountingPostingsMultipart (mode=FINAL) requiere company e invoiceId definidos'
+    );
+  }
+
+  // ------------------------------------------------------------
+  // CONSTRUCCIÓN DEL MULTIPART
+  // ------------------------------------------------------------
   let contentId = 1;
+
+  // Part 1: SaveCheckOk Init: true
   const part1 = buildHttpPart(
     contentId++,
     `POST SaveCheckOk HTTP/1.1`,
@@ -73,24 +137,29 @@ export async function sendAccountingPostingsMultipart(params: SendPostingParams)
     { Init: true }
   );
 
-  // Part 2..N: Postings array (base + extras)
-  // ⚠️ Para este flujo, 'extraLines' debe venir vacío → solo 1 línea
+  // Línea base + extras
   const allLines: PostingBody[] = [postingJson, ...extraLines];
 
-  const postingParts = allLines.map((line) =>
-    buildHttpPart(
+  const postingParts = allLines.map((line) => {
+    const requestLine = useFinal
+      ? `POST ManSuppInvoiceSet(Company='${encodeURIComponent(
+          company!
+        )}',InvoiceId=${invoiceId})/ManSuppInvoicePostingsArray HTTP/1.1`
+      : `POST ManSuppInvoiceVirtualSet(Objkey='${objkey}')/ManSuppInvoicePostingsArray HTTP/1.1`;
+
+    return buildHttpPart(
       contentId++,
-      `POST ManSuppInvoiceVirtualSet(Objkey='${objkey}')/ManSuppInvoicePostingsArray HTTP/1.1`,
+      requestLine,
       {
         Accept: 'application/json;odata.metadata=full;',
         'Content-Type': 'application/json;IEEE754Compatible=true',
         'X-IFS-Accept-Warnings': 'false',
       },
       line
-    )
-  );
+    );
+  });
 
-  // Última Part: SaveCheckOk { Init: false }
+  // Último SaveCheckOk { Init: false }
   const partEnd = buildHttpPart(
     contentId++,
     `POST SaveCheckOk HTTP/1.1`,
@@ -103,16 +172,18 @@ export async function sendAccountingPostingsMultipart(params: SendPostingParams)
 
   const closing = `--${FIXED_BOUNDARY}--`;
 
-  // Cuerpo final multipart (sin changeset)
   const body = [part1, ...postingParts, partEnd, closing, ''].join('\r\n');
 
-  const url = `/ManualSupplierInvoiceAssistantHandling.svc/$batch`;
+  const url = useFinal
+    ? `/ManualSupplierInvoiceHandling.svc/$batch`
+    : `/ManualSupplierInvoiceAssistantHandling.svc/$batch`;
+
   const headers = {
     Accept: 'application/json;odata.metadata=full;',
     'Content-Type': `multipart/mixed;boundary=${FIXED_BOUNDARY}`,
   };
 
-  // Logs detallados del request
+  // Logs del request
   logger.info(
     {
       url,
@@ -122,19 +193,24 @@ export async function sendAccountingPostingsMultipart(params: SendPostingParams)
       extraCount: extraLines.length,
       fixedBoundary: FIXED_BOUNDARY,
       bodyLength: body.length,
+      mode,
+      companyForFinal: company,
+      invoiceIdForFinal: invoiceId,
     },
     'IFS $batch postings - REQUEST'
   );
 
-  // Dump crudo (útil para comparar 1:1 con Postman)
   console.log('====== IFS BATCH RAW REQUEST BEGIN ======');
   console.log(`POST ${url}`);
-  console.log(`Headers:`, headers);
+  console.log('Headers:', headers);
   console.log('---- BODY BEGIN ----');
   console.log(body);
   console.log('---- BODY END ----');
   console.log('====== IFS BATCH RAW REQUEST END ======');
 
+  // ------------------------------------------------------------
+  // REAL ENVÍO A IFS
+  // ------------------------------------------------------------
   try {
     const resp = await ifsHttp.post(url, body, { headers });
 
@@ -166,11 +242,15 @@ export async function sendAccountingPostingsMultipart(params: SendPostingParams)
     );
 
     const detailed = new Error(
-      `IFS $batch postings failed: status=${status}, body=${JSON.stringify(data)}`
+      `IFS $batch postings failed: status=${status}, body=${JSON.stringify(
+        data
+      )} — Si el flujo fue cancelado antes del envío, esto es una CANCELACIÓN y no un error de IFS.`
     ) as any;
+
     detailed.status = status;
     detailed.data = data;
     detailed.sentBody = body;
+
     throw detailed;
   }
 }

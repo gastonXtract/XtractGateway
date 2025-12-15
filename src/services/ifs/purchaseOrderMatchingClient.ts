@@ -1,4 +1,3 @@
-// src/services/ifs/purchaseOrderMatchingClient.ts
 import { ifsHttp } from "../../config/http.js";
 import { logger } from "../../utils/logger.js";
 
@@ -19,7 +18,7 @@ export async function getReceiptReferenceByRemito(remito: string): Promise<strin
   const raw = (remito ?? "").trim();
 
   if (!raw) {
-    const err: any = new Error("ReceiptInfoSet - remito vacío");
+    const err: any = new Error("Error en el remito de la factura");
     err.code = "RECEIPT_REFERENCE_NOT_FOUND";
     logger.error({ remito }, "ReceiptInfoSet – remito vacío, se aborta flujo");
     throw err;
@@ -28,7 +27,7 @@ export async function getReceiptReferenceByRemito(remito: string): Promise<strin
   // ⚙️ Para pruebas, podés dejar fijo este valor:
   // const valueForFilter = "017-099163";
   // En productivo deberíamos usar el remito real:
-  const valueForFilter = "044-046486"; //raw
+  const valueForFilter = raw
 
   // escapamos comillas simples por seguridad
   const escRemito = valueForFilter.replace(/'/g, "''");
@@ -55,7 +54,7 @@ export async function getReceiptReferenceByRemito(remito: string): Promise<strin
 
   // Si el servicio responde error HTTP → error y no seguimos el flujo
   if (resp.status < 200 || resp.status >= 300) {
-    const err: any = new Error("ReceiptInfoSet - error HTTP");
+    const err: any = new Error("Error en el remito de la factura");
     err.code = "RECEIPT_REFERENCE_NOT_FOUND";
     err.status = resp.status;
     err.data = resp.data;
@@ -69,7 +68,7 @@ export async function getReceiptReferenceByRemito(remito: string): Promise<strin
   const arr = Array.isArray(resp.data?.value) ? resp.data.value : [];
 
   if (!arr.length) {
-    const err: any = new Error("ReceiptInfoSet - sin filas para ese remito");
+    const err: any = new Error("Error en el remito de la factura");
     err.code = "RECEIPT_REFERENCE_NOT_FOUND";
     err.dataPreview = { length: 0 };
     logger.error(
@@ -79,7 +78,7 @@ export async function getReceiptReferenceByRemito(remito: string): Promise<strin
     throw err;
   }
 
-  // 🔍 En vez de usar sólo arr[0], buscamos la primera fila con ReceiptReference no vacío
+  // 🔍 Buscar la primera fila con ReceiptReference no vacío
   const withRef = arr.find(
     (row: any) =>
       typeof row?.ReceiptReference === "string" &&
@@ -87,7 +86,7 @@ export async function getReceiptReferenceByRemito(remito: string): Promise<strin
   );
 
   if (!withRef) {
-    const err: any = new Error("ReceiptInfoSet - no devuelve el campo ReceiptReference");
+    const err: any = new Error("Error en el remito de la factura");
     err.code = "RECEIPT_REFERENCE_NOT_FOUND";
     err.dataPreview = { length: arr.length, first: arr[0] };
     logger.error(
@@ -185,7 +184,6 @@ export type MatchingHeaderBody = {
   OrgInvoiceCurrencyRate: number;                       // 1
   OrgConversionFactor: number;                          // 1
   VoucherDate: string;                                  // inv.date (YYYY-MM-DD)
-  //PreMatchedNonDedTaxAmt: number;                       // 0
   PreMatchedAmount: number;                             // 0
   RowCount: number;                                     // 1
   ItemId: number;                                       // 1
@@ -207,7 +205,6 @@ export async function createMatchingHeader(body: MatchingHeaderBody) {
       validateStatus: () => true,
     });
 
-    // 🚫 IMPORTANTE: no parsear el preview, porque puede venir truncado
     logger.info(
       {
         status,
@@ -270,12 +267,11 @@ export type MatchingPipelineParams = {
   SupplierCorrespond: "ONLY_MATCH_CORRESPONDING";
   RowCount: number;                 // 1
 
-  // Campos null/fijos en la URL:
   LineNo?: null;
   ReleaseNo?: null;
   ReceiptNo?: null;
   SequenceNo?: null;
-  ReceiptReferences?: string | null;  // AHORA admite el ReceiptReference
+  ReceiptReferences?: string | null;
   InvoicingAdviceIds?: null;
   PartNo?: null;
 };
@@ -346,7 +342,7 @@ export async function getMatchingLines(p: MatchingPipelineParams) {
     );
 
     if (!valueArray.length) {
-      const err: any = new Error("MatchingPipeLine - no devuelve nada");
+      const err: any = new Error("No tiene OC para conciliar en IFS");
       err.code = "MATCHING_PIPELINE_EMPTY";
       err.status = status;
       err.data = data;
@@ -354,7 +350,7 @@ export async function getMatchingLines(p: MatchingPipelineParams) {
       logger.warn(
         {
           status,
-          message: "Sin líneas de OC para conciliar (MatchingPipeLine devolvió 0 registros).",
+          message: "No tiene OC para conciliar en IFS",
         },
         "OC-MATCH ⚠ MATCHING_PIPELINE_EMPTY"
       );
@@ -385,14 +381,14 @@ export async function getMatchingLines(p: MatchingPipelineParams) {
 export type SetMatchedInfoBody = {
   MatchingRecInfo: {
     ParentObjkey: string;
-    OrderNo: string;             // "1"
-    LineNo: string;              // "1"
-    ReleaseNo: string;           // "1"
-    ReceiptNo: number;           // 1
-    PartNo: string;              // del GET anterior
-    MatchSource: "Receipt";      // fijo
-    ReceiptQty: number;          // 1
-    PriceQtyToMatch: number;     // 1
+    OrderNo: string;
+    LineNo: string;
+    ReleaseNo: string;
+    ReceiptNo: number;
+    PartNo: string;
+    MatchSource: "Receipt";
+    ReceiptQty: number;
+    PriceQtyToMatch: number;
     FbuyUnitPrice: number;
     FbuyUnitPriceInclTax: number;
     AdditionalCostAmount: number;
@@ -405,19 +401,19 @@ export type SetMatchedInfoBody = {
     Discount: number;
     NetInvPriceCurr: number;
     TaxAmount: number;
-    PriceConvFactor: number;   // 1
+    PriceConvFactor: number;
     PoQty: number;
     PrQty: number;
     PoPrice: number;
     PoAdditionalCostAmount: number;
     PoDiscount: number;
     Company: string;
-    InvoicingSupplier: string; // Identity
-    AlreadyMatched: boolean;   // false
-    Match: boolean;            // true
-    PriceUnitMeas: "pcs";      // fijo
-    CurrencyConvRate: number;  // 1
-    Grouped: "FALSE";          // fijo
+    InvoicingSupplier: string;
+    AlreadyMatched: boolean;
+    Match: boolean;
+    PriceUnitMeas: "pcs";
+    CurrencyConvRate: number;
+    Grouped: "FALSE";
   };
   AddModifyRecords: "TRUE" | "FALSE";
 };
