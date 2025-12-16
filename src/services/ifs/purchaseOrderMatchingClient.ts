@@ -18,7 +18,7 @@ export async function getReceiptReferenceByRemito(remito: string): Promise<strin
   const raw = (remito ?? "").trim();
 
   if (!raw) {
-    const err: any = new Error("Error en el remito de la factura");
+    const err: any = new Error("No coincide Remito");
     err.code = "RECEIPT_REFERENCE_NOT_FOUND";
     logger.error({ remito }, "ReceiptInfoSet – remito vacío, se aborta flujo");
     throw err;

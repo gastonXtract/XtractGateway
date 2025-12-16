@@ -641,7 +641,7 @@ async function applyBalanceFlowNoPO(params: {
   );
 
   if (Math.abs(diffForCompare) > tolerance) {
-    const msg = `[BALANCE] Diferencia (${diffForCompare}) supera tolerancia (${tolerance}) para moneda ${invCurr}`;
+    const msg = `Coincide Remito, No coincide $ y si  Q [BALANCE] Diferencia (${diffForCompare}) supera tolerancia (${tolerance}) para moneda ${invCurr}`;
     const err: any = new Error(msg);
     err.code = "BALANCE_DIFF_OUT_OF_TOLERANCE";
     throw err;
@@ -1311,7 +1311,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
       const okOC = contabResOC.status >= 200 && contabResOC.status < 300;
 
       if (okOC) {
-        const successMsg = `Contabilizada en IFS (OC) – InvoiceId=${invoiceIdValue}`;
+        const successMsg = `Coincide precio, cantidad y remito, Contabilizada en IFS (OC) – InvoiceId=${invoiceIdValue}`;
         const statusCode = await putXtract(input.invoiceId, {
           accounted: "completed",
           message: successMsg,
@@ -1360,34 +1360,78 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
       okDetails: string;
     }> = [];
 
-    if (productsArr.length > 0) {
-      // 🔁 Una llamada a sendAccountingPostingsMultipart por cada info contable (producto)
-      for (let idx = 0; idx < productsArr.length; idx++) {
-        const prod = productsArr[idx];
-        const amountNum = toNumber(prod?.amount ?? prod?.unit_amount ?? 0);
+    // ✅ CAMBIO: si falla la creación de info contable → mandar a Xtract "falta de información contable"
+    //            Lo hacemos seteando un code controlado y dejando que el catch general haga el PUT.
+    try {
+      if (productsArr.length > 0) {
+        // 🔁 Una llamada a sendAccountingPostingsMultipart por cada info contable (producto)
+        for (let idx = 0; idx < productsArr.length; idx++) {
+          const prod = productsArr[idx];
+          const amountNum = toNumber(prod?.amount ?? prod?.unit_amount ?? 0);
 
-        if (!amountNum) {
-          logger.warn(
-            { idx, productId: prod?.id, rawAmount: prod?.amount, unit_amount: prod?.unit_amount },
-            "POSTINGS – Producto con amount 0 / inválido, se omite"
-          );
-          continue;
+          if (!amountNum) {
+            logger.warn(
+              { idx, productId: prod?.id, rawAmount: prod?.amount, unit_amount: prod?.unit_amount },
+              "POSTINGS – Producto con amount 0 / inválido, se omite"
+            );
+            continue;
+          }
+
+          // Imputaciones del producto; si no tiene, caemos a imputations de factura/proveedor
+          const impsForProd =
+            prod?.imputations && Object.keys(prod.imputations).length > 0
+              ? prod.imputations
+              : (inv as any).imputations ?? (inv as any)?.provider?.imputations ?? {};
+
+          const postingJson = buildAccountingPostingBody({
+            objkey,
+            header,
+            inv,
+            optionalVatCode: optionalVatCode,
+            itemAmount: amountNum,
+            itemImputations: impsForProd,
+            lineRef: String(idx + 1),
+          });
+
+          const res = await sendAccountingPostingsMultipart({
+            objkey,
+            postingJson,
+            extraLines: [],
+          });
+
+          postingsResults.push({
+            index: idx,
+            status: res.status ?? 0,
+            ok: res.ok,
+            okDetails: res.okDetails ?? "",
+          });
+
+          if (!res.ok) {
+            const err: any = new Error(
+              `Batch postings not OK for item #${idx + 1} (details=${res.okDetails})`
+            );
+            err.code = "ACCOUNTING_INFO_MISSING";
+            err.status = res.status;
+            err.batchDetails = res.okDetails;
+            err.batchRaw = res.data;
+            err.objkey = objkey;
+            err.itemIndex = idx;
+            throw err;
+          }
         }
 
-        // Imputaciones del producto; si no tiene, caemos a imputations de factura/proveedor
-        const impsForProd =
-          prod?.imputations && Object.keys(prod.imputations).length > 0
-            ? prod.imputations
-            : (inv as any).imputations ?? (inv as any)?.provider?.imputations ?? {};
-
+        if (postingsResults.length === 0) {
+          const err: any = new Error("No se generó ninguna línea de postings a partir de los productos.");
+          err.code = "ACCOUNTING_INFO_MISSING";
+          throw err;
+        }
+      } else {
+        // Fallback: comportamiento anterior (1 sola info contable global)
         const postingJson = buildAccountingPostingBody({
           objkey,
           header,
           inv,
           optionalVatCode: optionalVatCode,
-          itemAmount: amountNum,
-          itemImputations: impsForProd,
-          lineRef: String(idx + 1),
         });
 
         const res = await sendAccountingPostingsMultipart({
@@ -1397,58 +1441,32 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
         });
 
         postingsResults.push({
-          index: idx,
+          index: 0,
           status: res.status ?? 0,
           ok: res.ok,
           okDetails: res.okDetails ?? "",
         });
 
         if (!res.ok) {
-          const err: any = new Error(
-            `Batch postings not OK for item #${idx + 1} (details=${res.okDetails})`
-          );
+          const err: any = new Error(`Batch postings not OK (details=${res.okDetails})`);
+          err.code = "ACCOUNTING_INFO_MISSING";
           err.status = res.status;
           err.batchDetails = res.okDetails;
           err.batchRaw = res.data;
           err.objkey = objkey;
-          err.itemIndex = idx;
           throw err;
         }
       }
+    } catch (e: any) {
+      logger.warn(
+        { invoiceId: input.invoiceId, objkey, errMsg: e?.message, errCode: e?.code },
+        "SUBMIT-NO_OC – fallo creando info contable (postings)"
+      );
 
-      if (postingsResults.length === 0) {
-        throw new Error("No se generó ninguna línea de postings a partir de los productos.");
-      }
-    } else {
-      // Fallback: comportamiento anterior (1 sola info contable global)
-      const postingJson = buildAccountingPostingBody({
-        objkey,
-        header,
-        inv,
-        optionalVatCode: optionalVatCode,
-      });
-
-      const res = await sendAccountingPostingsMultipart({
-        objkey,
-        postingJson,
-        extraLines: [],
-      });
-
-      postingsResults.push({
-        index: 0,
-        status: res.status ?? 0,
-        ok: res.ok,
-        okDetails: res.okDetails ?? "",
-      });
-
-      if (!res.ok) {
-        const err: any = new Error(`Batch postings not OK (details=${res.okDetails})`);
-        err.status = res.status;
-        err.batchDetails = res.okDetails;
-        err.batchRaw = res.data;
-        err.objkey = objkey;
-        throw err;
-      }
+      const errToThrow: any = new Error("falta de información contable");
+      errToThrow.code = "ACCOUNTING_INFO_MISSING";
+      errToThrow.cause = e;
+      throw errToThrow;
     }
 
     const lastPosting = postingsResults[postingsResults.length - 1];
@@ -1631,13 +1649,16 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
     } else if (err?.code === "UNBALANCED_INVOICE") {
       msg = "Factura mal balanceada - con saldo";
     } else if (err?.code === "BALANCE_DIFF_OUT_OF_TOLERANCE") {
-      msg = "Diferencia de balanceo supera la tolerancia";
+      msg = "Coincide Remito, No coincide precio y si cantidad";
     } else if (err?.code === "BALANCE_NO_POSTINGS") {
       msg = "No se encontraron postings para balancear la factura";
     } else if (err?.code === "ROUNDING_POSTING_FAILED") {
       msg = "Error al generar línea de redondeo";
     } else if (err?.code === "BALANCE_COMPANY_INFO_NOT_FOUND") {
       msg = "No se pudo obtener configuración de tolerancia para la compañía";
+    } else if (err?.code === "ACCOUNTING_INFO_MISSING") {
+      // ✅ NUEVO
+      msg = "falta de información contable";
     } else {
       // base
       msg = extractIfsError(err);
