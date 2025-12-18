@@ -5,9 +5,12 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
+    "env:encrypt": "tsx src/scripts/encryptEnv.ts",
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "tsx src/index.ts",
-    "contabilize:all": "tsx src/scripts/contabilizeAllPendingInvoices.ts"
+    "dev2": "tsx src/bootstrap.ts",
+    "contabilize:all": "tsx src/scripts/contabilizeAllPendingInvoices.ts",
+    "run:all": "tsx src/scripts/runAll.ts"
   },
   "keywords": [],
   "author": "",

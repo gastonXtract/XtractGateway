@@ -1,6 +1,6 @@
-import 'dotenv/config';
-import { createApp } from './app.js';
-import { logger } from './utils/logger.js';
+// src/index.ts
+import { createApp } from "./app.js";
+import { logger } from "./utils/logger.js";
 
 const port = Number(process.env.PORT || 3000);
 

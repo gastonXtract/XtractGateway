@@ -148,7 +148,7 @@ const xtractPutBase =
   process.env.XTRACT_PUT_URL ||
   "https://api.xtract.app/api/v1";
 
-const xtractToken =
+const xtractToken = 
   (env as any)?.XTRACT_TOKEN ||
   (env as any)?.app?.XTRACT_TOKEN ||
   process.env.XTRACT_TOKEN ||

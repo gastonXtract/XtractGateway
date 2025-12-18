@@ -1,11 +1,11 @@
 // src/scripts/contabilizeAllPendingInvoices.ts
-import axios from "axios";
-import dotenv from "dotenv";
-dotenv.config();
+import { loadEncryptedEnv } from "../config/loadEnv.js";
+loadEncryptedEnv(); // ✅ IMPORTANT: cada proceso Node debe cargar el .env cifrado
 
-type XtractInvoice = {
-  id: number;
-};
+import axios from "axios";
+import { env } from "../config/env.js";
+
+type XtractInvoice = { id: number };
 
 type XtractInvoiceListResponse = {
   data: XtractInvoice[];
@@ -15,56 +15,47 @@ type XtractInvoiceListResponse = {
   total_elements: number;
 };
 
-// Tomamos directamente de process.env según tu .env
-const XTRACT_BASE_URL = process.env.XTRACT_BASE_URL;
-const XTRACT_TOKEN = process.env.XTRACT_TOKEN ?? "";
+// Base URL y token desde tu env cifrado (env.js)
+const XTRACT_BASE_URL = env.xtract.baseUrl; // ej: https://api.xtract.app/api/v1
+const XTRACT_TOKEN = env.xtract.token ?? "";
 
-// URL de tu gateway (donde vive invoicesRouter.post("/ifs/contabilize-invoice", ...))
-// Si no tenés GATEWAY_BASE_URL en el .env, usa http://localhost:3000
-const GATEWAY_BASE_URL =
-  process.env.GATEWAY_BASE_URL ?? "http://localhost:3000";
+// URL de tu gateway (server local)
+const GATEWAY_BASE_URL = "http://localhost:3000";
 
 // Parámetros fijos del filtro
-const ACCOUNTED_FILTER = ["pending", "with_errors"];
+const ACCOUNTED_FILTER = ["pending", "with_errors"] as const;
 
-// Tamaño de bloque (podés subirlo o bajarlo)
+// Tamaño de bloque
 const CHUNK_SIZE = 200;
 
-/**
- * Trae una página de facturas desde Xtract.
- */
 async function fetchInvoicesPage(page: number): Promise<XtractInvoiceListResponse> {
   if (!XTRACT_BASE_URL) {
-    throw new Error("XTRACT_BASE_URL no está definido en las variables de entorno.");
+    throw new Error("env.xtract.baseUrl no está definido.");
   }
 
-  const url = `${XTRACT_BASE_URL}/invoices`;
+  const url = `${XTRACT_BASE_URL.replace(/\/+$/, "")}/invoices`;
 
   const response = await axios.get<XtractInvoiceListResponse>(url, {
     params: {
       "accounted[]": ACCOUNTED_FILTER,
       page,
-      // Si Xtract permite aumentar el tamaño:
-      // per_page: 100,
+      // per_page: 100, // si Xtract lo soporta, podés habilitarlo
     },
     headers: {
       Authorization: `Bearer ${XTRACT_TOKEN}`,
       "Content-Type": "application/json",
     },
+    timeout: 30_000,
   });
 
   return response.data;
 }
 
-/**
- * Recorre todas las páginas y devuelve un array con TODOS los IDs de facturas.
- */
 async function collectAllInvoiceIds(): Promise<number[]> {
   const allIds: number[] = [];
 
   console.log("🔎 Obteniendo facturas de Xtract (accounted = pending / with_errors)...");
 
-  // 1) Primera página (para obtener total_pages)
   const firstPage = await fetchInvoicesPage(1);
 
   allIds.push(...firstPage.data.map((inv) => inv.id));
@@ -73,109 +64,74 @@ async function collectAllInvoiceIds(): Promise<number[]> {
     `📄 Página 1: ${firstPage.data.length} facturas. Total de páginas: ${firstPage.total_pages}`
   );
 
-  // 2) Resto de las páginas
   for (let page = firstPage.current_page + 1; page <= firstPage.total_pages; page++) {
     const pageData = await fetchInvoicesPage(page);
 
     const pageIds = pageData.data.map((inv) => inv.id);
     allIds.push(...pageIds);
 
-    console.log(
-      `📄 Página ${page}: ${pageIds.length} facturas. Acumuladas: ${allIds.length}`
-    );
+    console.log(`📄 Página ${page}: ${pageIds.length} facturas. Acumuladas: ${allIds.length}`);
   }
 
   console.log(`✅ Total de facturas encontradas: ${allIds.length}`);
   return allIds;
 }
 
-/**
- * Llama al endpoint ya desarrollado:
- *
- * invoicesRouter.post(
- *   "/ifs/contabilize-invoice",
- *   batchSubmitWithPerceptionsPdfAndContab
- * );
- *
- * Body esperado: { "Invoices": [ ...ids ] }
- */
 async function callContabilizeEndpoint(invoiceIds: number[]): Promise<void> {
   if (invoiceIds.length === 0) {
     console.log("⚠️ No hay facturas en este bloque. Nada que contabilizar.");
     return;
   }
 
-  const url = `${GATEWAY_BASE_URL}/invoices/ifs/contabilize-invoice`;
+  const url = `${GATEWAY_BASE_URL.replace(/\/+$/, "")}/invoices/ifs/contabilize-invoice`;
 
-  console.log(
-    `🚀 Llamando a ${url} con ${invoiceIds.length} facturas en Invoices[]...`
-  );
+  console.log(`🚀 Llamando a ${url} con ${invoiceIds.length} facturas en Invoices[]...`);
 
-  const body = {
-    Invoices: invoiceIds,
-  };
+  const body = { Invoices: invoiceIds };
 
   const response = await axios.post(url, body, {
-    headers: {
-      "Content-Type": "application/json",
-    },
-    // Si tu endpoint tarda bastante, podés ampliar timeout:
-    // timeout: 1000 * 60 * 5, // 5 minutos
+    headers: { "Content-Type": "application/json" },
+    timeout: 1000 * 60 * 10, // 10 min (ajustable)
   });
 
-  console.log(
-    "📥 Respuesta de /invoices/ifs/contabilize-invoice:",
-    response.status,
-    response.statusText
-  );
-  console.dir(response.data, { depth: null });
+  console.log("📥 Respuesta:", response.status, response.statusText);
+  // si no querés tanto output, podés comentar esto:
+  console.dir(response.data, { depth: 4 });
 }
 
-/**
- * Divide un array en chunks/bloques.
- */
 function chunkArray<T>(arr: T[], size: number): T[][] {
   const chunks: T[][] = [];
-  for (let i = 0; i < arr.length; i += size) {
-    chunks.push(arr.slice(i, i + size));
-  }
+  for (let i = 0; i < arr.length; i += size) chunks.push(arr.slice(i, i + size));
   return chunks;
 }
 
-/**
- * Procesa los IDs en bloques llamando al endpoint por cada chunk.
- */
 async function processInChunks(invoiceIds: number[]): Promise<void> {
-  const chunks = chunkArray<number>(invoiceIds, CHUNK_SIZE);
+  const chunks = chunkArray(invoiceIds, CHUNK_SIZE);
 
   console.log(
-    `🔧 Procesando ${invoiceIds.length} facturas en ${chunks.length} bloques de hasta ${CHUNK_SIZE} facturas cada uno.`
+    `🔧 Procesando ${invoiceIds.length} facturas en ${chunks.length} bloques de hasta ${CHUNK_SIZE}.`
   );
 
   let okBlocks = 0;
   let failedBlocks = 0;
 
   for (let i = 0; i < chunks.length; i++) {
-    // el "!" le dice a TS que acá NO es undefined
     const chunk = chunks[i]!;
     const blockNumber = i + 1;
 
-    console.log(
-      `\n📦 Bloque ${blockNumber}/${chunks.length} → ${chunk.length} facturas`
-    );
+    console.log(`\n📦 Bloque ${blockNumber}/${chunks.length} → ${chunk.length} facturas`);
 
     try {
       await callContabilizeEndpoint(chunk);
-      console.log(`✅ Bloque ${blockNumber} procesado OK.`);
+      console.log(`✅ Bloque ${blockNumber} OK.`);
       okBlocks++;
     } catch (error: any) {
-      console.error(`❌ Error procesando bloque ${blockNumber}:`);
+      failedBlocks++;
+      console.error(`❌ Error en bloque ${blockNumber}:`);
 
       if (axios.isAxiosError(error)) {
-        console.error("Axios error message:", error.message);
-        if (error.code) {
-          console.error("Axios error code:", error.code);
-        }
+        console.error("Axios:", error.message);
+        if (error.code) console.error("Code:", error.code);
         if (error.response) {
           console.error("Status:", error.response.status);
           console.error("Data:", error.response.data);
@@ -184,63 +140,45 @@ async function processInChunks(invoiceIds: number[]): Promise<void> {
         console.error(error);
       }
 
-      failedBlocks++;
-      // Si querés que se corte al primer error, descomentá:
+      // Si querés cortar al primer error:
       // throw error;
-      // Si querés seguir con el resto, lo dejamos como está.
     }
   }
 
-  console.log("\n📊 Resumen de bloques:");
+  console.log("\n📊 Resumen:");
   console.log(`   ✅ Bloques OK: ${okBlocks}`);
   console.log(`   ❌ Bloques con error: ${failedBlocks}`);
 
   if (failedBlocks > 0) {
-    console.warn("⚠️ Hubo bloques con errores. Revisar logs/app.log para más detalle.");
+    console.warn("⚠️ Hubo bloques con errores. Revisar app.log para más detalle.");
   }
 }
 
-/**
- * Flujo principal:
- * 1) Recopilar todos los IDs de facturas pending/with_errors
- * 2) Procesar en bloques llamando al endpoint batch de contabilización
- */
 async function main(): Promise<void> {
-  try {
-    if (!XTRACT_TOKEN) {
-      console.error("❌ Falta XTRACT_TOKEN en variables de entorno.");
-      process.exit(1);
-    }
-
-    const invoiceIds = await collectAllInvoiceIds();
-
-    if (invoiceIds.length === 0) {
-      console.log("⚠️ No se encontraron facturas para contabilizar. Fin del proceso.");
-      process.exit(0);
-    }
-
-    await processInChunks(invoiceIds);
-
-    console.log("✅ Proceso de contabilización masiva por bloques finalizado.");
-  } catch (error: any) {
-    console.error("❌ Error general en el flujo de contabilización masiva:");
-
-    if (axios.isAxiosError(error)) {
-      console.error("Axios error message:", error.message);
-      if (error.code) {
-        console.error("Axios error code:", error.code);
-      }
-      if (error.response) {
-        console.error("Status:", error.response.status);
-        console.error("Data:", error.response.data);
-      }
-    } else {
-      console.error(error);
-    }
-
+  if (!XTRACT_TOKEN) {
+    console.error("❌ Falta env.xtract.token (Xtract token) en tu env cifrado.");
     process.exit(1);
   }
+
+  console.log("🔧 CONFIG JOB", {
+    xtractBaseUrl: XTRACT_BASE_URL,
+    gatewayBaseUrl: GATEWAY_BASE_URL,
+    chunkSize: CHUNK_SIZE,
+  });
+
+  const invoiceIds = await collectAllInvoiceIds();
+
+  if (invoiceIds.length === 0) {
+    console.log("⚠️ No se encontraron facturas para contabilizar.");
+    process.exit(0);
+  }
+
+  await processInChunks(invoiceIds);
+
+  console.log("✅ Proceso masivo finalizado.");
 }
 
-// Top-level await (Node 18+ / 20+)
-void main();
+void main().catch((e) => {
+  console.error("❌ Error general:", e?.message || e);
+  process.exit(1);
+});
