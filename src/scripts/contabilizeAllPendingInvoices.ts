@@ -22,8 +22,11 @@ const XTRACT_TOKEN = env.xtract.token ?? "";
 // URL de tu gateway (server local)
 const GATEWAY_BASE_URL = "http://localhost:3000";
 
-// Parámetros fijos del filtro
-const ACCOUNTED_FILTER = ["pending", "with_errors"] as const;
+// ✅ Ahora solo pending
+const ACCOUNTED_FILTER = ["pending"] as const;
+
+// ✅ Nuevo filtro solicitado
+const XTRACT_TYPE_FILTER = "factura" as const;
 
 // Tamaño de bloque
 const CHUNK_SIZE = 200;
@@ -38,6 +41,7 @@ async function fetchInvoicesPage(page: number): Promise<XtractInvoiceListRespons
   const response = await axios.get<XtractInvoiceListResponse>(url, {
     params: {
       "accounted[]": ACCOUNTED_FILTER,
+      type: XTRACT_TYPE_FILTER,
       page,
       // per_page: 100, // si Xtract lo soporta, podés habilitarlo
     },
@@ -54,10 +58,9 @@ async function fetchInvoicesPage(page: number): Promise<XtractInvoiceListRespons
 async function collectAllInvoiceIds(): Promise<number[]> {
   const allIds: number[] = [];
 
-  console.log("🔎 Obteniendo facturas de Xtract (accounted = pending / with_errors)...");
+  console.log("🔎 Obteniendo facturas de Xtract (type=factura, accounted=pending)...");
 
   const firstPage = await fetchInvoicesPage(1);
-
   allIds.push(...firstPage.data.map((inv) => inv.id));
 
   console.log(
@@ -66,7 +69,6 @@ async function collectAllInvoiceIds(): Promise<number[]> {
 
   for (let page = firstPage.current_page + 1; page <= firstPage.total_pages; page++) {
     const pageData = await fetchInvoicesPage(page);
-
     const pageIds = pageData.data.map((inv) => inv.id);
     allIds.push(...pageIds);
 
@@ -95,7 +97,6 @@ async function callContabilizeEndpoint(invoiceIds: number[]): Promise<void> {
   });
 
   console.log("📥 Respuesta:", response.status, response.statusText);
-  // si no querés tanto output, podés comentar esto:
   console.dir(response.data, { depth: 4 });
 }
 
@@ -139,9 +140,6 @@ async function processInChunks(invoiceIds: number[]): Promise<void> {
       } else {
         console.error(error);
       }
-
-      // Si querés cortar al primer error:
-      // throw error;
     }
   }
 
@@ -160,10 +158,12 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  console.log("🔧 CONFIG JOB", {
+  console.log("🔧 CONFIG JOB (PENDING)", {
     xtractBaseUrl: XTRACT_BASE_URL,
     gatewayBaseUrl: GATEWAY_BASE_URL,
     chunkSize: CHUNK_SIZE,
+    accounted: ACCOUNTED_FILTER,
+    type: XTRACT_TYPE_FILTER,
   });
 
   const invoiceIds = await collectAllInvoiceIds();
@@ -175,7 +175,7 @@ async function main(): Promise<void> {
 
   await processInChunks(invoiceIds);
 
-  console.log("✅ Proceso masivo finalizado.");
+  console.log("✅ Proceso masivo PENDING finalizado.");
 }
 
 void main().catch((e) => {

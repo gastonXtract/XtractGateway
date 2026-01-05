@@ -10,7 +10,9 @@
     "dev": "tsx src/index.ts",
     "dev2": "tsx src/bootstrap.ts",
     "contabilize:all": "tsx src/scripts/contabilizeAllPendingInvoices.ts",
-    "run:all": "tsx src/scripts/runAll.ts"
+    "run:all": "tsx src/scripts/runAll.ts",
+    "run:pending": "tsx src/scripts/runAllPending.ts",
+    "run:with_errors": "tsx src/scripts/runAllWithErrors.ts"
   },
   "keywords": [],
   "author": "",

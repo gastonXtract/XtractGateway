@@ -35,12 +35,6 @@ function maskAuth(h: Record<string, any>) {
   return copy;
 }
 
-// Log mínimo de arranque (sin token)
-console.log("🔧 HTTP CONFIG", {
-  xtractBaseURL: env.xtract.baseUrl,
-  ifsBaseURL: env.ifs.baseUrl,
-});
-
 /* ───────────────────────────────
    XTRACT (Bearer)
 ──────────────────────────────── */
@@ -61,18 +55,6 @@ xtractHttp.interceptors.request.use((cfg) => {
 xtractHttp.interceptors.response.use(
   (resp) => resp,
   (err) => {
-    const url = err?.config ? fullUrl(err.config) : undefined;
-    const status = err?.response?.status;
-    const data = err?.response?.data;
-
-    console.log("🟥 XTRACT ERROR", {
-      message: err?.message,
-      code: err?.code,
-      status,
-      url,
-      responseData: data,
-    });
-
     throw err;
   }
 );
@@ -95,50 +77,26 @@ ifsHttp.interceptors.request.use((cfg) => {
 ifsHttp.interceptors.response.use(
   (resp) => resp,
   (err) => {
-    const url = err?.config ? fullUrl(err.config) : undefined;
-    const status = err?.response?.status;
-    const data = err?.response?.data;
-
-    console.log("🟥 IFS ERROR", {
-      message: err?.message,
-      code: err?.code,
-      status,
-      url,
-      responseData: data,
-    });
-
     throw err;
   }
 );
 
 /* ───────────────────────────────
-   Retries (logs compactos)
+   Retries
 ──────────────────────────────── */
 
 axiosRetry(xtractHttp, {
   retries: 3,
   retryDelay: axiosRetry.exponentialDelay,
-  onRetry: (retryCount, error, reqConfig) => {
-    console.log("🔁 XTRACT RETRY", {
-      retryCount,
-      url: reqConfig ? fullUrl(reqConfig) : undefined,
-      status: (error as any)?.response?.status,
-      code: (error as any)?.code,
-      msg: error?.message,
-    });
+  onRetry: () => {
+    // logs removidos intencionalmente
   },
 });
 
 axiosRetry(ifsHttp, {
   retries: 1,
   retryDelay: axiosRetry.exponentialDelay,
-  onRetry: (retryCount, error, reqConfig) => {
-    console.log("🔁 IFS RETRY", {
-      retryCount,
-      url: reqConfig ? fullUrl(reqConfig) : undefined,
-      status: (error as any)?.response?.status,
-      code: (error as any)?.code,
-      msg: error?.message,
-    });
+  onRetry: () => {
+    // logs removidos intencionalmente
   },
 });

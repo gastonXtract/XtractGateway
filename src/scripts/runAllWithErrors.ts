@@ -1,8 +1,8 @@
-// src/scripts/runAll.ts
+// src/scripts/runAllWithErrors.ts
 import { spawn } from "node:child_process";
 import http from "node:http";
 
-// ✅ Cargar env cifrado en el PROCESO PADRE (runAll)
+// ✅ Cargar env cifrado en el PROCESO PADRE
 import { loadEncryptedEnv } from "../config/loadEnv.js";
 loadEncryptedEnv();
 
@@ -38,7 +38,7 @@ function run(cmd: string, args: string[], extraEnv: NodeJS.ProcessEnv) {
     const p = spawn(cmd, args, {
       stdio: "inherit",
       shell: true,
-      env: extraEnv, // ✅ env ya cargado/descifrado
+      env: extraEnv,
     });
 
     p.on("exit", (code) => {
@@ -52,8 +52,6 @@ function run(cmd: string, args: string[], extraEnv: NodeJS.ProcessEnv) {
 
 async function main() {
   const healthUrl = process.env.HEALTH_URL || "http://localhost:3000/health";
-
-  // ✅ Este env YA incluye XTRACT_TOKEN etc. porque loadEncryptedEnv corrió arriba
   const sharedEnv = { ...process.env };
 
   // 1) levantar server
@@ -67,10 +65,10 @@ async function main() {
     // 2) esperar health
     await waitForHealth(healthUrl, 60_000);
 
-    // 3) correr job
-    await run("npx", ["tsx", "src/scripts/contabilizeAllPendingInvoices.ts"], sharedEnv);
+    // 3) correr job (WITH_ERRORS)
+    await run("npx", ["tsx", "src/scripts/contabilizeAllErrorsInvoices.ts"], sharedEnv);
 
-    // 4) si querés que el server quede corriendo, comentá estas líneas:
+    // 4) cortar server
     server.kill();
     process.exit(0);
   } catch (e) {
@@ -80,6 +78,6 @@ async function main() {
 }
 
 main().catch((e) => {
-  console.error("RUNALL ERROR:", e?.message || e);
+  console.error("RUNALL WITH_ERRORS ERROR:", e?.message || e);
   process.exit(1);
 });

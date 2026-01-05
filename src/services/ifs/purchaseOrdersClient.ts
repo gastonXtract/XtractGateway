@@ -24,15 +24,9 @@ function normalizeOcNumber(raw: string): string {
   return digits.replace(/^0+/, "") || digits;
 }
 
-// Proyección IFS (no tocar a menos que cambie el endpoint)
 const PATH =
   "/ManualSupplierInvoiceAssistantHandling.svc/Reference_PurchaseOrderMcLov";
 
-/**
- * Busca datos de la OC en IFS y devuelve Company, VendorNo, PayTermId, etc.
- * - Normaliza la OC (remueve no-dígitos y ceros a la izquierda).
- * - Devuelve null si no hay dato o la respuesta no es 2xx o no trae OrderNo.
- */
 export async function getPurchaseOrderRefByOrderNo(
   ocRaw: string
 ): Promise<PurchaseOrderRef | null> {
@@ -50,12 +44,19 @@ export async function getPurchaseOrderRefByOrderNo(
       headers: { Accept: "application/json" },
     });
 
-    logger.info(
-      { url, oc, status: resp.status },
-      "IFS PO lookup - response status"
-    );
+    logger.info({ url, oc, status: resp.status }, "IFS PO lookup - response status");
 
-    // A veces IFS puede envolver en objeto simple o devolver vacíos con 2xx.
+    // ✅ NUEVO: si IFS devuelve 404, lo tratamos como error controlado
+    if (resp.status === 404) {
+      const err: any = new Error(`OC no encontrada en IFS (OrderNo=${oc})`);
+      err.code = "PO_NOT_FOUND";
+      err.status = 404;
+      err.oc = oc;
+      err.url = url;
+      err.data = resp.data;
+      throw err;
+    }
+
     const data: any = resp.data;
 
     if (resp.status >= 200 && resp.status < 300 && data && data.OrderNo) {
@@ -68,6 +69,9 @@ export async function getPurchaseOrderRefByOrderNo(
     );
     return null;
   } catch (err: any) {
+    // ✅ IMPORTANTE: si es PO_NOT_FOUND lo re-lanzamos para que lo maneje el usecase
+    if (err?.code === "PO_NOT_FOUND") throw err;
+
     logger.error(
       { url, oc, err: err?.message },
       "IFS PO lookup error (Reference_PurchaseOrderMcLov)"

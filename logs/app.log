@@ -1,390 +1,256 @@
-[2026-01-02 19:32:25.076] INFO: HTTP server listening on http://localhost:3000
-[2026-01-02 19:32:28.362] INFO: Xtract: factura CON OC detectada
-    invoiceId: 11704051
-    orden_de_compra: "177508"
-[2026-01-02 19:32:28.562] INFO: Xtract: factura CON OC detectada
-    invoiceId: 11704051
-    orden_de_compra: "177508"
-[2026-01-02 19:32:28.562] INFO: Xtract: factura CON OC detectada
-    invoiceId: 11704051
-    orden_de_compra: "177508"
-[2026-01-02 19:32:29.446] INFO: IFS PO lookup - response status
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/Reference_PurchaseOrderMcLov(OrderNo='177508')"
-    oc: "177508"
+[2026-01-05 17:48:47.420] INFO: HTTP server listening on http://localhost:3000
+[2026-01-05 17:48:51.662] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11714605
+    orden_de_compra: "170761"
+[2026-01-05 17:48:51.663] INFO: INV[Xtract:11714605] START
+    invoiceId: 11714605
+[2026-01-05 17:48:51.865] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11714605
+    orden_de_compra: "170761"
+[2026-01-05 17:48:51.865] INFO: INV[Xtract:11714605] OC detected
+    invoiceId: 11714605
+    oc: "170761"
+[2026-01-05 17:48:52.628] INFO: IFS PO lookup - response status
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/Reference_PurchaseOrderMcLov(OrderNo='170761')"
+    oc: "170761"
+    status: 403
+[2026-01-05 17:48:52.628] WARN: IFS PO lookup devolvió no-2xx o sin OrderNo
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/Reference_PurchaseOrderMcLov(OrderNo='170761')"
+    oc: "170761"
+    status: 403
+    data: "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx/1.20.0</center>\r\n</body>\r\n</html>\r\n"
+[2026-01-05 17:48:52.628] WARN: INV[Xtract:11714605] PO_NOT_FOUND (stop flow)
+    invoiceId: 11714605
+    oc: "170761"
+[2026-01-05 17:48:52.628] INFO: INV[Xtract:11714605] XTRACT PUT → start (/invoices/11714605)
+    invoiceId: 11714605
+    accounted: "with_errors"
+    message: "OC no encontrada en IFS (OrderNo=170761)"
+[2026-01-05 17:48:53.807] INFO: INV[Xtract:11714605] XTRACT PUT → response
+    invoiceId: 11714605
+    attempt: 1
     status: 200
-[2026-01-02 19:32:29.446] INFO: IFS: Reference_PurchaseOrderMcLov result
-    invoiceId: 11704051
-    ocNormalized: "177508"
-    poRef: {
-      "@odata.context": "https://prod-metropol.ifsar.com.ar:48050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#IfsApp.ManualSupplierInvoiceAssistantHandling.PurchaseOrderMcLov",
-      "luname": "PurchaseOrder",
-      "keyref": "ORDER_NO=177508^",
-      "OrderNo": "177508",
-      "Company": "CAB",
-      "Contract": "CAJCP",
-      "VendorNo": "561",
-      "VendorName": "DIESEL FRENOS S.R.L.",
-      "WantedReceiptDate": "2025-12-19",
-      "BuyerCode": "SDELUCA",
-      "CurrencyCode": "ARS",
-      "DeliveryTerms": "FOB",
-      "ShipViaCode": "TT",
-      "PayTermId": "60",
-      "TextId$": "269B22A234DD467C971E2DB713B7351C",
-      "ProjectId": null,
-      "Objstate": "Closed"
-    }
-[2026-01-02 19:32:31.606] INFO: IFS Currency Rate – valores aplicados
-    rateCompany: "CAB"
-    rateCurrency: "ARS"
-    rateCurr: 1
-    rateDiv: 1
-    rateParallel: 0.0007
-[2026-01-02 19:32:31.844] INFO: IFS Recipient – obtenido desde OC
-    source: "SupplierAnalysis (OC)"
-    company: "CAB"
-    identity: "561"
-    invoiceRecipient: "MRAMON"
-    payTermId: "60"
-[2026-01-02 19:32:31.847] INFO: DEBUG – NCF_REFERENCE override en submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
-    step: "NCF_OVERRIDE"
-    invoiceId: 11704051
-    hasOC: true
-    ocNormForNcf: "177508"
-    remito: "00023573"
-    vendorNoForNcf: "561"
-    finalNcfReference: "177508 - 00023573 - 561"
-[2026-01-02 19:32:31.847] INFO: SUBMIT – STEP P1A - Header listo
-    step: "P1A"
-    company: "CAB"
-    identityFromHeader: "561"
-    identityForLookup: ""
-    aux4Raw: "FAP"
-    aux4Norm: "FAP"
+    accounted: "with_errors"
+[2026-01-05 17:48:53.807] ERROR: BATCH SUBMIT - ERROR
+    invoiceId: 11714605
+    err: "OC no encontrada en IFS (OrderNo=170761)"
+[2026-01-05 17:48:54.007] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11714604
+    orden_de_compra: "178474"
+[2026-01-05 17:48:54.007] INFO: INV[Xtract:11714604] START
+    invoiceId: 11714604
+[2026-01-05 17:48:54.250] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11714604
+    orden_de_compra: "178474"
+[2026-01-05 17:48:54.250] INFO: INV[Xtract:11714604] OC detected
+    invoiceId: 11714604
+    oc: "178474"
+[2026-01-05 17:48:54.390] INFO: IFS PO lookup - response status
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/Reference_PurchaseOrderMcLov(OrderNo='178474')"
+    oc: "178474"
+    status: 403
+[2026-01-05 17:48:54.390] WARN: IFS PO lookup devolvió no-2xx o sin OrderNo
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/Reference_PurchaseOrderMcLov(OrderNo='178474')"
+    oc: "178474"
+    status: 403
+    data: "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx/1.20.0</center>\r\n</body>\r\n</html>\r\n"
+[2026-01-05 17:48:54.390] WARN: INV[Xtract:11714604] PO_NOT_FOUND (stop flow)
+    invoiceId: 11714604
+    oc: "178474"
+[2026-01-05 17:48:54.390] INFO: INV[Xtract:11714604] XTRACT PUT → start (/invoices/11714604)
+    invoiceId: 11714604
+    accounted: "with_errors"
+    message: "OC no encontrada en IFS (OrderNo=178474)"
+[2026-01-05 17:48:54.710] INFO: INV[Xtract:11714604] XTRACT PUT → response
+    invoiceId: 11714604
+    attempt: 1
+    status: 200
+    accounted: "with_errors"
+[2026-01-05 17:48:54.710] ERROR: BATCH SUBMIT - ERROR
+    invoiceId: 11714604
+    err: "OC no encontrada en IFS (OrderNo=178474)"
+[2026-01-05 17:48:54.915] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11714603
+    orden_de_compra: "170252"
+[2026-01-05 17:48:54.915] INFO: INV[Xtract:11714603] START
+    invoiceId: 11714603
+[2026-01-05 17:48:55.136] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11714603
+    orden_de_compra: "170252"
+[2026-01-05 17:48:55.136] INFO: INV[Xtract:11714603] OC detected
+    invoiceId: 11714603
+    oc: "170252"
+[2026-01-05 17:48:55.276] INFO: IFS PO lookup - response status
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/Reference_PurchaseOrderMcLov(OrderNo='170252')"
+    oc: "170252"
+    status: 403
+[2026-01-05 17:48:55.276] WARN: IFS PO lookup devolvió no-2xx o sin OrderNo
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/Reference_PurchaseOrderMcLov(OrderNo='170252')"
+    oc: "170252"
+    status: 403
+    data: "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx/1.20.0</center>\r\n</body>\r\n</html>\r\n"
+[2026-01-05 17:48:55.276] WARN: INV[Xtract:11714603] PO_NOT_FOUND (stop flow)
+    invoiceId: 11714603
+    oc: "170252"
+[2026-01-05 17:48:55.276] INFO: INV[Xtract:11714603] XTRACT PUT → start (/invoices/11714603)
+    invoiceId: 11714603
+    accounted: "with_errors"
+    message: "OC no encontrada en IFS (OrderNo=170252)"
+[2026-01-05 17:48:55.557] INFO: INV[Xtract:11714603] XTRACT PUT → response
+    invoiceId: 11714603
+    attempt: 1
+    status: 200
+    accounted: "with_errors"
+[2026-01-05 17:48:55.557] ERROR: BATCH SUBMIT - ERROR
+    invoiceId: 11714603
+    err: "OC no encontrada en IFS (OrderNo=170252)"
+[2026-01-05 17:48:55.773] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11714558
+    orden_de_compra: "176851"
+[2026-01-05 17:48:55.773] INFO: INV[Xtract:11714558] START
+    invoiceId: 11714558
+[2026-01-05 17:48:56.010] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11714558
+    orden_de_compra: "176851"
+[2026-01-05 17:48:56.010] INFO: INV[Xtract:11714558] OC detected
+    invoiceId: 11714558
+    oc: "176851"
+[2026-01-05 17:48:56.150] INFO: IFS PO lookup - response status
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/Reference_PurchaseOrderMcLov(OrderNo='176851')"
+    oc: "176851"
+    status: 403
+[2026-01-05 17:48:56.150] WARN: IFS PO lookup devolvió no-2xx o sin OrderNo
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/Reference_PurchaseOrderMcLov(OrderNo='176851')"
+    oc: "176851"
+    status: 403
+    data: "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx/1.20.0</center>\r\n</body>\r\n</html>\r\n"
+[2026-01-05 17:48:56.150] WARN: INV[Xtract:11714558] PO_NOT_FOUND (stop flow)
+    invoiceId: 11714558
+    oc: "176851"
+[2026-01-05 17:48:56.150] INFO: INV[Xtract:11714558] XTRACT PUT → start (/invoices/11714558)
+    invoiceId: 11714558
+    accounted: "with_errors"
+    message: "OC no encontrada en IFS (OrderNo=176851)"
+[2026-01-05 17:48:56.456] INFO: INV[Xtract:11714558] XTRACT PUT → response
+    invoiceId: 11714558
+    attempt: 1
+    status: 200
+    accounted: "with_errors"
+[2026-01-05 17:48:56.456] ERROR: BATCH SUBMIT - ERROR
+    invoiceId: 11714558
+    err: "OC no encontrada en IFS (OrderNo=176851)"
+[2026-01-05 17:48:56.667] INFO: Xtract: factura SIN OC (orden_de_compra vacío)
+    invoiceId: 11714551
+[2026-01-05 17:48:56.667] INFO: INV[Xtract:11714551] START
+    invoiceId: 11714551
+[2026-01-05 17:48:56.938] INFO: Xtract: factura SIN OC (orden_de_compra vacío)
+    invoiceId: 11714551
+[2026-01-05 17:48:56.938] INFO: INV[Xtract:11714551] NO OC
+    invoiceId: 11714551
+[2026-01-05 17:48:57.503] INFO: INV[Xtract:11714551] FX rate
+    invoiceId: 11714551
+    company: ""
+    currency: "ARS"
+[2026-01-05 17:48:57.505] INFO: INV[Xtract:11714551] Header ready
+    invoiceId: 11714551
+    flow: "NO_OC"
+    company: ""
+    identity: ""
+    seriesId: ""
+    invoiceNo: "00001-00000046"
+    currency: "ARS"
     isCompInt: false
-    hasOC: true
-    ocNormalized: "177508"
-    headerPreview: {
-      "Company": "CAB",
-      "Identity": "561",
-      "InvoiceNo": "00013-00011031",
-      "SeriesId": "FAP",
-      "InvoiceRecipient": "MRAMON",
-      "PayTermId": "60",
-      "InvActualNetCurrAmt": 620000,
-      "InvVatCurrAmt": 132680,
-      "InvGrossCurrAmt": 752742,
-      "Currency": "ARS",
-      "ParallelCurrRate": 0.0007,
-      "ParallelDivFactor": 1,
-      "PoRefNumber": "177508",
-      "NcfReference": "177508 - 00023573 - 561"
-    }
-[2026-01-02 19:32:32.029] INFO: IdentityInvoiceInfoSet – respuesta
-    url: "/TaxWithholdingReportingHandling.svc/IdentityInvoiceInfoSet?$filter=Company%20eq%20%27CAB%27%20and%20Identity%20eq%20%27561%27%20and%20cast(PartyType,Edm.String)%20eq%20%27SUPPLIER%27"
-    status: 200
-    dataPreview: {
-      "length": 1
-    }
-[2026-01-02 19:32:32.029] INFO: IdentityInvoiceInfoSet – ReportAndWithhold obtenido
-    company: "CAB"
-    identity: "561"
-    reportAndWithhold: "ReportIncomeWithholdTax"
-[2026-01-02 19:32:32.029] INFO: SUBMIT – ReportAndWithhold evaluado (blocked / no blocked)
-    company: "CAB"
-    identity: "561"
+    oc: ""
+    ncf: "1 Comision por ventas 4 Diciembre - 10 D"
+[2026-01-05 17:48:57.505] WARN: IFS IdentityInvoiceInfoSet – company/identity vacíos, se devuelve null
+    company: ""
+    identity: ""
+[2026-01-05 17:48:57.505] INFO: INV[Xtract:11714551] ReportAndWithhold
+    invoiceId: 11714551
     isWithholdBlocked: false
-[2026-01-02 19:32:32.029] INFO: IFS POST header - REQUEST
+[2026-01-05 17:48:57.505] INFO: IFS POST header - REQUEST
     url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet"
     headers: {
       "Content-Type": "application/json"
     }
     headerPreview: {
-      "Company": "CAB",
-      "Identity": "561",
-      "InvoiceNo": "00013-00011031",
-      "SeriesId": "FAP",
-      "InvoiceRecipient": "MRAMON",
-      "PayTermId": "60",
-      "InvActualNetCurrAmt": 620000,
-      "InvVatCurrAmt": 132680,
+      "Company": "",
+      "Identity": "",
+      "InvoiceNo": "00001-00000046",
+      "SeriesId": "",
+      "InvoiceRecipient": "",
+      "InvActualNetCurrAmt": 980,
+      "InvVatCurrAmt": 205.8,
       "Currency": "ARS"
     }
-[2026-01-02 19:32:32.236] INFO: SUBMIT – STEP P1B - POST header OK
-    postStatus: 201
-    objkey: "617F74C446DA40EB8E0491079F92BDF7"
-[2026-01-02 19:32:32.236] INFO: IFS PATCH header - REQUEST
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='617F74C446DA40EB8E0491079F92BDF7')"
-    headers: {
-      "Content-Type": "application/json",
-      "If-Match": "*"
-    }
-    objkey: "617F74C446DA40EB8E0491079F92BDF7"
-    headerPreview: {
-      "Company": "CAB",
-      "Identity": "561",
-      "InvoiceNo": "00013-00011031",
-      "SeriesId": "FAP",
-      "InvoiceRecipient": "MRAMON",
-      "PayTermId": "60",
-      "InvActualNetCurrAmt": 620000,
-      "InvVatCurrAmt": 132680,
-      "Currency": "ARS"
-    }
-[2026-01-02 19:32:32.442] INFO: SUBMIT – STEP P1C - PATCH header OK
-    patchStatus: 200
-    objkey: "617F74C446DA40EB8E0491079F92BDF7"
-[2026-01-02 19:32:32.647] INFO: SUBMIT – STEP P2A - Línea base OK
-    objkey: "617F74C446DA40EB8E0491079F92BDF7"
-    lineStatus: 201
-    lineObjkey: "1822825973D2479E8108FB5A2DCC13F8"
-    vatCodeForLine: "IVA_CF21"
-    vatPctForLine: 21
-    vatAmountForLine: 130200
-    netForLine: 620000
-    isCompInt: false
-    withholdBlocked: false
-[2026-01-02 19:32:32.648] INFO: IFS SourceLines - POST (crear)
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines"
-    payload: {
-      "CalcBase": "NET_BASE",
-      "PackageName": "MAN_SUPP_INVOICE_API",
-      "SourceObjkey": "1822825973D2479E8108FB5A2DCC13F8"
-    }
-[2026-01-02 19:32:32.852] INFO: IFS SourceLines - creado
-    status: 201
-    Objkey: "68FCB0E5AEDD48E7AC3EB0FA13E3C714"
-[2026-01-02 19:32:32.853] INFO: IFS SourceLines - POST TaxItem
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='68FCB0E5AEDD48E7AC3EB0FA13E3C714')/TaxItems"
-    taxItemPayload: {
-      "ParentObjkey": "68FCB0E5AEDD48E7AC3EB0FA13E3C714",
-      "TaxPercentageEditable": true,
-      "TaxCurrAmountEditable": true,
-      "TaxBaseCurrAmountEditable": true,
-      "NonDedTaxCurrAmtEditable": true,
-      "TotalTaxCurrAmountEditable": true,
-      "Transferred": false,
-      "Company": "CAB",
-      "TransactionCompany": "CAB",
-      "SourceRef2": "*",
-      "SourceRef3": "*",
-      "SourceRef4": "*",
-      "SourceRef5": "*",
-      "TaxCode": "PIB_BACOMPRAS",
-      "TaxType": "Tax",
-      "TaxPercentage": 0,
-      "DeductiblePercentage": 0,
-      "TaxCurrAmount": 2480,
-      "TaxDomAmount": 2480,
-      "TaxBaseCurrAmount": 0,
-      "TaxBaseDomAmount": 0,
-      "TaxBaseParallelAmount": 0,
-      "NonDedTaxCurrAmount": 0,
-      "NonDedTaxDomAmount": 0,
-      "NonDedTaxParallelAmount": 0,
-      "TotalTaxCurrAmount": 2480,
-      "TotalTaxDomAmount": 2480
-    }
-[2026-01-02 19:32:33.060] INFO: IFS SourceLines - TaxItem OK
-    status: 201
-[2026-01-02 19:32:33.060] INFO: IFS SourceLines - POST TaxItem
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='68FCB0E5AEDD48E7AC3EB0FA13E3C714')/TaxItems"
-    taxItemPayload: {
-      "ParentObjkey": "68FCB0E5AEDD48E7AC3EB0FA13E3C714",
-      "TaxPercentageEditable": true,
-      "TaxCurrAmountEditable": true,
-      "TaxBaseCurrAmountEditable": true,
-      "NonDedTaxCurrAmtEditable": true,
-      "TotalTaxCurrAmountEditable": true,
-      "Transferred": false,
-      "Company": "CAB",
-      "TransactionCompany": "CAB",
-      "SourceRef2": "*",
-      "SourceRef3": "*",
-      "SourceRef4": "*",
-      "SourceRef5": "*",
-      "TaxCode": "PIB_CABACOMPRAS",
-      "TaxType": "Tax",
-      "TaxPercentage": 0,
-      "DeductiblePercentage": 0,
-      "TaxCurrAmount": 62,
-      "TaxDomAmount": 62,
-      "TaxBaseCurrAmount": 0,
-      "TaxBaseDomAmount": 0,
-      "TaxBaseParallelAmount": 0,
-      "NonDedTaxCurrAmount": 0,
-      "NonDedTaxDomAmount": 0,
-      "NonDedTaxParallelAmount": 0,
-      "TotalTaxCurrAmount": 62,
-      "TotalTaxDomAmount": 62
-    }
-[2026-01-02 19:32:33.262] INFO: IFS SourceLines - TaxItem OK
-    status: 201
-[2026-01-02 19:32:33.262] INFO: IFS SourceLines - POST TaxItem
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='68FCB0E5AEDD48E7AC3EB0FA13E3C714')/TaxItems"
-    taxItemPayload: {
-      "ParentObjkey": "68FCB0E5AEDD48E7AC3EB0FA13E3C714",
-      "TaxPercentageEditable": true,
-      "TaxCurrAmountEditable": true,
-      "TaxBaseCurrAmountEditable": true,
-      "NonDedTaxCurrAmtEditable": true,
-      "TotalTaxCurrAmountEditable": true,
-      "Transferred": false,
-      "Company": "CAB",
-      "TransactionCompany": "CAB",
-      "SourceRef2": "*",
-      "SourceRef3": "*",
-      "SourceRef4": "*",
-      "SourceRef5": "*",
-      "TaxCode": "IVA_CF21",
-      "TaxType": "Tax",
-      "TaxPercentage": 21,
-      "DeductiblePercentage": 100,
-      "TaxCurrAmount": 130200,
-      "TaxDomAmount": 130200,
-      "TaxParallelAmount": 0,
-      "TaxBaseCurrAmount": 620000,
-      "TaxBaseDomAmount": 620000,
-      "TaxBaseParallelAmount": 0,
-      "NonDedTaxCurrAmount": 0,
-      "NonDedTaxDomAmount": 0,
-      "NonDedTaxParallelAmount": 0,
-      "TotalTaxCurrAmount": 130200,
-      "TotalTaxDomAmount": 130200,
-      "TotalTaxParallelAmount": 0
-    }
-[2026-01-02 19:32:33.475] INFO: IFS SourceLines - TaxItem OK
-    status: 201
-[2026-01-02 19:32:33.475] INFO: IFS SourceLines - SaveToSrcTaxItemTable
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='68FCB0E5AEDD48E7AC3EB0FA13E3C714')/IfsApp.ManualSupplierInvoiceAssistantHandling.SourceLineVirtual.SaveToSrcTaxItemTable"
-[2026-01-02 19:32:33.729] INFO: IFS SourceLines - saved
-    status: 200
-    data: {
-      "@odata.context": "https://prod-metropol.ifsar.com.ar:48050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#IfsApp.ManualSupplierInvoiceAssistantHandling.RtnInfoAfterSaveStructure",
-      "TaxLimitApplied": null
-    }
-[2026-01-02 19:32:33.729] INFO: SUBMIT – STEP P2C - Percepciones guardadas
-    srcLineObjkey: "68FCB0E5AEDD48E7AC3EB0FA13E3C714"
-    count: 3
-[2026-01-02 19:32:33.729] INFO: IFS FinishInvoice - REQUEST
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/FinishInvoice"
-    headers: {
-      "Accept": "application/json;odata.metadata=full;IEEE754Compatible=true",
-      "Content-Type": "application/json;IEEE754Compatible=true"
-    }
-    body: {
-      "Objkey": "617F74C446DA40EB8E0491079F92BDF7",
-      "Identity": "561",
-      "UpdateHeader": false,
-      "IsZeroInv": false
-    }
-[2026-01-02 19:32:34.163] INFO: IFS FinishInvoice - RESPONSE OK
-    status: 200
-    data: {
-      "@odata.context": "https://prod-metropol.ifsar.com.ar:48050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#Edm.Decimal",
-      "value": "399250"
-    }
-    objkey: "617F74C446DA40EB8E0491079F92BDF7"
-[2026-01-02 19:32:34.163] INFO: SUBMIT-OC – STEP F1 - Finish OK (InvoiceId)
-    finishStatus: 200
-    invoiceIdValue: "399250"
-[2026-01-02 19:32:34.551] INFO: ReceiptInfoSet – respuesta
-    url: "/ReceiptHandling.svc/ReceiptInfoSet?$filter=CSupRefNo%20eq%20'00023573'"
-    status: 200
-    dataPreview: {
-      "length": 0
-    }
-[2026-01-02 19:32:34.551] ERROR: ReceiptInfoSet – sin filas para este remito, se aborta flujo
-    remito: "00023573"
-[2026-01-02 19:32:34.551] ERROR: SUBMIT – ERROR
-    invoiceId: 11704051
-    objkey: "617F74C446DA40EB8E0491079F92BDF7"
-    errMsg: "Error en el remito de la factura"
-    errCode: "RECEIPT_REFERENCE_NOT_FOUND"
-[2026-01-02 19:32:34.739] INFO: IFS – CancelAndNewInvoiceVirtual
-    url: "/ManualSupplierInvoiceHandling.svc/CancelAndNewInvoiceVirtualSet"
-    status: 201
-    request: {
-      "Company": "CAB",
-      "Identity": "561",
-      "SeriesId": "FAP",
-      "InvoiceNo": "00013-00011031",
-      "InvoiceId": 399250,
-      "Currency": "ARS",
-      "CopyMode": "FALSE",
-      "ShowVoucher": "TRUE"
-    }
-    responsePreview: {
-      "@odata.context": "https://prod-metropol.ifsar.com.ar:48050/int/ifsapplications/projection/v1/ManualSupplierInvoiceHandling.svc/$metadata#CancelAndNewInvoiceVirtualSet/$entity",
-      "@odata.etag": "W/\"Vy8iRDQ1RDlCNjM0MUFFNEY1NkFCQjJFRjBDQjlGNDFDODgi\"",
-      "luname": "CancelAndNewInvoiceVirtual",
-      "keyref": "D45D9B6341AE4F56ABB2EF0CB9F41C88",
-      "Objkey": "D45D9B6341AE4F56ABB2EF0CB9F41C88",
-      "ParentObjkey": null,
-      "Objmodified": "2026-01-02",
-      "ObjCreatedBy": "XTRACT",
-      "Company": "CAB",
-      "Identity": "561",
-      "SeriesId": "FAP",
-      "InvoiceNo": "00013-00011031",
-      "InvoiceId": 399250,
-      "Currency": "ARS",
-      "VoucherDate": null,
-      "AccountingYear": null,
-      "Period": null,
-      "UserGroup": null,
-      "VoucherType": null,
-      "VoucherNo": null,
-      "AutomaticAllotment": null,
-      "VoucherDateFinal": null,
-      "AccountingYearFinal": null,
-      "PeriodFinal": null,
-      "UserGroupFinal": null,
-      "VoucherTypeFinal": null,
-      "VoucherNoFinal": null,
-      "AutomaticAllotmentFinal": null,
-      "OriVoucherDate": null,
-      "OriVoucherDateFinal": null,
-      "CopyMode": "FALSE",
-      "PeriodAllocated": "N",
-      "PeriodAllocClosed": null,
-      "NewCompany": "CAB",
-      "NewIdentity": "561",
-      "NewCurrency": "ARS",
-      "ShowVoucher": "TRUE",
-      "FunctionGroup": "K",
-      "DisplayTitle": "Cancel Invoice"
-    }
-[2026-01-02 19:32:34.739] INFO: CANCEL – CancelAndNewInvoiceVirtualSet ejecutado
-    step: "CANCEL_STEP_1"
-    status: 201
-    objkey: "D45D9B6341AE4F56ABB2EF0CB9F41C88"
-[2026-01-02 19:32:35.094] INFO: IFS – CancelInvoice
-    url: "/ManualSupplierInvoiceHandling.svc/CancelInvoice"
-    status: 200
-    objkey: "D45D9B6341AE4F56ABB2EF0CB9F41C88"
-    responsePreview: {
-      "@odata.context": "https://prod-metropol.ifsar.com.ar:48050/int/ifsapplications/projection/v1/ManualSupplierInvoiceHandling.svc/$metadata#IfsApp.ManualSupplierInvoiceHandling.CancelInvoiceStructure",
-      "VoucherDate": null,
-      "VoucherType": null,
-      "VoucherNo": null,
-      "VoucherDateFinal": null,
-      "VoucherTypeFinal": null,
-      "VoucherNoFinal": null,
-      "Error": "NOERROR"
-    }
-[2026-01-02 19:32:35.094] INFO: CANCEL – CancelInvoice ejecutado
-    step: "CANCEL_STEP_2"
-    status: 200
-    objkey: "D45D9B6341AE4F56ABB2EF0CB9F41C88"
-[2026-01-02 19:32:36.324] INFO: XTRACT PUT - RESPONSE
-    invoiceId: 11704051
-    putStatus: 200
-    baseURL: "https://private-anon-64fd10d015-xtractapi.apiary-proxy.com/api/v1"
+[2026-01-05 17:48:57.647] ERROR: INV[Xtract:11714551] ERROR
+    invoiceId: 11714551
+    flow: "NO_OC"
+    objkey: ""
+    ifsInvoiceId: ""
+    message: "No fue posible contabilizar la factura. Por favor, verifique que los datos sean correctos."
+[2026-01-05 17:48:57.647] INFO: INV[Xtract:11714551] CANCEL skipped (no IFS InvoiceId)
+    invoiceId: 11714551
+[2026-01-05 17:48:57.647] INFO: INV[Xtract:11714551] XTRACT PUT → start (/invoices/11714551)
+    invoiceId: 11714551
+    accounted: "with_errors"
+    message: "No fue posible contabilizar la factura. Por favor, verifique que los datos sean correctos."
+[2026-01-05 17:48:57.975] INFO: INV[Xtract:11714551] XTRACT PUT → response
+    invoiceId: 11714551
     attempt: 1
-    putDataPreview: {
-      "status": "ok"
+    status: 200
+    accounted: "with_errors"
+[2026-01-05 17:48:57.975] INFO: INV[Xtract:11714551] SUMMARY
+    invoiceId: 11714551
+    flow: "NO_OC"
+    ok: false
+    ifsInvoiceId: ""
+    xtractAccounted: "with_errors"
+    message: "No fue posible contabilizar la factura. Por favor, verifique que los datos sean correctos."
+[2026-01-05 17:48:57.975] ERROR: BATCH SUBMIT - ERROR
+    invoiceId: 11714551
+    err: "IFS POST failed: 403"
+[2026-01-05 17:48:58.235] INFO: Xtract: factura SIN OC (orden_de_compra vacío)
+    invoiceId: 11714550
+[2026-01-05 17:48:58.236] INFO: INV[Xtract:11714550] START
+    invoiceId: 11714550
+[2026-01-05 17:48:58.436] INFO: Xtract: factura SIN OC (orden_de_compra vacío)
+    invoiceId: 11714550
+[2026-01-05 17:48:58.436] INFO: INV[Xtract:11714550] NO OC
+    invoiceId: 11714550
+[2026-01-05 17:48:58.993] INFO: INV[Xtract:11714550] FX rate
+    invoiceId: 11714550
+    company: ""
+    currency: "ARS"
+[2026-01-05 17:48:58.994] INFO: INV[Xtract:11714550] Header ready
+    invoiceId: 11714550
+    flow: "NO_OC"
+    company: ""
+    identity: ""
+    seriesId: ""
+    invoiceNo: "00001-00000055"
+    currency: "ARS"
+    isCompInt: false
+    oc: ""
+    ncf: "1 Comision por ventas 25 Diciembre - 31"
+[2026-01-05 17:48:58.994] WARN: IFS IdentityInvoiceInfoSet – company/identity vacíos, se devuelve null
+    company: ""
+    identity: ""
+[2026-01-05 17:48:58.994] INFO: INV[Xtract:11714550] ReportAndWithhold
+    invoiceId: 11714550
+    isWithholdBlocked: false
+[2026-01-05 17:48:58.994] INFO: IFS POST header - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet"
+    headers: {
+      "Content-Type": "application/json"
     }
-[2026-01-02 19:32:36.324] ERROR: BATCH SUBMIT - ERROR
-    invoiceId: 11704051
-    err: "Error en el remito de la factura"
+    headerPreview: {
+      "Company": "",
+      "Identity": "",
+      "InvoiceNo": "00001-00000055",
+      "SeriesId": "",
+      "InvoiceRecipient": "",
+      "InvActualNetCurrAmt": 1120,
+      "InvVatCurrAmt": 235.2,
+      "Currency": "ARS"
+    }
