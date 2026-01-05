@@ -80,7 +80,7 @@ export function mapKeyToTaxCode(key: string, ivaPct?: number): string {
   if (k === "percepciones_iibb_caba") return "PIB_CABACOMPRAS";
 
   // 🔁 AJUSTE: percepcion_iibb_arba funciona igual que percepciones_iibb_caba
-  if (k === "percepcion_iibb_arba") return "PIB_CABACOMPRAS";
+  if (k === "percepcion_iibb_arba") return "PIB_BACOMPRAS";
 
   // Percepción IVA específica: aceptamos prefijos tipo "percepcion_iva_*"
   if (normalizeSeparators(key).startsWith("percepcion_iva")) return "PERC_IVA3";
