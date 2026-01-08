@@ -29,50 +29,87 @@ const getOC = (inv: XtractInvoice): string =>
   String(
     (inv as any)?.orden_de_compra ??
       (inv as any)?.extras?.orden_de_compra ??
+      (inv as any)?.extras?.oc ??
+      (inv as any)?.purchase_order ??
+      (inv as any)?.extras?.purchase_order ??
       ""
   )
     .trim()
     .replace(/\D+/g, "")
     .replace(/^0+/, "");
 
+// suma de InvoicedNetAmount para diagnóstico (IFS)
+const sumInvoicedNetAmount = (lines: any[]): number =>
+  round2((lines ?? []).reduce((acc, l) => acc + toNumber(l?.InvoicedNetAmount), 0));
+
 type MatchResult =
   | { ok: true; line: any }
-  | { ok: false; reason: "PRICE_MISMATCH" | "QTY_MISMATCH" | "NO_MATCH" };
+  | {
+      ok: false;
+      reason:
+        | "PRICE_MISMATCH"
+        | "QTY_MISMATCH"
+        | "PRICE_QTY_MISMATCH"
+        | "NO_MATCH";
+    };
 
-function matchProductToLine(
-  product: any,
-  lines: any[],
-  usedIdx: Set<number>
-): MatchResult {
-  const qty = toNumber(product.quantity);
-  const price = round2(toNumber(product.unit_amount));
+/**
+ * Match “inteligente”:
+ * 1) busca match exacto (qty+price)
+ * 2) si no encuentra, detecta si hay al menos un qty match y/o price match en alguna línea
+ */
+function matchProductToLine(product: any, lines: any[], usedIdx: Set<number>): MatchResult {
+  const qty = toNumber(product?.quantity);
+  const price = round2(toNumber(product?.unit_amount));
+
+  // 1) exact match
+  for (let i = 0; i < lines.length; i++) {
+    if (usedIdx.has(i)) continue;
+    const l = lines[i];
+
+    const lQty = toNumber(l?.ReceiptQty);
+    const lPrice = round2(toNumber(l?.FbuyUnitPrice));
+
+    if (qty === lQty && price === lPrice) {
+      usedIdx.add(i);
+      return { ok: true, line: l };
+    }
+  }
+
+  // 2) diagnosticar mismatch
+  let foundQtyMatch = false;
+  let foundPriceMatch = false;
 
   for (let i = 0; i < lines.length; i++) {
     if (usedIdx.has(i)) continue;
     const l = lines[i];
 
-    const lQty = toNumber(l.ReceiptQty);
-    const lPrice = round2(toNumber(l.FbuyUnitPrice));
+    const lQty = toNumber(l?.ReceiptQty);
+    const lPrice = round2(toNumber(l?.FbuyUnitPrice));
 
-    const qtyOk = qty === lQty;
-    const priceOk = price === lPrice;
-
-    if (qtyOk && priceOk) {
-      usedIdx.add(i);
-      return { ok: true, line: l };
-    }
-
-    if (qtyOk && !priceOk) {
-      return { ok: false, reason: "PRICE_MISMATCH" };
-    }
-
-    if (!qtyOk && priceOk) {
-      return { ok: false, reason: "QTY_MISMATCH" };
-    }
+    if (qty === lQty) foundQtyMatch = true;
+    if (price === lPrice) foundPriceMatch = true;
   }
+
+  if (foundQtyMatch && !foundPriceMatch) return { ok: false, reason: "PRICE_MISMATCH" };
+  if (!foundQtyMatch && foundPriceMatch) return { ok: false, reason: "QTY_MISMATCH" };
+  if (foundQtyMatch && foundPriceMatch) return { ok: false, reason: "PRICE_QTY_MISMATCH" };
 
   return { ok: false, reason: "NO_MATCH" };
 }
+
+function makeErr(code: string, message: string, extra?: Record<string, any>) {
+  const e: any = new Error(message);
+  e.code = code;
+  if (extra) Object.assign(e, extra);
+  return e;
+}
+
+const fmtMoney = (n: number) => {
+  const v = round2(toNumber(n));
+  // número “simple” para Xtract (sin locale raro)
+  return String(v);
+};
 
 /* ───────────────── main flow ───────────────── */
 
@@ -91,15 +128,17 @@ export async function runOcMatchingFlow(args: {
   const oc = getOC(inv);
 
   if (!company || !invoiceIdValue || !oc) {
-    throw new Error("Datos mínimos faltantes para conciliación por OC");
+    throw makeErr("OC_FLOW_MISSING_DATA", "Datos mínimos faltantes para conciliación por OC", {
+      company,
+      invoiceIdValue,
+      oc,
+    });
   }
 
-  const remito =
-    String((inv as any)?.extras?.remito ?? (inv as any)?.remito ?? "").trim();
-
+  const remito = String((inv as any)?.extras?.remito ?? (inv as any)?.remito ?? "").trim();
   const receiptReference = await getReceiptReferenceByRemito(remito);
 
-  const net = getSubtotalSinIva(inv);
+  const net = round2(getSubtotalSinIva(inv));
   const voucherDate = String(header.InvoiceDate ?? "").trim();
 
   await sendDataToPurchase({
@@ -138,7 +177,9 @@ export async function runOcMatchingFlow(args: {
   });
 
   const parentObjkey = mh.objkey;
-  if (!parentObjkey) throw new Error("MatchingHeader no devolvió Objkey");
+  if (!parentObjkey) {
+    throw makeErr("OC_MATCHINGHEADER_NO_OBJKEY", "MatchingHeader no devolvió Objkey");
+  }
 
   const ml = await getMatchingLines({
     ParentObjkey: parentObjkey,
@@ -163,15 +204,51 @@ export async function runOcMatchingFlow(args: {
   });
 
   const lines = ml.valueArray ?? [];
+
+  // ✅ Caso: IFS no devolvió líneas para ese receipt/oc
   if (!lines.length) {
-    const err: any = new Error("No tiene OC para conciliar en IFS");
-    err.code = "NO_MATCHING_LINES";
-    throw err;
+    throw makeErr("NO_MATCHING_LINES", "La factura no tiene OC para conciliar", {
+      oc,
+      remito,
+      receiptReference,
+    });
   }
 
-  const products = Array.isArray((inv as any).products)
-    ? (inv as any).products
-    : [];
+  const sumLines = round2(sumInvoicedNetAmount(lines));
+  const diffNet = round2(net - sumLines);
+
+  logger.info(
+    {
+      oc,
+      remito,
+      receiptReference,
+      invoiceNet: net,
+      ifsLinesCount: lines.length,
+      ifsLinesNetSum: sumLines,
+      diffNet,
+    },
+    "OC-MATCH – líneas obtenidas desde IFS"
+  );
+
+  // ✅ NUEVO: si el neto total ya no coincide, devolvemos motivo explícito
+  if (Math.abs(diffNet) > 0.01) {
+    throw makeErr(
+      "OC_NET_MISMATCH",
+      `Coincide Remito, pero no coincide el monto neto (Factura=${fmtMoney(net)} / OC=${fmtMoney(sumLines)})`,
+      { oc, remito, receiptReference, invoiceNet: net, ifsLinesNetSum: sumLines, diffNet }
+    );
+  }
+
+  const products = Array.isArray((inv as any).products) ? (inv as any).products : [];
+
+  if (!products.length) {
+    throw makeErr("OC_NOT_MATCHED", "La factura tiene OC pero no coincide para conciliar", {
+      detail: "Factura sin products[] para comparar",
+      oc,
+      invoiceNet: net,
+      ifsLinesNetSum: sumLines,
+    });
+  }
 
   const usedIdx = new Set<number>();
   const matchedLines: any[] = [];
@@ -180,18 +257,38 @@ export async function runOcMatchingFlow(args: {
     const res = matchProductToLine(p, lines, usedIdx);
 
     if (!res.ok) {
-      const err: any = new Error();
       if (res.reason === "PRICE_MISMATCH") {
-        err.message = "Coincide Remito, No coincide el precio y si coincide la cantidad";
-        err.code = "PRICE_MISMATCH";
-      } else if (res.reason === "QTY_MISMATCH") {
-        err.message = "Coincide Remito, No coincide la cantidad y si coincide el precio";
-        err.code = "QTY_MISMATCH";
-      } else {
-        err.message = "No se encontró línea de OC para conciliar";
-        err.code = "NO_MATCHING_LINES";
+        throw makeErr("OC_PRICE_MISMATCH", "Coincide Remito, No coincide el precio y si coincide la cantidad", {
+          oc,
+          remito,
+          receiptReference,
+        });
       }
-      throw err;
+
+      if (res.reason === "QTY_MISMATCH") {
+        throw makeErr("OC_QTY_MISMATCH", "Coincide Remito, No coincide la cantidad y si coincide el precio", {
+          oc,
+          remito,
+          receiptReference,
+        });
+      }
+
+      if (res.reason === "PRICE_QTY_MISMATCH") {
+        throw makeErr("OC_PRICE_QTY_MISMATCH", "Coincide Remito, No coincide precio y no cantidad", {
+          oc,
+          remito,
+          receiptReference,
+        });
+      }
+
+      // NO_MATCH
+      throw makeErr("OC_NOT_MATCHED", "La factura tiene OC pero no coincide para conciliar", {
+        oc,
+        remito,
+        receiptReference,
+        invoiceNet: net,
+        ifsLinesNetSum: sumLines,
+      });
     }
 
     matchedLines.push(res.line);

@@ -64,7 +64,7 @@ import {
   type PurchaseOrderRef,
 } from "../services/ifs/purchaseOrdersClient.js";
 
-// 🔄 NUEVO: cliente para cancelar facturas en IFS
+// 🔄 cliente para cancelar facturas en IFS
 import {
   cancelAndNewInvoiceVirtual,
   cancelInvoice,
@@ -124,6 +124,10 @@ function normalizeOcNumber(raw: string): string {
   return digits.replace(/^0+/, "") || digits;
 }
 
+/**
+ * Extrae un mensaje entendible desde distintos shapes (axios/ifs/custom error).
+ * OJO: este NO hace “mapeo” final a Xtract, solo intenta sacar el texto “crudo”.
+ */
 function extractIfsError(err: any): string {
   const d = err?.response?.data;
   if (typeof d === "string") return d;
@@ -142,6 +146,23 @@ function extractIfsError(err: any): string {
     }
   }
   return err?.message || "Error desconocido de IFS";
+}
+
+/**
+ * Versión “deep”: si el error real está en err.cause (o en un wrapper),
+ * intenta extraer desde ahí también.
+ */
+function extractIfsErrorDeep(err: any): string {
+  const first = extractIfsError(err);
+  if (first && first !== "Error desconocido de IFS") return first;
+
+  const cause = err?.cause;
+  if (cause) {
+    const fromCause = extractIfsError(cause);
+    if (fromCause) return fromCause;
+  }
+
+  return first || "Error desconocido de IFS";
 }
 
 // Log compacto con prefijo por factura (Xtract)
@@ -163,9 +184,7 @@ const xtractToken =
   "";
 
 if (!xtractToken) {
-  logger.warn(
-    "XTRACT_TOKEN no está definido en el .env — el PUT fallará con 401."
-  );
+  logger.warn("XTRACT_TOKEN no está definido en el .env — el PUT fallará con 401.");
 }
 
 const xtractPutClient = axios.create({
@@ -211,12 +230,7 @@ async function putXtract(invoiceId: number, body: Record<string, any>) {
       lastStatus = resp.status;
 
       logger.info(
-        {
-          invoiceId,
-          attempt: i + 1,
-          status: resp.status,
-          accounted,
-        },
+        { invoiceId, attempt: i + 1, status: resp.status, accounted },
         `${invTag(invoiceId)} XTRACT PUT → response`
       );
 
@@ -233,6 +247,242 @@ async function putXtract(invoiceId: number, body: Record<string, any>) {
 }
 
 // ─────────────────────────────────────────────
+// ✅ CRÍTICO: Mapeo FINAL de error → mensaje/código para Xtract
+// ─────────────────────────────────────────────
+
+type XtractPreset = { code: string; message: string };
+
+/**
+ * ✅ Prioridad absoluta: si en algún punto alguien setea `err.xtract = {code,message}`,
+ * lo respetamos SIEMPRE (aunque el error venga envuelto).
+ */
+function getXtractPreset(err: any): XtractPreset | null {
+  const pick = (x: any): XtractPreset | null => {
+    const code = String(x?.code ?? "").trim();
+    const message = String(x?.message ?? "").trim();
+    if (!code || !message) return null;
+    return { code, message };
+  };
+
+  const direct = pick(err?.xtract);
+  if (direct) return direct;
+
+  const fromCause = pick(err?.cause?.xtract);
+  if (fromCause) return fromCause;
+
+  const fromData = pick(err?.data?.xtract);
+  if (fromData) return fromData;
+
+  const fromResponseData = pick(err?.response?.data?.xtract);
+  if (fromResponseData) return fromResponseData;
+
+  return null;
+}
+
+/**
+ * Detecta si el mensaje ya es uno de negocio (y NO debe pisarse por genérico).
+ */
+function isBusinessMessage(msg: string): boolean {
+  const m = String(msg || "").trim();
+  if (!m) return false;
+
+  const allow = [
+    "Coincide Remito, No coincide la cantidad y si coincide el precio",
+    "Coincide Remito, No coincide precio y si cantidad",
+    "Coincide Remito, No coincide precio y no cantidad",
+    "La factura no tiene OC para conciliar",
+    "La factura no tiene OC para conciliar en IFS",
+    "No se encontraron postings para balancear la factura",
+    "Error al generar línea de redondeo",
+    "Factura mal balanceada - con saldo",
+    "falta de información contable",
+    "La factura ya existe en IFS",
+    "Error en el remito de la factura",
+    "OC no encontrada en IFS",
+    // ✅ nuevo: mensajes OC “genéricos” que no queremos pisar
+    "La factura tiene OC pero no coincide para conciliar",
+  ];
+  if (allow.includes(m)) return true;
+
+  // ✅ toda familia “Coincide Remito,” (incluye net mismatch)
+  if (m.startsWith("Coincide Remito,")) return true;
+
+  const mm = m.toLowerCase();
+  if (mm.includes("no tiene oc") && mm.includes("concili")) return true;
+
+  if (mm.includes("la factura tiene oc") && mm.includes("no coincide")) return true;
+
+  if (mm.includes("oc no encontrada") || mm.includes("orderno=")) return true;
+
+  return false;
+}
+
+/**
+ * Mapea un code “usable” basado en el mensaje, cuando no vino code.
+ */
+function inferCodeFromBusinessMessage(msg: string): string {
+  const m = String(msg || "").trim();
+  const ml = m.toLowerCase();
+
+  if (ml.includes("no coincide el monto neto")) return "OC_NET_MISMATCH";
+
+  if (m.includes("No coincide la cantidad") && m.includes("coincide el precio")) {
+    return "OC_QTY_MISMATCH";
+  }
+  if (m.includes("No coincide precio") && m.includes("si cantidad")) {
+    return "OC_PRICE_MISMATCH";
+  }
+  if (m.includes("No coincide precio") && m.includes("no cantidad")) {
+    return "OC_PRICE_QTY_MISMATCH";
+  }
+
+  if (ml.includes("no tiene oc") && ml.includes("concili")) {
+    return "NO_MATCHING_LINES";
+  }
+
+  if (m === "Factura mal balanceada - con saldo") return "UNBALANCED_INVOICE";
+  if (m === "falta de información contable") return "ACCOUNTING_INFO_MISSING";
+  if (m === "La factura ya existe en IFS") return "INVOICE_ALREADY_EXISTS";
+  if (m === "Error en el remito de la factura") return "RECEIPT_REFERENCE_ERROR";
+  if (m.startsWith("OC no encontrada en IFS") || ml.includes("oc no encontrada"))
+    return "PO_NOT_FOUND";
+
+  if (m === "No se encontraron postings para balancear la factura")
+    return "BALANCE_NO_POSTINGS";
+  if (m === "Error al generar línea de redondeo") return "ROUNDING_POSTING_FAILED";
+
+  // fallback OC
+  if (ml.includes("la factura tiene oc") && ml.includes("no coincide")) return "OC_NOT_MATCHED";
+
+  return "BUSINESS_ERROR";
+}
+
+/**
+ * ✅ Mapeo FINAL de error → mensaje/código para Xtract.
+ * Centraliza TODA la lógica (y evita que se “pise” con genéricos).
+ */
+function mapErrorToXtract(err: any): { code: string; message: string } {
+  // ✅ -1) PRIORIDAD ABSOLUTA: preset xtract (si existe)
+  const preset = getXtractPreset(err);
+  if (preset) return preset;
+
+  const incomingCode =
+    String(err?.code ?? err?.cause?.code ?? "GENERIC_ERROR").trim() || "GENERIC_ERROR";
+
+  const raw = extractIfsErrorDeep(err);
+
+  const directMsg = String(err?.message ?? "").trim();
+  const causeMsg = String(err?.cause?.message ?? "").trim();
+
+  // ✅ mensajes “de negocio” (no pisar)
+  if (isBusinessMessage(directMsg)) {
+    const code =
+      incomingCode !== "GENERIC_ERROR"
+        ? incomingCode
+        : inferCodeFromBusinessMessage(directMsg);
+
+    if (code === "NO_MATCHING_LINES") {
+      return { code, message: "La factura no tiene OC para conciliar" };
+    }
+    return { code, message: directMsg };
+  }
+
+  if (isBusinessMessage(causeMsg)) {
+    const code =
+      incomingCode !== "GENERIC_ERROR"
+        ? incomingCode
+        : inferCodeFromBusinessMessage(causeMsg);
+
+    if (code === "NO_MATCHING_LINES") {
+      return { code, message: "La factura no tiene OC para conciliar" };
+    }
+    return { code, message: causeMsg };
+  }
+
+  if (isBusinessMessage(raw)) {
+    const code =
+      incomingCode !== "GENERIC_ERROR"
+        ? incomingCode
+        : inferCodeFromBusinessMessage(raw);
+
+    if (code === "NO_MATCHING_LINES") {
+      return { code, message: "La factura no tiene OC para conciliar" };
+    }
+    return { code, message: raw };
+  }
+
+  // normalizamos raw para reglas por texto
+  const rawLower = String(raw || "").toLowerCase();
+
+  // 1) Mapeo por code
+  if (incomingCode === "PO_NOT_FOUND") {
+    return { code: incomingCode, message: err?.message || "OC no encontrada en IFS" };
+  }
+  if (incomingCode === "NO_MATCHING_LINES") {
+    return { code: incomingCode, message: "La factura no tiene OC para conciliar" };
+  }
+  if (incomingCode === "UNBALANCED_INVOICE") {
+    return { code: incomingCode, message: "Factura mal balanceada - con saldo" };
+  }
+  if (incomingCode === "BALANCE_DIFF_OUT_OF_TOLERANCE") {
+    return {
+      code: incomingCode,
+      message: "Coincide Remito, No coincide precio y si cantidad",
+    };
+  }
+  if (incomingCode === "BALANCE_NO_POSTINGS") {
+    return {
+      code: incomingCode,
+      message: "No se encontraron postings para balancear la factura",
+    };
+  }
+  if (incomingCode === "ROUNDING_POSTING_FAILED") {
+    return { code: incomingCode, message: "Error al generar línea de redondeo" };
+  }
+  if (incomingCode === "BALANCE_COMPANY_INFO_NOT_FOUND") {
+    return {
+      code: incomingCode,
+      message: "No se pudo obtener configuración de tolerancia para la compañía",
+    };
+  }
+  if (incomingCode === "ACCOUNTING_INFO_MISSING") {
+    return { code: incomingCode, message: "falta de información contable" };
+  }
+
+  // ✅ Remito / ReceiptReference (FIX)
+  if (
+    incomingCode === "RECEIPT_REFERENCE_NOT_FOUND" ||
+    incomingCode === "RECEIPT_REFERENCE_ERROR"
+  ) {
+    return { code: incomingCode, message: "Error en el remito de la factura" };
+  }
+
+  // 2) Overrides por raw (sin code específico)
+  if (raw?.includes("FinishInvoice failed")) {
+    return { code: "INVOICE_ALREADY_EXISTS", message: "La factura ya existe en IFS" };
+  }
+
+  // ✅ robusto por texto: si aparece ReceiptReference o “remito”
+  if (rawLower.includes("receiptreference") || rawLower.includes("remito")) {
+    return {
+      code:
+        incomingCode !== "GENERIC_ERROR"
+          ? incomingCode
+          : "RECEIPT_REFERENCE_NOT_FOUND",
+      message: "Error en el remito de la factura",
+    };
+  }
+
+  // 3) Default genérico
+  return {
+    code: incomingCode,
+    message:
+      "No fue posible contabilizar la factura. Por favor, verifique que los datos sean correctos.",
+  };
+}
+
+
+// ─────────────────────────────────────────────
 // CheckBalanceForPost – validar balance antes de contabilizar
 // ─────────────────────────────────────────────
 type CheckBalanceParams = {
@@ -242,14 +492,7 @@ type CheckBalanceParams = {
   netCurrAmount: number;
 };
 
-/**
- * Llama a ManualSupplierInvoiceHandling.svc/CheckBalanceForPost.
- * Devuelve true si la factura está balanceada, false si no lo está.
- * Lanza error si la llamada HTTP no es 2xx.
- */
-async function checkBalanceForPost(
-  params: CheckBalanceParams
-): Promise<boolean> {
+async function checkBalanceForPost(params: CheckBalanceParams): Promise<boolean> {
   const { company, invoiceId, grossCurrAmount, netCurrAmount } = params;
 
   const path =
@@ -261,9 +504,7 @@ async function checkBalanceForPost(
     `NetCurrAmount=${netCurrAmount}` +
     `)`;
 
-  const resp = await ifsHttp.get(path, {
-    validateStatus: () => true,
-  });
+  const resp = await ifsHttp.get(path, { validateStatus: () => true });
 
   logger.info(
     {
@@ -281,8 +522,7 @@ async function checkBalanceForPost(
     );
   }
 
-  const value = Boolean(resp.data?.value);
-  return value;
+  return Boolean(resp.data?.value);
 }
 
 // ─────────────────────────────────────────────
@@ -313,9 +553,7 @@ async function getReportAndWithholdFromIFS(
     `%20and%20Identity%20eq%20%27${identity}%27` +
     `%20and%20cast(PartyType,Edm.String)%20eq%20%27SUPPLIER%27`;
 
-  const resp = await ifsHttp.get(url, {
-    validateStatus: () => true,
-  });
+  const resp = await ifsHttp.get(url, { validateStatus: () => true });
 
   if (resp.status < 200 || resp.status >= 300) {
     logger.warn(
@@ -328,9 +566,7 @@ async function getReportAndWithholdFromIFS(
   const arr = Array.isArray(resp.data?.value) ? resp.data.value : [];
   const first = arr[0];
   const reportAndWithhold: string | null =
-    typeof first?.ReportAndWithhold === "string"
-      ? first.ReportAndWithhold
-      : null;
+    typeof first?.ReportAndWithhold === "string" ? first.ReportAndWithhold : null;
 
   logger.info(
     { company, identity, reportAndWithhold },
@@ -351,15 +587,10 @@ type CompanyInvoiceInfo = {
   [k: string]: any;
 };
 
-async function getCompanyInvoiceInfo(
-  company: string
-): Promise<CompanyInvoiceInfo | null> {
+async function getCompanyInvoiceInfo(company: string): Promise<CompanyInvoiceInfo | null> {
   const c = company.trim();
   if (!c) {
-    logger.warn(
-      { company: c },
-      "IFS CompanyInvoiceInfo – company vacío, se devuelve null"
-    );
+    logger.warn({ company: c }, "IFS CompanyInvoiceInfo – company vacío, se devuelve null");
     return null;
   }
 
@@ -377,7 +608,6 @@ async function getCompanyInvoiceInfo(
     return null;
   }
 
-  // log compacto: solo tolerancias
   logger.info(
     {
       company: c,
@@ -392,7 +622,7 @@ async function getCompanyInvoiceInfo(
 }
 
 // ─────────────────────────────────────────────
-// NUEVO FLUJO DE BALANCEO con ManSuppInvoicePostingsArray
+// FLUJO DE BALANCEO con ManSuppInvoicePostingsArray
 // ─────────────────────────────────────────────
 type PostingRow = {
   CurrAmount?: number | string;
@@ -438,11 +668,7 @@ async function createRoundingPostingLine(params: {
 }) {
   const { objkey, header, inv, roundingDiff, company, invoiceId } = params;
 
-  const invCurrency = (
-    header.Currency ||
-    (inv as any).currency ||
-    "ARS"
-  ).toUpperCase();
+  const invCurrency = (header.Currency || (inv as any).currency || "ARS").toUpperCase();
 
   let postingJson = buildRoundingPostingBody({
     objkey,
@@ -483,9 +709,7 @@ async function createRoundingPostingLine(params: {
   );
 
   if (!res.ok) {
-    const err: any = new Error(
-      `Rounding posting not OK (details=${res.okDetails})`
-    );
+    const err: any = new Error(`Rounding posting not OK (details=${res.okDetails})`);
     err.code = "ROUNDING_POSTING_FAILED";
     err.status = res.status;
     err.batchDetails = res.okDetails;
@@ -504,19 +728,14 @@ async function applyBalanceFlowNoPO(params: {
   currencyCode: string;
   rateInfo?: { CurrRate?: number; DivFactor?: number } | null;
 }) {
-  const { company, ifsInvoiceId, header, inv, objkey, currencyCode, rateInfo } =
-    params;
+  const { company, ifsInvoiceId, header, inv, objkey, currencyCode, rateInfo } = params;
 
   logger.info({ company, ifsInvoiceId, currencyCode }, "BALANCE – start");
 
-  const postings = await getManSuppInvoicePostingsArray({
-    company,
-    invoiceId: ifsInvoiceId,
-  });
+  const postings = await getManSuppInvoicePostingsArray({ company, invoiceId: ifsInvoiceId });
 
   if (!postings.length) {
-    const msg = "ManSuppInvoicePostingsArray devolvió 0 filas";
-    const err: any = new Error(msg);
+    const err: any = new Error("ManSuppInvoicePostingsArray devolvió 0 filas");
     err.code = "BALANCE_NO_POSTINGS";
     throw err;
   }
@@ -544,24 +763,21 @@ async function applyBalanceFlowNoPO(params: {
 
   const companyInfo = await getCompanyInvoiceInfo(company);
   if (!companyInfo) {
-    const msg = `[BALANCE] No se pudo obtener Reference_CompanyInvoiceInfo para la compañía ${company}`;
-    const err: any = new Error(msg);
+    const err: any = new Error(
+      `No se pudo obtener Reference_CompanyInvoiceInfo para la compañía ${company}`
+    );
     err.code = "BALANCE_COMPANY_INFO_NOT_FOUND";
     throw err;
   }
 
-  const invCurr =
-    (currencyCode || header.Currency || "").toUpperCase() || "ARS";
+  const invCurr = (currencyCode || header.Currency || "").toUpperCase() || "ARS";
   const tolDom = round2(toNumber(companyInfo.CImporteTolerDom as any));
   const tolCurr = round2(toNumber(companyInfo.CImporteTolerCurr as any));
 
   let diffForCompare = diff;
   let tolerance = 0;
 
-  if (
-    invCurr === "ARS" ||
-    invCurr === (companyInfo.CurrencyCode || "").toUpperCase()
-  ) {
+  if (invCurr === "ARS" || invCurr === (companyInfo.CurrencyCode || "").toUpperCase()) {
     diffForCompare = diff;
     tolerance = tolDom || tolCurr;
   } else {
@@ -580,16 +796,14 @@ async function applyBalanceFlowNoPO(params: {
   );
 
   if (Math.abs(diffForCompare) > tolerance) {
-    const msg = `Coincide Remito, No coincide $ y si  Q [BALANCE] Diferencia (${diffForCompare}) supera tolerancia (${tolerance}) para moneda ${invCurr}`;
-    const err: any = new Error(msg);
+    const err: any = new Error(
+      `[BALANCE] Diferencia (${diffForCompare}) supera tolerancia (${tolerance}) para moneda ${invCurr}`
+    );
     err.code = "BALANCE_DIFF_OUT_OF_TOLERANCE";
     throw err;
   }
 
-  logger.info(
-    { company, ifsInvoiceId, diff },
-    "BALANCE – rounding within tolerance"
-  );
+  logger.info({ company, ifsInvoiceId, diff }, "BALANCE – rounding within tolerance");
 
   await createRoundingPostingLine({
     objkey,
@@ -602,7 +816,7 @@ async function applyBalanceFlowNoPO(params: {
 }
 
 // ─────────────────────────────────────────────
-// NUEVO: helper para cancelar factura en IFS
+// helper para cancelar factura en IFS
 // ─────────────────────────────────────────────
 async function cancelInvoiceInIfsSafely(params: {
   company: string;
@@ -612,17 +826,9 @@ async function cancelInvoiceInIfsSafely(params: {
   invoiceId: number;
   currency: string;
 }) {
-  const { company, identity, seriesId, invoiceNo, invoiceId, currency } =
-    params;
+  const { company, identity, seriesId, invoiceNo, invoiceId, currency } = params;
 
-  if (
-    !company ||
-    !identity ||
-    !seriesId ||
-    !invoiceNo ||
-    !invoiceId ||
-    !currency
-  ) {
+  if (!company || !identity || !seriesId || !invoiceNo || !invoiceId || !currency) {
     logger.warn(
       { company, identity, seriesId, invoiceNo, invoiceId, currency },
       "CANCEL – faltan datos mínimos, se omite"
@@ -668,15 +874,7 @@ async function cancelInvoiceInIfsSafely(params: {
     );
   } catch (e: any) {
     logger.error(
-      {
-        company,
-        identity,
-        seriesId,
-        invoiceNo,
-        invoiceId,
-        currency,
-        err: e?.message,
-      },
+      { company, identity, seriesId, invoiceNo, invoiceId, currency, err: e?.message },
       "CANCEL – error"
     );
   }
@@ -686,11 +884,7 @@ async function cancelInvoiceInIfsSafely(params: {
 export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO(
   input: Input
 ) {
-  // ✅ Console limpia: encabezado por factura
-  logger.info(
-    { invoiceId: input.invoiceId },
-    `${invTag(input.invoiceId)} START`
-  );
+  logger.info({ invoiceId: input.invoiceId }, `${invTag(input.invoiceId)} START`);
 
   const inv = await getInvoiceById(input.invoiceId);
   const invoiceNoFromRules = rules.InvoiceNo(inv).InvoiceNo;
@@ -701,7 +895,6 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
   const identityForLookup =
     identityFromAux !== "" ? identityFromAux : rules.Identity(inv).Identity;
 
-  // ───────── OC: detectar, normalizar y lookupear en IFS ─────────
   const ocRaw = getOcRaw(inv as XtractInvoice);
   const ocNormalized = normalizeOcNumber(ocRaw);
   const hasOC = Boolean(ocNormalized);
@@ -716,29 +909,10 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
 
     poRef = await getPurchaseOrderRefByOrderNo(ocNormalized);
 
-    // ✅ NUEVO: si IFS no encontró la OC → marcar Xtract y cortar flujo
     if (!poRef) {
-      const msg = `OC no encontrada en IFS (OrderNo=${ocNormalized})`;
-
-      logger.warn(
-        { invoiceId: input.invoiceId, oc: ocNormalized },
-        `${invTag(input.invoiceId)} PO_NOT_FOUND (stop flow)`
+      const errToThrow: any = new Error(
+        `OC no encontrada en IFS (OrderNo=${ocNormalized})`
       );
-
-      try {
-        await putXtract(input.invoiceId, {
-          accounted: "with_errors",
-          message: msg,
-          integration_response: { message: msg, code: "PO_NOT_FOUND" },
-        });
-      } catch (putErr: any) {
-        logger.error(
-          { invoiceId: input.invoiceId, putErr: putErr?.message },
-          `${invTag(input.invoiceId)} XTRACT PUT failed (PO_NOT_FOUND)`
-        );
-      }
-
-      const errToThrow: any = new Error(msg);
       errToThrow.code = "PO_NOT_FOUND";
       throw errToThrow;
     }
@@ -757,8 +931,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
     logger.info({ invoiceId: input.invoiceId }, `${invTag(input.invoiceId)} NO OC`);
   }
 
-  const effectiveCompany =
-    (poRef?.Company && String(poRef.Company).trim()) || companyBase;
+  const effectiveCompany = (poRef?.Company && String(poRef.Company).trim()) || companyBase;
 
   const effectiveCurrency =
     (poRef?.CurrencyCode && String(poRef.CurrencyCode).trim()) ||
@@ -869,16 +1042,17 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
   });
 
   if (hasOC && poRef && poRef.OrderNo && poRef.VendorNo) {
-    const remitoRaw =
-      (inv as any)?.extras?.remito ?? (inv as any)?.remito ?? "";
+    const remitoRaw = (inv as any)?.extras?.remito ?? (inv as any)?.remito ?? "";
     const remito = String(remitoRaw ?? "").trim();
 
     const ocNormForNcf = ocNormalized;
     const vendorNoForNcf = String(poRef.VendorNo).trim();
 
     if (ocNormForNcf && remito && vendorNoForNcf) {
-      header.NcfReference =
-        `${ocNormForNcf} - ${remito} - ${vendorNoForNcf}`.slice(0, 40);
+      header.NcfReference = `${ocNormForNcf} - ${remito} - ${vendorNoForNcf}`.slice(
+        0,
+        40
+      );
     }
 
     logger.info(
@@ -903,7 +1077,6 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
   const aux4Norm = norm(aux4Raw);
   const isCompInt = aux4Norm.startsWith("COMPINT");
 
-  // ✅ Log compacto del header (sin objetos enormes)
   logger.info(
     {
       invoiceId: input.invoiceId,
@@ -955,16 +1128,13 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
     (header as any).GrossCurrAmount ??
     toNumber(header.InvActualNetCurrAmt) + toNumber(header.InvVatCurrAmt);
 
-  // Para resumen final:
   let finalFlow: "OC" | "NO_OC" = hasOC ? "OC" : "NO_OC";
   let finalOk = false;
   let finalMsg = "";
   let finalXtractAccounted: "completed" | "with_errors" | "" = "";
 
   try {
-    // 1) POST & PATCH header
-    const { objkey: ok, status: postStatus } =
-      await createVirtualInvoice(header);
+    const { objkey: ok, status: postStatus } = await createVirtualInvoice(header);
     objkey = ok;
 
     logger.info(
@@ -978,9 +1148,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
       `${invTag(input.invoiceId)} IFS updateVirtualInvoice`
     );
 
-    const taxesArr = Array.isArray((inv as any).taxes)
-      ? (inv as any).taxes
-      : [];
+    const taxesArr = Array.isArray((inv as any).taxes) ? (inv as any).taxes : [];
     const {
       code: resolvedVatCode,
       pct: resolvedVatPct,
@@ -1005,25 +1173,21 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
 
     const compForDesc = String(header.Company || effectiveCompany || "").trim();
 
-    const baseLinePayload: IfsInvoiceLine = buildIfsInvoiceLine(
-      objkey,
-      header,
-      {
-        vatCode: vatCodeForLine,
-        vatPercentage: vatPctForLine,
-        vatAmountOverride: vatAmountForLine,
-        totalTaxAmountOverride: totalTaxForLine,
-        netAmountOverride: netForLine,
-        description: isCompInt
-          ? `COMPINT ${compForDesc || ""} - línea única IMPTR (monto total)`
-          : vatPctForLine
-            ? `Línea base percepciones (IVA ${vatPctForLine}%)`
-            : "Línea base percepciones (IVA 0%)",
-        hasOC,
-        cpurchaseTypeFromAux8: String(inv?.imputations?.auxiliar8 ?? "").trim(),
-        withholdBlocked: isWithholdBlocked,
-      }
-    );
+    const baseLinePayload: IfsInvoiceLine = buildIfsInvoiceLine(objkey, header, {
+      vatCode: vatCodeForLine,
+      vatPercentage: vatPctForLine,
+      vatAmountOverride: vatAmountForLine,
+      totalTaxAmountOverride: totalTaxForLine,
+      netAmountOverride: netForLine,
+      description: isCompInt
+        ? `COMPINT ${compForDesc || ""} - línea única IMPTR (monto total)`
+        : vatPctForLine
+        ? `Línea base percepciones (IVA ${vatPctForLine}%)`
+        : "Línea base percepciones (IVA 0%)",
+      hasOC,
+      cpurchaseTypeFromAux8: String(inv?.imputations?.auxiliar8 ?? "").trim(),
+      withholdBlocked: isWithholdBlocked,
+    });
 
     const rLine = await createVirtualInvoiceItem(objkey, baseLinePayload);
     lineObjkey = (rLine as any)?.lineObjkey ?? null;
@@ -1042,15 +1206,11 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
     );
 
     if (!lineObjkey) {
-      throw new Error(
-        "No se obtuvo Objkey de la línea base (requerido para SourceLines)."
-      );
+      throw new Error("No se obtuvo Objkey de la línea base (requerido para SourceLines).");
     }
 
     if (!isCompInt) {
-      const perceptions: PerceptionItem[] = buildPerceptions(
-        inv as XtractInvoice
-      );
+      const perceptions: PerceptionItem[] = buildPerceptions(inv as XtractInvoice);
       if (perceptions.length > 0) {
         const srcResp = await createSourceLineForItem({
           SourceObjkey: lineObjkey,
@@ -1058,8 +1218,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
           PackageName: "MAN_SUPP_INVOICE_API",
         });
         const srcLineObjkey = (srcResp as any)?.objkey ?? null;
-        if (!srcLineObjkey)
-          throw new Error("No se obtuvo Objkey del SourceLine.");
+        if (!srcLineObjkey) throw new Error("No se obtuvo Objkey del SourceLine.");
 
         for (const p of perceptions) {
           const taxItem = buildRequiredTaxItemPayload({
@@ -1077,10 +1236,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
           `${invTag(input.invoiceId)} Percepciones guardadas`
         );
       } else {
-        logger.info(
-          { invoiceId: input.invoiceId },
-          `${invTag(input.invoiceId)} Percepciones: 0`
-        );
+        logger.info({ invoiceId: input.invoiceId }, `${invTag(input.invoiceId)} Percepciones: 0`);
       }
     } else {
       logger.info(
@@ -1093,7 +1249,6 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
     // BRANCHING
     // ─────────────────────────────────────────────────────────────
     if (hasOC) {
-      // ========= FLUJO CON OC =========
       finalFlow = "OC";
 
       const rFinish = await finishInvoice({
@@ -1105,16 +1260,15 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
       invoiceIdValue = String(rFinish?.data?.value ?? "").trim();
 
       logger.info(
-        {
-          invoiceId: input.invoiceId,
-          status: rFinish.status,
-          ifsInvoiceId: invoiceIdValue,
-        },
+        { invoiceId: input.invoiceId, status: rFinish.status, ifsInvoiceId: invoiceIdValue },
         `${invTag(input.invoiceId)} IFS finish (OC)`
       );
 
-      if (!invoiceIdValue)
-        throw new Error("No se obtuvo el InvoiceId (value) del finishInvoice.");
+      if (!invoiceIdValue) {
+        const e: any = new Error("No se obtuvo el InvoiceId (value) del finishInvoice.");
+        e.code = "FINISH_INVOICE_FAILED";
+        throw e;
+      }
 
       try {
         const ocResult = await runOcMatchingFlow({
@@ -1124,51 +1278,44 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
         });
 
         logger.info(
-          {
-            invoiceId: input.invoiceId,
-            ifsInvoiceId: invoiceIdValue,
-            matched: ocResult.matched,
-          },
+          { invoiceId: input.invoiceId, ifsInvoiceId: invoiceIdValue, matched: ocResult.matched },
           `${invTag(input.invoiceId)} OC matching`
         );
       } catch (e: any) {
-        if (e?.code === "NO_MATCHING_LINES") {
-          const msgNoLines = "La factura no tiene OC para conciliar";
+        const m = String(e?.message ?? "").trim();
+        const c = String(e?.code ?? "").trim();
 
-          logger.warn(
-            { invoiceId: input.invoiceId, ifsInvoiceId: invoiceIdValue },
-            `${invTag(input.invoiceId)} OC matching: NO_MATCHING_LINES`
-          );
+        // ✅ NUEVO: cualquier OC_* → preset SIEMPRE (para que nunca caiga al genérico)
+        if (c.startsWith("OC_")) {
+          const errToThrow: any = new Error(m || "Error en conciliación por OC");
+          errToThrow.code = c;
+          errToThrow.xtract = { code: c, message: errToThrow.message };
+          errToThrow.cause = e;
+          throw errToThrow;
+        }
 
-          try {
-            await putXtract(input.invoiceId, {
-              accounted: "with_errors",
-              message: msgNoLines,
-              integration_response: {
-                message: msgNoLines,
-                code: "NO_MATCHING_LINES",
-              },
-            });
-          } catch (putErr: any) {
-            logger.error(
-              { invoiceId: input.invoiceId, putErr: putErr?.message },
-              `${invTag(input.invoiceId)} XTRACT PUT failed (NO_MATCHING_LINES)`
-            );
-          }
+        if (m.startsWith("Coincide Remito,")) {
+          const errToThrow: any = new Error(m);
+          errToThrow.code = inferCodeFromBusinessMessage(m);
+          errToThrow.xtract = { code: errToThrow.code, message: m };
+          errToThrow.cause = e;
+          throw errToThrow;
+        }
 
-          const errToThrow: any = new Error(msgNoLines);
+        if (c === "NO_MATCHING_LINES" || isBusinessMessage(m)) {
+          const normalizedMsg = "La factura no tiene OC para conciliar";
+          const errToThrow: any = new Error(normalizedMsg);
           errToThrow.code = "NO_MATCHING_LINES";
+          errToThrow.xtract = { code: "NO_MATCHING_LINES", message: normalizedMsg };
+          errToThrow.cause = e;
           throw errToThrow;
         }
 
         throw e;
       }
 
-      const { url: fileUrl, filename } = await getInvoiceFileUrl(
-        input.invoiceId
-      );
-      if (!fileUrl || !filename)
-        throw new Error("No se obtuvo url/filename desde Xtract file_url.");
+      const { url: fileUrl, filename } = await getInvoiceFileUrl(input.invoiceId);
+      if (!fileUrl || !filename) throw new Error("No se obtuvo url/filename desde Xtract file_url.");
 
       const docKeys = await createAndConnectDocument({
         LuName: "ManSuppInvoice",
@@ -1182,14 +1329,8 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
         CreateFileRef: "TRUE",
       });
 
-      const { ContextDocClass, ContextDocNo, ContextDocSheet, ContextDocRev } =
-        docKeys || {};
-      if (
-        !ContextDocClass ||
-        !ContextDocNo ||
-        !ContextDocSheet ||
-        !ContextDocRev
-      ) {
+      const { ContextDocClass, ContextDocNo, ContextDocSheet, ContextDocRev } = docKeys || {};
+      if (!ContextDocClass || !ContextDocNo || !ContextDocSheet || !ContextDocRev) {
         throw new Error("CreateAndConnect no devolvió DocKeys completos.");
       }
 
@@ -1246,12 +1387,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
         });
 
         if (!isBalancedOC) {
-          const msgBalance = "Factura mal balanceada - con saldo";
-          logger.warn(
-            { invoiceId: input.invoiceId, ifsInvoiceId: invoiceIdValue },
-            `${invTag(input.invoiceId)} Still unbalanced after rounding (OC)`
-          );
-          const err: any = new Error(msgBalance);
+          const err: any = new Error("Factura mal balanceada - con saldo");
           err.code = "UNBALANCED_INVOICE";
           throw err;
         }
@@ -1275,11 +1411,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
       const contabResOC = await contabilizarInvoice(contabPayloadOC);
 
       logger.info(
-        {
-          invoiceId: input.invoiceId,
-          ifsInvoiceId: invoiceIdValue,
-          status: contabResOC.status,
-        },
+        { invoiceId: input.invoiceId, ifsInvoiceId: invoiceIdValue, status: contabResOC.status },
         `${invTag(input.invoiceId)} CONTAB response (OC)`
       );
 
@@ -1287,40 +1419,23 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
 
       if (okOC) {
         const successMsg = `Coincide precio, cantidad y remito, Contabilizada en IFS (OC) – InvoiceId=${invoiceIdValue}`;
-        const statusCode = await putXtract(input.invoiceId, {
+        await putXtract(input.invoiceId, {
           accounted: "completed",
           message: successMsg,
           integration_response: { message: successMsg },
         });
 
-        if (statusCode < 200 || statusCode >= 300) {
-          logger.warn(
-            { invoiceId: input.invoiceId, statusCode },
-            `${invTag(input.invoiceId)} XTRACT PUT completed returned non-2xx (ignored)`
-          );
-        }
-
         finalOk = true;
         finalMsg = successMsg;
         finalXtractAccounted = "completed";
       } else {
-        // 👇 para "otros errores", el catch general lo normaliza a genérico
-        const msg = extractIfsError(contabResOC);
-
-        await putXtract(input.invoiceId, {
-          accounted: "with_errors",
-          message: msg,
-          integration_response: { message: msg },
-        });
-
-        finalOk = false;
-        finalMsg = msg || "Contabilización IFS fallida (OC)";
-        finalXtractAccounted = "with_errors";
-
-        throw new Error(msg || "Contabilización IFS fallida (OC)");
+        const raw2 = extractIfsErrorDeep(contabResOC);
+        const e: any = new Error(raw2 || "Contabilización IFS fallida (OC)");
+        e.code = "CONTAB_FAILED";
+        e.cause = contabResOC;
+        throw e;
       }
 
-      // ✅ Resumen final (solo 1 línea)
       logger.info(
         {
           invoiceId: input.invoiceId,
@@ -1349,9 +1464,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
     // ========= FLUJO SIN OC =========
     finalFlow = "NO_OC";
 
-    const productsArr: any[] = Array.isArray((inv as any).products)
-      ? (inv as any).products
-      : [];
+    const productsArr: any[] = Array.isArray((inv as any).products) ? (inv as any).products : [];
 
     const postingsResults: Array<{
       index: number;
@@ -1377,9 +1490,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
           const impsForProd =
             prod?.imputations && Object.keys(prod.imputations).length > 0
               ? prod.imputations
-              : ((inv as any).imputations ??
-                (inv as any)?.provider?.imputations ??
-                {});
+              : ((inv as any).imputations ?? (inv as any)?.provider?.imputations ?? {});
 
           const postingJson = buildAccountingPostingBody({
             objkey,
@@ -1419,9 +1530,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
         }
 
         if (postingsResults.length === 0) {
-          const err: any = new Error(
-            "No se generó ninguna línea de postings a partir de los productos."
-          );
+          const err: any = new Error("No se generó ninguna línea de postings a partir de los productos.");
           err.code = "ACCOUNTING_INFO_MISSING";
           throw err;
         }
@@ -1447,9 +1556,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
         });
 
         if (!res.ok) {
-          const err: any = new Error(
-            `Batch postings not OK (details=${res.okDetails})`
-          );
+          const err: any = new Error(`Batch postings not OK (details=${res.okDetails})`);
           err.code = "ACCOUNTING_INFO_MISSING";
           err.status = res.status;
           err.batchDetails = res.okDetails;
@@ -1460,18 +1567,14 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
       }
     } catch (e: any) {
       logger.warn(
-        {
-          invoiceId: input.invoiceId,
-          objkey,
-          errCode: e?.code,
-          err: e?.message,
-        },
+        { invoiceId: input.invoiceId, objkey, errCode: e?.code, err: e?.message },
         `${invTag(input.invoiceId)} POSTINGS failed`
       );
 
       const errToThrow: any = new Error("falta de información contable");
       errToThrow.code = "ACCOUNTING_INFO_MISSING";
       errToThrow.cause = e;
+      errToThrow.xtract = { code: "ACCOUNTING_INFO_MISSING", message: "falta de información contable" };
       throw errToThrow;
     }
 
@@ -1479,11 +1582,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
     const postingsStatus = lastPosting?.status ?? 0;
 
     logger.info(
-      {
-        invoiceId: input.invoiceId,
-        postingsCount: postingsResults.length,
-        postingsStatus,
-      },
+      { invoiceId: input.invoiceId, postingsCount: postingsResults.length, postingsStatus },
       `${invTag(input.invoiceId)} POSTINGS OK`
     );
 
@@ -1496,19 +1595,17 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
     invoiceIdValue = String(rFinish1?.data?.value ?? "").trim();
 
     logger.info(
-      {
-        invoiceId: input.invoiceId,
-        status: rFinish1.status,
-        ifsInvoiceId: invoiceIdValue,
-      },
+      { invoiceId: input.invoiceId, status: rFinish1.status, ifsInvoiceId: invoiceIdValue },
       `${invTag(input.invoiceId)} IFS finish (NO_OC)`
     );
-    if (!invoiceIdValue)
-      throw new Error("No se obtuvo el InvoiceId (value) del finishInvoice.");
+    if (!invoiceIdValue) {
+      const e: any = new Error("No se obtuvo el InvoiceId (value) del finishInvoice.");
+      e.code = "FINISH_INVOICE_FAILED";
+      throw e;
+    }
 
     const { url: fileUrl, filename } = await getInvoiceFileUrl(input.invoiceId);
-    if (!fileUrl || !filename)
-      throw new Error("No se obtuvo url/filename desde Xtract file_url.");
+    if (!fileUrl || !filename) throw new Error("No se obtuvo url/filename desde Xtract file_url.");
 
     const docKeys = await createAndConnectDocument({
       LuName: "ManSuppInvoice",
@@ -1521,14 +1618,8 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
       FormatSize: null,
       CreateFileRef: "TRUE",
     });
-    const { ContextDocClass, ContextDocNo, ContextDocSheet, ContextDocRev } =
-      docKeys || {};
-    if (
-      !ContextDocClass ||
-      !ContextDocNo ||
-      !ContextDocSheet ||
-      !ContextDocRev
-    ) {
+    const { ContextDocClass, ContextDocNo, ContextDocSheet, ContextDocRev } = docKeys || {};
+    if (!ContextDocClass || !ContextDocNo || !ContextDocSheet || !ContextDocRev) {
       throw new Error("CreateAndConnect no devolvió DocKeys completos.");
     }
 
@@ -1585,12 +1676,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
       });
 
       if (!isBalanced) {
-        const msgBalance = "Factura mal balanceada - con saldo";
-        logger.warn(
-          { invoiceId: input.invoiceId, ifsInvoiceId: invoiceIdValue },
-          `${invTag(input.invoiceId)} Still unbalanced after rounding (NO_OC)`
-        );
-        const err: any = new Error(msgBalance);
+        const err: any = new Error("Factura mal balanceada - con saldo");
         err.code = "UNBALANCED_INVOICE";
         throw err;
       }
@@ -1612,11 +1698,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
     });
 
     logger.info(
-      {
-        invoiceId: input.invoiceId,
-        ifsInvoiceId: invoiceIdValue,
-        status: contabRes.status,
-      },
+      { invoiceId: input.invoiceId, ifsInvoiceId: invoiceIdValue, status: contabRes.status },
       `${invTag(input.invoiceId)} CONTAB response (NO_OC)`
     );
 
@@ -1624,39 +1706,23 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
 
     if (isOk) {
       const successMsg = `Contabilizada en IFS (InvoiceId=${invoiceIdValue})`;
-      const statusCode = await putXtract(input.invoiceId, {
+      await putXtract(input.invoiceId, {
         accounted: "completed",
         message: successMsg,
         integration_response: { message: successMsg },
       });
-      if (statusCode < 200 || statusCode >= 300) {
-        logger.warn(
-          { invoiceId: input.invoiceId, statusCode },
-          `${invTag(input.invoiceId)} XTRACT PUT completed returned non-2xx (ignored)`
-        );
-      }
 
       finalOk = true;
       finalMsg = successMsg;
       finalXtractAccounted = "completed";
     } else {
-      // 👇 para "otros errores", el catch general lo normaliza a genérico
-      const msg = extractIfsError(contabRes);
-
-      await putXtract(input.invoiceId, {
-        accounted: "with_errors",
-        message: msg,
-        integration_response: { message: msg },
-      });
-
-      finalOk = false;
-      finalMsg = msg || "Contabilización IFS fallida";
-      finalXtractAccounted = "with_errors";
-
-      throw new Error(msg || "Contabilización IFS fallida");
+      const raw3 = extractIfsErrorDeep(contabRes);
+      const e: any = new Error(raw3 || "Contabilización IFS fallida");
+      e.code = "CONTAB_FAILED";
+      e.cause = contabRes;
+      throw e;
     }
 
-    // ✅ Resumen final (solo 1 línea)
     logger.info(
       {
         invoiceId: input.invoiceId,
@@ -1681,74 +1747,36 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
       flow: "NO_OC",
     };
   } catch (err: any) {
-    // ✅ Mensajes finales pedidos para Xtract (normalizados)
-    let msg: string;
+    const mapped = mapErrorToXtract(err);
+    const msg = mapped.message;
 
-    if (err?.code === "PO_NOT_FOUND") {
-      // ✅ NUEVO: OC no existe en IFS
-      msg = err?.message || "OC no encontrada en IFS";
-    } else if (err?.code === "NO_MATCHING_LINES") {
-      msg = "La factura no tiene OC para conciliar";
-    } else if (err?.code === "UNBALANCED_INVOICE") {
-      msg = "Factura mal balanceada - con saldo";
-    } else if (err?.code === "BALANCE_DIFF_OUT_OF_TOLERANCE") {
-      msg = "Coincide Remito, No coincide precio y si cantidad";
-    } else if (err?.code === "BALANCE_NO_POSTINGS") {
-      msg = "No se encontraron postings para balancear la factura";
-    } else if (err?.code === "ROUNDING_POSTING_FAILED") {
-      msg = "Error al generar línea de redondeo";
-    } else if (err?.code === "BALANCE_COMPANY_INFO_NOT_FOUND") {
-      msg = "No se pudo obtener configuración de tolerancia para la compañía";
-    } else if (err?.code === "ACCOUNTING_INFO_MISSING") {
-      msg = "falta de información contable";
-    } else {
-      // ✅ Pedido: cualquier otro error → mensaje genérico
-      msg =
-        "No fue posible contabilizar la factura. Por favor, verifique que los datos sean correctos.";
-
-      // Overrides específicos (si querés mantenerlos)
-      const raw = extractIfsError(err);
-
-      if (raw?.includes("FinishInvoice failed")) {
-        msg = "La factura ya existe en IFS";
-      } else if (raw?.includes("ReceiptReference")) {
-        msg = "Error en el remito de la factura";
-      }
-    }
-
-    // ✅ Log de error compacto (sin dumps)
     logger.error(
       {
         invoiceId: input.invoiceId,
         flow: finalFlow,
         objkey,
         ifsInvoiceId: invoiceIdValue,
-        errCode: err?.code,
+        errCode: String(err?.code ?? ""),
+        mappedCode: mapped.code,
+        raw: String(extractIfsErrorDeep(err)).slice(0, 300),
         message: String(msg).slice(0, 200),
+        xtractPreset: getXtractPreset(err) ? true : false,
       },
       `${invTag(input.invoiceId)} ERROR`
     );
 
-    // ✅ Flujo de cancelación en IFS habilitado nuevamente
+    // ✅ Flujo de cancelación en IFS
     if (invoiceIdValue) {
-      const companyForCancel = (header.Company || effectiveCompany || "")
-        .toString()
-        .trim();
-      const identityForCancel = (header.Identity || identityForLookup || "")
-        .toString()
-        .trim();
+      const companyForCancel = (header.Company || effectiveCompany || "").toString().trim();
+      const identityForCancel = (header.Identity || identityForLookup || "").toString().trim();
       const seriesForCancel = (header.SeriesId || "FAP").toString().trim();
-      const invoiceNoForCancel = (header.InvoiceNo || invoiceNoFromRules || "")
-        .toString()
-        .trim();
+      const invoiceNoForCancel = (header.InvoiceNo || invoiceNoFromRules || "").toString().trim();
       const currencyForCancel = (
         header.Currency ||
         effectiveCurrency ||
         (inv as any).currency ||
         "ARS"
-      )
-        .toString()
-        .trim();
+      ).toString().trim();
 
       logger.info(
         { invoiceId: input.invoiceId, ifsInvoiceId: invoiceIdValue },
@@ -1775,18 +1803,17 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
       );
     }
 
-    // ✅ PUT Xtract (error)
+    // ✅ PUT Xtract (error) — SIEMPRE con mapped.code/message
     try {
       await putXtract(input.invoiceId, {
         accounted: "with_errors",
         message: msg,
         integration_response: {
           message: msg,
-          code: err?.code ?? "GENERIC_ERROR",
+          code: mapped.code,
         },
       });
 
-      // ✅ Resumen final (error) (solo 1 línea)
       logger.info(
         {
           invoiceId: input.invoiceId,

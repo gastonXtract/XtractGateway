@@ -4,7 +4,9 @@ import { logger } from "../../utils/logger.js";
 function preview(obj: unknown, max = 2000) {
   try {
     const s = JSON.stringify(obj);
-    return s.length > max ? s.slice(0, max) + ` …(+${s.length - max} chars)` : s;
+    return s.length > max
+      ? s.slice(0, max) + ` …(+${s.length - max} chars)`
+      : s;
   } catch {
     return String(obj);
   }
@@ -14,7 +16,9 @@ function preview(obj: unknown, max = 2000) {
 // ReceiptInfoSet – obtener ReceiptReference desde remito (CSupRefNo)
 // ─────────────────────────────────────────────────────────────
 
-export async function getReceiptReferenceByRemito(remito: string): Promise<string> {
+export async function getReceiptReferenceByRemito(
+  remito: string
+): Promise<string> {
   const raw = (remito ?? "").trim();
 
   if (!raw) {
@@ -27,7 +31,7 @@ export async function getReceiptReferenceByRemito(remito: string): Promise<strin
   // ⚙️ Para pruebas, podés dejar fijo este valor:
   // const valueForFilter = "017-099163";
   // En productivo deberíamos usar el remito real:
-  const valueForFilter = raw
+  const valueForFilter = raw;
 
   // escapamos comillas simples por seguridad
   const escRemito = valueForFilter.replace(/'/g, "''");
@@ -119,12 +123,12 @@ export async function getReceiptReferenceByRemito(remito: string): Promise<strin
 // ─────────────────────────────────────────────────────────────
 
 export type SendDataToPurchaseBody = {
-  Company: string;       // header.Company
-  InvoiceId: number;     // value que devuelve finish
-  CurrencyRate: number;  // 1
-  DivFactor: number;     // 1
+  Company: string; // header.Company
+  InvoiceId: number; // value que devuelve finish
+  CurrencyRate: number; // 1
+  DivFactor: number; // 1
   NetCurrAmount: number; // subtotal_sin_iva
-  ItemId: number;        // 1
+  ItemId: number; // 1
   ProposalExist: "FALSE" | "TRUE"; // "FALSE"
 };
 
@@ -165,28 +169,28 @@ export async function sendDataToPurchase(body: SendDataToPurchaseBody) {
 // ─────────────────────────────────────────────────────────────
 
 export type MatchingHeaderBody = {
-  UpdatePurchasePrice: boolean;                         // false
-  Supplier: string;                                     // Identity (numérico)
-  InvoiceNo: string;                                    // header.InvoiceNo
-  Currency: string;                                     // inv.currency
-  InvoiceAmount: number;                                // subtotal_sin_iva
-  NonDeductibleTaxAmount: number;                       // 0
-  NonDedTaxDomAmt: number;                              // 0
-  OrderNumbers: string;                                 // OC
-  AccCompany: string;                                   // header.Company
-  IsPostingProposal: "FALSE" | "TRUE";                  // "FALSE"
-  SupplierCorrespond: "ONLY_MATCH_CORRESPONDING";       // fijo
-  CompanyCorrespond: "ONLY_MATCH_COMP_CORRESPOND";      // fijo
-  InvoiceId: number;                                    // finish value
-  SeriesId: string;                                     // header.SeriesId
-  InvoiceCurrencyRate: number;                          // 1
-  ConversionFactor: number;                             // 1
-  OrgInvoiceCurrencyRate: number;                       // 1
-  OrgConversionFactor: number;                          // 1
-  VoucherDate: string;                                  // inv.date (YYYY-MM-DD)
-  PreMatchedAmount: number;                             // 0
-  RowCount: number;                                     // 1
-  ItemId: number;                                       // 1
+  UpdatePurchasePrice: boolean; // false
+  Supplier: string; // Identity (numérico)
+  InvoiceNo: string; // header.InvoiceNo
+  Currency: string; // inv.currency
+  InvoiceAmount: number; // subtotal_sin_iva
+  NonDeductibleTaxAmount: number; // 0
+  NonDedTaxDomAmt: number; // 0
+  OrderNumbers: string; // OC
+  AccCompany: string; // header.Company
+  IsPostingProposal: "FALSE" | "TRUE"; // "FALSE"
+  SupplierCorrespond: "ONLY_MATCH_CORRESPONDING"; // fijo
+  CompanyCorrespond: "ONLY_MATCH_COMP_CORRESPOND"; // fijo
+  InvoiceId: number; // finish value
+  SeriesId: string; // header.SeriesId
+  InvoiceCurrencyRate: number; // 1
+  ConversionFactor: number; // 1
+  OrgInvoiceCurrencyRate: number; // 1
+  OrgConversionFactor: number; // 1
+  VoucherDate: string; // inv.date (YYYY-MM-DD)
+  PreMatchedAmount: number; // 0
+  RowCount: number; // 1
+  ItemId: number; // 1
 };
 
 export async function createMatchingHeader(body: MatchingHeaderBody) {
@@ -215,7 +219,9 @@ export async function createMatchingHeader(body: MatchingHeaderBody) {
     );
 
     if (status < 200 || status >= 300) {
-      const err: any = new Error(`IFS MatchingHeader returned status ${status}`);
+      const err: any = new Error(
+        `IFS MatchingHeader returned status ${status}`
+      );
       err.status = status;
       err.data = data;
       throw err;
@@ -250,22 +256,22 @@ export async function createMatchingHeader(body: MatchingHeaderBody) {
 export type MatchingPipelineParams = {
   ParentObjkey: string;
   ShowAll: "FALSE" | "TRUE";
-  OrderNo: string;                  // OC
-  Supplier: string;                 // Identity
+  OrderNo: string; // OC
+  Supplier: string; // Identity
   IsPostingProposal: "FALSE" | "TRUE";
-  Currency: string;                 // inv.currency
-  InvoiceCurrencyRate: number;      // 1
-  ConversionFactor: number;         // 1
-  VoucherDate: string;              // inv.date
-  CurrencyRounding: number;         // 2
-  NetAmount: number;                // subtotal_sin_iva
-  NonDeductibleTaxAmount: number;   // 0
-  NonDedTaxDomAmt: number;          // 0
-  InvoiceId: number;                // finish value
-  AccCompany: string;               // header.Company
+  Currency: string; // inv.currency
+  InvoiceCurrencyRate: number; // 1
+  ConversionFactor: number; // 1
+  VoucherDate: string; // inv.date
+  CurrencyRounding: number; // 2
+  NetAmount: number; // subtotal_sin_iva
+  NonDeductibleTaxAmount: number; // 0
+  NonDedTaxDomAmt: number; // 0
+  InvoiceId: number; // finish value
+  AccCompany: string; // header.Company
   CompanyCorrespond: "ONLY_MATCH_COMP_CORRESPOND";
   SupplierCorrespond: "ONLY_MATCH_CORRESPONDING";
-  RowCount: number;                 // 1
+  RowCount: number; // 1
 
   LineNo?: null;
   ReleaseNo?: null;
@@ -321,14 +327,19 @@ export async function getMatchingLines(p: MatchingPipelineParams) {
   const url = `${base}(${qp})?$select=${select}&$expand=${expand}`;
 
   logger.info(
-    { urlPreview: url.length > 1200 ? url.slice(0, 1200) + " …(+truncated)" : url },
+    {
+      urlPreview:
+        url.length > 1200 ? url.slice(0, 1200) + " …(+truncated)" : url,
+    },
     "OC-MATCH ▶ REQUEST MatchingPipeLine"
   );
 
   try {
     const { data, status, headers } = await ifsHttp.get(url);
 
-    const valueArray = Array.isArray((data as any)?.value) ? (data as any).value : [];
+    const valueArray = Array.isArray((data as any)?.value)
+      ? (data as any).value
+      : [];
 
     logger.info(
       {
@@ -342,17 +353,22 @@ export async function getMatchingLines(p: MatchingPipelineParams) {
     );
 
     if (!valueArray.length) {
-      const err: any = new Error("No tiene OC para conciliar en IFS");
-      err.code = "MATCHING_PIPELINE_EMPTY";
+      const err: any = new Error(
+        "La factura no tiene OC para conciliar en IFS"
+      );
+      err.code = "NO_MATCHING_LINES"; // <-- normalizado
       err.status = status;
       err.data = data;
 
+      // ✅ preset para que SIEMPRE vaya a Xtract aunque alguien lo envuelva
+      err.xtract = {
+        code: "NO_MATCHING_LINES",
+        message: "La factura no tiene OC para conciliar",
+      };
+
       logger.warn(
-        {
-          status,
-          message: "No tiene OC para conciliar en IFS",
-        },
-        "OC-MATCH ⚠ MATCHING_PIPELINE_EMPTY"
+        { status, message: err.message },
+        "OC-MATCH ⚠ NO_MATCHING_LINES"
       );
 
       throw err;
@@ -363,7 +379,8 @@ export async function getMatchingLines(p: MatchingPipelineParams) {
     const rawData = err?.response?.data ?? err?.data;
     logger.error(
       {
-        urlPreview: url.length > 1200 ? url.slice(0, 1200) + " …(+truncated)" : url,
+        urlPreview:
+          url.length > 1200 ? url.slice(0, 1200) + " …(+truncated)" : url,
         errMsg: err?.message,
         status: err?.response?.status ?? err?.status,
         dataPreview: rawData !== undefined ? preview(rawData) : undefined,
@@ -460,7 +477,9 @@ export async function createPostingsForMatch(objkey: string) {
     "OC-MATCH ▶ REQUEST CreatePostings"
   );
   try {
-    const { data, status, headers } = await ifsHttp.post(url, { Objkey: objkey });
+    const { data, status, headers } = await ifsHttp.post(url, {
+      Objkey: objkey,
+    });
     logger.info(
       {
         status,

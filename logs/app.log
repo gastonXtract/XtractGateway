@@ -1,256 +1,37 @@
-[2026-01-05 17:48:47.420] INFO: HTTP server listening on http://localhost:3000
-[2026-01-05 17:48:51.662] INFO: Xtract: factura CON OC detectada
-    invoiceId: 11714605
-    orden_de_compra: "170761"
-[2026-01-05 17:48:51.663] INFO: INV[Xtract:11714605] START
-    invoiceId: 11714605
-[2026-01-05 17:48:51.865] INFO: Xtract: factura CON OC detectada
-    invoiceId: 11714605
-    orden_de_compra: "170761"
-[2026-01-05 17:48:51.865] INFO: INV[Xtract:11714605] OC detected
-    invoiceId: 11714605
-    oc: "170761"
-[2026-01-05 17:48:52.628] INFO: IFS PO lookup - response status
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/Reference_PurchaseOrderMcLov(OrderNo='170761')"
-    oc: "170761"
-    status: 403
-[2026-01-05 17:48:52.628] WARN: IFS PO lookup devolvió no-2xx o sin OrderNo
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/Reference_PurchaseOrderMcLov(OrderNo='170761')"
-    oc: "170761"
-    status: 403
-    data: "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx/1.20.0</center>\r\n</body>\r\n</html>\r\n"
-[2026-01-05 17:48:52.628] WARN: INV[Xtract:11714605] PO_NOT_FOUND (stop flow)
-    invoiceId: 11714605
-    oc: "170761"
-[2026-01-05 17:48:52.628] INFO: INV[Xtract:11714605] XTRACT PUT → start (/invoices/11714605)
-    invoiceId: 11714605
-    accounted: "with_errors"
-    message: "OC no encontrada en IFS (OrderNo=170761)"
-[2026-01-05 17:48:53.807] INFO: INV[Xtract:11714605] XTRACT PUT → response
-    invoiceId: 11714605
-    attempt: 1
-    status: 200
-    accounted: "with_errors"
-[2026-01-05 17:48:53.807] ERROR: BATCH SUBMIT - ERROR
-    invoiceId: 11714605
-    err: "OC no encontrada en IFS (OrderNo=170761)"
-[2026-01-05 17:48:54.007] INFO: Xtract: factura CON OC detectada
-    invoiceId: 11714604
-    orden_de_compra: "178474"
-[2026-01-05 17:48:54.007] INFO: INV[Xtract:11714604] START
-    invoiceId: 11714604
-[2026-01-05 17:48:54.250] INFO: Xtract: factura CON OC detectada
-    invoiceId: 11714604
-    orden_de_compra: "178474"
-[2026-01-05 17:48:54.250] INFO: INV[Xtract:11714604] OC detected
-    invoiceId: 11714604
-    oc: "178474"
-[2026-01-05 17:48:54.390] INFO: IFS PO lookup - response status
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/Reference_PurchaseOrderMcLov(OrderNo='178474')"
-    oc: "178474"
-    status: 403
-[2026-01-05 17:48:54.390] WARN: IFS PO lookup devolvió no-2xx o sin OrderNo
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/Reference_PurchaseOrderMcLov(OrderNo='178474')"
-    oc: "178474"
-    status: 403
-    data: "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx/1.20.0</center>\r\n</body>\r\n</html>\r\n"
-[2026-01-05 17:48:54.390] WARN: INV[Xtract:11714604] PO_NOT_FOUND (stop flow)
-    invoiceId: 11714604
-    oc: "178474"
-[2026-01-05 17:48:54.390] INFO: INV[Xtract:11714604] XTRACT PUT → start (/invoices/11714604)
-    invoiceId: 11714604
-    accounted: "with_errors"
-    message: "OC no encontrada en IFS (OrderNo=178474)"
-[2026-01-05 17:48:54.710] INFO: INV[Xtract:11714604] XTRACT PUT → response
-    invoiceId: 11714604
-    attempt: 1
-    status: 200
-    accounted: "with_errors"
-[2026-01-05 17:48:54.710] ERROR: BATCH SUBMIT - ERROR
-    invoiceId: 11714604
-    err: "OC no encontrada en IFS (OrderNo=178474)"
-[2026-01-05 17:48:54.915] INFO: Xtract: factura CON OC detectada
-    invoiceId: 11714603
-    orden_de_compra: "170252"
-[2026-01-05 17:48:54.915] INFO: INV[Xtract:11714603] START
-    invoiceId: 11714603
-[2026-01-05 17:48:55.136] INFO: Xtract: factura CON OC detectada
-    invoiceId: 11714603
-    orden_de_compra: "170252"
-[2026-01-05 17:48:55.136] INFO: INV[Xtract:11714603] OC detected
-    invoiceId: 11714603
-    oc: "170252"
-[2026-01-05 17:48:55.276] INFO: IFS PO lookup - response status
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/Reference_PurchaseOrderMcLov(OrderNo='170252')"
-    oc: "170252"
-    status: 403
-[2026-01-05 17:48:55.276] WARN: IFS PO lookup devolvió no-2xx o sin OrderNo
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/Reference_PurchaseOrderMcLov(OrderNo='170252')"
-    oc: "170252"
-    status: 403
-    data: "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx/1.20.0</center>\r\n</body>\r\n</html>\r\n"
-[2026-01-05 17:48:55.276] WARN: INV[Xtract:11714603] PO_NOT_FOUND (stop flow)
-    invoiceId: 11714603
-    oc: "170252"
-[2026-01-05 17:48:55.276] INFO: INV[Xtract:11714603] XTRACT PUT → start (/invoices/11714603)
-    invoiceId: 11714603
-    accounted: "with_errors"
-    message: "OC no encontrada en IFS (OrderNo=170252)"
-[2026-01-05 17:48:55.557] INFO: INV[Xtract:11714603] XTRACT PUT → response
-    invoiceId: 11714603
-    attempt: 1
-    status: 200
-    accounted: "with_errors"
-[2026-01-05 17:48:55.557] ERROR: BATCH SUBMIT - ERROR
-    invoiceId: 11714603
-    err: "OC no encontrada en IFS (OrderNo=170252)"
-[2026-01-05 17:48:55.773] INFO: Xtract: factura CON OC detectada
-    invoiceId: 11714558
-    orden_de_compra: "176851"
-[2026-01-05 17:48:55.773] INFO: INV[Xtract:11714558] START
-    invoiceId: 11714558
-[2026-01-05 17:48:56.010] INFO: Xtract: factura CON OC detectada
-    invoiceId: 11714558
-    orden_de_compra: "176851"
-[2026-01-05 17:48:56.010] INFO: INV[Xtract:11714558] OC detected
-    invoiceId: 11714558
-    oc: "176851"
-[2026-01-05 17:48:56.150] INFO: IFS PO lookup - response status
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/Reference_PurchaseOrderMcLov(OrderNo='176851')"
-    oc: "176851"
-    status: 403
-[2026-01-05 17:48:56.150] WARN: IFS PO lookup devolvió no-2xx o sin OrderNo
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/Reference_PurchaseOrderMcLov(OrderNo='176851')"
-    oc: "176851"
-    status: 403
-    data: "<html>\r\n<head><title>403 Forbidden</title></head>\r\n<body>\r\n<center><h1>403 Forbidden</h1></center>\r\n<hr><center>nginx/1.20.0</center>\r\n</body>\r\n</html>\r\n"
-[2026-01-05 17:48:56.150] WARN: INV[Xtract:11714558] PO_NOT_FOUND (stop flow)
-    invoiceId: 11714558
-    oc: "176851"
-[2026-01-05 17:48:56.150] INFO: INV[Xtract:11714558] XTRACT PUT → start (/invoices/11714558)
-    invoiceId: 11714558
-    accounted: "with_errors"
-    message: "OC no encontrada en IFS (OrderNo=176851)"
-[2026-01-05 17:48:56.456] INFO: INV[Xtract:11714558] XTRACT PUT → response
-    invoiceId: 11714558
-    attempt: 1
-    status: 200
-    accounted: "with_errors"
-[2026-01-05 17:48:56.456] ERROR: BATCH SUBMIT - ERROR
-    invoiceId: 11714558
-    err: "OC no encontrada en IFS (OrderNo=176851)"
-[2026-01-05 17:48:56.667] INFO: Xtract: factura SIN OC (orden_de_compra vacío)
-    invoiceId: 11714551
-[2026-01-05 17:48:56.667] INFO: INV[Xtract:11714551] START
-    invoiceId: 11714551
-[2026-01-05 17:48:56.938] INFO: Xtract: factura SIN OC (orden_de_compra vacío)
-    invoiceId: 11714551
-[2026-01-05 17:48:56.938] INFO: INV[Xtract:11714551] NO OC
-    invoiceId: 11714551
-[2026-01-05 17:48:57.503] INFO: INV[Xtract:11714551] FX rate
-    invoiceId: 11714551
-    company: ""
-    currency: "ARS"
-[2026-01-05 17:48:57.505] INFO: INV[Xtract:11714551] Header ready
-    invoiceId: 11714551
-    flow: "NO_OC"
-    company: ""
-    identity: ""
-    seriesId: ""
-    invoiceNo: "00001-00000046"
-    currency: "ARS"
-    isCompInt: false
-    oc: ""
-    ncf: "1 Comision por ventas 4 Diciembre - 10 D"
-[2026-01-05 17:48:57.505] WARN: IFS IdentityInvoiceInfoSet – company/identity vacíos, se devuelve null
-    company: ""
-    identity: ""
-[2026-01-05 17:48:57.505] INFO: INV[Xtract:11714551] ReportAndWithhold
-    invoiceId: 11714551
-    isWithholdBlocked: false
-[2026-01-05 17:48:57.505] INFO: IFS POST header - REQUEST
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet"
-    headers: {
-      "Content-Type": "application/json"
-    }
-    headerPreview: {
-      "Company": "",
-      "Identity": "",
-      "InvoiceNo": "00001-00000046",
-      "SeriesId": "",
-      "InvoiceRecipient": "",
-      "InvActualNetCurrAmt": 980,
-      "InvVatCurrAmt": 205.8,
-      "Currency": "ARS"
-    }
-[2026-01-05 17:48:57.647] ERROR: INV[Xtract:11714551] ERROR
-    invoiceId: 11714551
-    flow: "NO_OC"
-    objkey: ""
-    ifsInvoiceId: ""
-    message: "No fue posible contabilizar la factura. Por favor, verifique que los datos sean correctos."
-[2026-01-05 17:48:57.647] INFO: INV[Xtract:11714551] CANCEL skipped (no IFS InvoiceId)
-    invoiceId: 11714551
-[2026-01-05 17:48:57.647] INFO: INV[Xtract:11714551] XTRACT PUT → start (/invoices/11714551)
-    invoiceId: 11714551
-    accounted: "with_errors"
-    message: "No fue posible contabilizar la factura. Por favor, verifique que los datos sean correctos."
-[2026-01-05 17:48:57.975] INFO: INV[Xtract:11714551] XTRACT PUT → response
-    invoiceId: 11714551
-    attempt: 1
-    status: 200
-    accounted: "with_errors"
-[2026-01-05 17:48:57.975] INFO: INV[Xtract:11714551] SUMMARY
-    invoiceId: 11714551
-    flow: "NO_OC"
-    ok: false
-    ifsInvoiceId: ""
-    xtractAccounted: "with_errors"
-    message: "No fue posible contabilizar la factura. Por favor, verifique que los datos sean correctos."
-[2026-01-05 17:48:57.975] ERROR: BATCH SUBMIT - ERROR
-    invoiceId: 11714551
-    err: "IFS POST failed: 403"
-[2026-01-05 17:48:58.235] INFO: Xtract: factura SIN OC (orden_de_compra vacío)
-    invoiceId: 11714550
-[2026-01-05 17:48:58.236] INFO: INV[Xtract:11714550] START
-    invoiceId: 11714550
-[2026-01-05 17:48:58.436] INFO: Xtract: factura SIN OC (orden_de_compra vacío)
-    invoiceId: 11714550
-[2026-01-05 17:48:58.436] INFO: INV[Xtract:11714550] NO OC
-    invoiceId: 11714550
-[2026-01-05 17:48:58.993] INFO: INV[Xtract:11714550] FX rate
-    invoiceId: 11714550
-    company: ""
-    currency: "ARS"
-[2026-01-05 17:48:58.994] INFO: INV[Xtract:11714550] Header ready
-    invoiceId: 11714550
-    flow: "NO_OC"
-    company: ""
-    identity: ""
-    seriesId: ""
-    invoiceNo: "00001-00000055"
-    currency: "ARS"
-    isCompInt: false
-    oc: ""
-    ncf: "1 Comision por ventas 25 Diciembre - 31"
-[2026-01-05 17:48:58.994] WARN: IFS IdentityInvoiceInfoSet – company/identity vacíos, se devuelve null
-    company: ""
-    identity: ""
-[2026-01-05 17:48:58.994] INFO: INV[Xtract:11714550] ReportAndWithhold
-    invoiceId: 11714550
-    isWithholdBlocked: false
-[2026-01-05 17:48:58.994] INFO: IFS POST header - REQUEST
-    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet"
-    headers: {
-      "Content-Type": "application/json"
-    }
-    headerPreview: {
-      "Company": "",
-      "Identity": "",
-      "InvoiceNo": "00001-00000055",
-      "SeriesId": "",
-      "InvoiceRecipient": "",
-      "InvActualNetCurrAmt": 1120,
-      "InvVatCurrAmt": 235.2,
-      "Currency": "ARS"
-    }
+[2026-01-08 01:05:37.026] INFO: HTTP server listening on http://localhost:3000
+[2026-01-08 01:05:40.101] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11723455
+    orden_de_compra: "168819168820168821171761172836"
+[2026-01-08 01:05:40.102] INFO: INV[Xtract:11723455] START
+    invoiceId: 11723455
+[2026-01-08 01:05:40.296] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11723455
+    orden_de_compra: "168819168820168821171761172836"
+[2026-01-08 01:05:40.296] INFO: INV[Xtract:11723455] OC detected
+    invoiceId: 11723455
+    oc: "168819168820168821171761172836"
+[2026-01-08 01:05:41.269] INFO: IFS PO lookup - response status
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/Reference_PurchaseOrderMcLov(OrderNo='168819168820168821171761172836')"
+    oc: "168819168820168821171761172836"
+    status: 404
+[2026-01-08 01:05:41.269] ERROR: BATCH SUBMIT - ERROR
+    invoiceId: 11723455
+    err: "OC no encontrada en IFS (OrderNo=168819168820168821171761172836)"
+[2026-01-08 01:05:41.500] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11720513
+    orden_de_compra: "165520168035168813168038"
+[2026-01-08 01:05:41.500] INFO: INV[Xtract:11720513] START
+    invoiceId: 11720513
+[2026-01-08 01:05:41.699] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11720513
+    orden_de_compra: "165520168035168813168038"
+[2026-01-08 01:05:41.699] INFO: INV[Xtract:11720513] OC detected
+    invoiceId: 11720513
+    oc: "165520168035168813168038"
+[2026-01-08 01:05:41.917] INFO: IFS PO lookup - response status
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/Reference_PurchaseOrderMcLov(OrderNo='165520168035168813168038')"
+    oc: "165520168035168813168038"
+    status: 404
+[2026-01-08 01:05:41.917] ERROR: BATCH SUBMIT - ERROR
+    invoiceId: 11720513
+    err: "OC no encontrada en IFS (OrderNo=165520168035168813168038)"
