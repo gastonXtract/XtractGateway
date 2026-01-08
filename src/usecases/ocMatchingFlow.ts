@@ -46,11 +46,7 @@ type MatchResult =
   | { ok: true; line: any }
   | {
       ok: false;
-      reason:
-        | "PRICE_MISMATCH"
-        | "QTY_MISMATCH"
-        | "PRICE_QTY_MISMATCH"
-        | "NO_MATCH";
+      reason: "PRICE_MISMATCH" | "QTY_MISMATCH" | "PRICE_QTY_MISMATCH" | "NO_MATCH";
     };
 
 /**
@@ -107,7 +103,6 @@ function makeErr(code: string, message: string, extra?: Record<string, any>) {
 
 const fmtMoney = (n: number) => {
   const v = round2(toNumber(n));
-  // número “simple” para Xtract (sin locale raro)
   return String(v);
 };
 
@@ -136,7 +131,35 @@ export async function runOcMatchingFlow(args: {
   }
 
   const remito = String((inv as any)?.extras?.remito ?? (inv as any)?.remito ?? "").trim();
-  const receiptReference = await getReceiptReferenceByRemito(remito);
+
+  // ✅ 1) Remito requerido + ReceiptReference válido
+  if (!remito) {
+    throw makeErr("RECEIPT_REFERENCE_NOT_FOUND", "Error en el remito de la factura", {
+      oc,
+      remito,
+      detail: "Remito vacío/no informado en Xtract",
+    });
+  }
+
+  let receiptReference = "";
+  try {
+    receiptReference = String(await getReceiptReferenceByRemito(remito)).trim();
+  } catch (e: any) {
+    // ✅ si el service tiraba NO_MATCHING_LINES, acá lo convertimos a remito error (que es lo correcto)
+    throw makeErr("RECEIPT_REFERENCE_NOT_FOUND", "Error en el remito de la factura", {
+      oc,
+      remito,
+      cause: e,
+    });
+  }
+
+  if (!receiptReference) {
+    throw makeErr("RECEIPT_REFERENCE_NOT_FOUND", "Error en el remito de la factura", {
+      oc,
+      remito,
+      detail: "IFS no devolvió ReceiptReference para el remito",
+    });
+  }
 
   const net = round2(getSubtotalSinIva(inv));
   const voucherDate = String(header.InvoiceDate ?? "").trim();
@@ -205,7 +228,7 @@ export async function runOcMatchingFlow(args: {
 
   const lines = ml.valueArray ?? [];
 
-  // ✅ Caso: IFS no devolvió líneas para ese receipt/oc
+  // ✅ 2) Este SÍ es el caso real de "no hay líneas para conciliar" (ya tenemos receiptReference válido)
   if (!lines.length) {
     throw makeErr("NO_MATCHING_LINES", "La factura no tiene OC para conciliar", {
       oc,
@@ -230,69 +253,72 @@ export async function runOcMatchingFlow(args: {
     "OC-MATCH – líneas obtenidas desde IFS"
   );
 
-  // ✅ NUEVO: si el neto total ya no coincide, devolvemos motivo explícito
+  // ✅ si el neto total no coincide, devolvemos motivo explícito
   if (Math.abs(diffNet) > 0.01) {
     throw makeErr(
       "OC_NET_MISMATCH",
-      `Coincide Remito, pero no coincide el monto neto (Factura=${fmtMoney(net)} / OC=${fmtMoney(sumLines)})`,
-      { oc, remito, receiptReference, invoiceNet: net, ifsLinesNetSum: sumLines, diffNet }
-    );
-  }
-
-  const products = Array.isArray((inv as any).products) ? (inv as any).products : [];
-
-  if (!products.length) {
-    throw makeErr("OC_NOT_MATCHED", "La factura tiene OC pero no coincide para conciliar", {
-      detail: "Factura sin products[] para comparar",
-      oc,
-      invoiceNet: net,
-      ifsLinesNetSum: sumLines,
-    });
-  }
-
-  const usedIdx = new Set<number>();
-  const matchedLines: any[] = [];
-
-  for (const p of products) {
-    const res = matchProductToLine(p, lines, usedIdx);
-
-    if (!res.ok) {
-      if (res.reason === "PRICE_MISMATCH") {
-        throw makeErr("OC_PRICE_MISMATCH", "Coincide Remito, No coincide el precio y si coincide la cantidad", {
-          oc,
-          remito,
-          receiptReference,
-        });
-      }
-
-      if (res.reason === "QTY_MISMATCH") {
-        throw makeErr("OC_QTY_MISMATCH", "Coincide Remito, No coincide la cantidad y si coincide el precio", {
-          oc,
-          remito,
-          receiptReference,
-        });
-      }
-
-      if (res.reason === "PRICE_QTY_MISMATCH") {
-        throw makeErr("OC_PRICE_QTY_MISMATCH", "Coincide Remito, No coincide precio y no cantidad", {
-          oc,
-          remito,
-          receiptReference,
-        });
-      }
-
-      // NO_MATCH
-      throw makeErr("OC_NOT_MATCHED", "La factura tiene OC pero no coincide para conciliar", {
+      `Coincide Remito, pero no coincide el monto neto (Factura=${fmtMoney(net)} / OC=${fmtMoney(
+        sumLines
+      )})`,
+      {
         oc,
         remito,
         receiptReference,
         invoiceNet: net,
         ifsLinesNetSum: sumLines,
+        diffNet,
+      }
+    );
+  }
+
+  const products = Array.isArray((inv as any).products) ? (inv as any).products : [];
+
+  const usedIdx = new Set<number>();
+  let matchedLines: any[] = [];
+
+  // ✅ Match por products si están bien armados; si fallan, fallback a "conciliar todo lo que IFS devolvió"
+  try {
+    if (!products.length) {
+      throw makeErr("OC_PRODUCTS_EMPTY", "Factura sin products[] para comparar", {
+        detail: "Factura sin products[] para comparar",
       });
     }
 
-    matchedLines.push(res.line);
+    for (const p of products) {
+      const res = matchProductToLine(p, lines, usedIdx);
+
+      if (!res.ok) {
+        throw makeErr("OC_PRODUCT_MATCH_FAILED", "Products no matchean con líneas IFS", {
+          reason: res.reason,
+          product: {
+            quantity: p?.quantity,
+            unit_amount: p?.unit_amount,
+            description: p?.description ?? p?.name,
+          },
+        });
+      }
+
+      matchedLines.push(res.line);
+    }
+  } catch (e: any) {
+    logger.warn(
+      {
+        oc,
+        remito,
+        receiptReference,
+        invoiceNet: net,
+        ifsLinesCount: lines.length,
+        ifsLinesNetSum: sumLines,
+        reason: e?.code ?? e?.message,
+        detail: e?.product ?? e?.detail,
+      },
+      "OC-MATCH ⚠ products no confiables → fallback: conciliar todas las líneas IFS"
+    );
+
+    matchedLines = lines;
   }
+
+  logger.info({ oc, parentObjkey, linesToMatch: matchedLines.length }, "OC-MATCH – comenzando SetMatchedInfo");
 
   let matchedCount = 0;
 
@@ -337,7 +363,7 @@ export async function runOcMatchingFlow(args: {
       AddModifyRecords: "TRUE",
     });
 
-    if (r.status === 204) matchedCount++;
+    if (r.status >= 200 && r.status < 300) matchedCount++;
   }
 
   await createPostingsForMatch(parentObjkey);
