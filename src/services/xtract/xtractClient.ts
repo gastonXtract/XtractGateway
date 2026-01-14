@@ -21,7 +21,9 @@ function pickOc(raw: any): string {
     raw?.purchase_order,
     raw?.imputations?.auxiliar5,
   ];
-  const v = cands.find(x => x !== undefined && x !== null && String(x).trim() !== "");
+  const v = cands.find(
+    (x) => x !== undefined && x !== null && String(x).trim() !== ""
+  );
   return String(v ?? "").trim();
 }
 
@@ -43,11 +45,7 @@ export async function getInvoiceById(invoiceId: number): Promise<XtractInvoice> 
   const orden_de_compra = ocRaw ? normalizeOcNumber(ocRaw) : "";
 
   // Remito: primero buscamos en extras, luego en la raíz
-  const remito = String(
-    data?.extras?.remito ??
-    data?.remito ??
-    ""
-  ).trim();
+  const remito = String(data?.extras?.remito ?? data?.remito ?? "").trim();
 
   const products = Array.isArray(data.products)
     ? data.products.map((p: any) => ({
@@ -68,6 +66,18 @@ export async function getInvoiceById(invoiceId: number): Promise<XtractInvoice> 
       }))
     : [];
 
+  // ✅ Normalización (temporal o permanente) de extras.type
+  // - trim + lowercase para evitar valores tipo " Nota_De_Credito "
+  const extrasType =
+    typeof data?.extras?.type === "string"
+      ? data.extras.type.trim().toLowerCase()
+      : null;
+
+  const extrasSubtype =
+    typeof data?.extras?.subtype === "string"
+      ? data.extras.subtype.trim()
+      : (data?.extras?.subtype ?? null);
+
   // Extras: preservamos y añadimos alias comunes para OC + remito + numero_de_cliente
   const extras = {
     tipo_de_cambio: data?.extras?.tipo_de_cambio ?? null,
@@ -75,8 +85,10 @@ export async function getInvoiceById(invoiceId: number): Promise<XtractInvoice> 
     subtotal_sin_iva: data?.extras?.subtotal_sin_iva ?? null,
     electronic_authorization_id_expiration_date:
       data?.extras?.electronic_authorization_id_expiration_date ?? null,
-    type: data?.extras?.type ?? null,
-    subtype: data?.extras?.subtype ?? null,
+
+    // ✅ type/subtype normalizados
+    type: extrasType,
+    subtype: extrasSubtype,
 
     // alias OC
     orden_de_compra: data?.extras?.orden_de_compra ?? null,
@@ -114,6 +126,7 @@ export async function getInvoiceById(invoiceId: number): Promise<XtractInvoice> 
     taxes,
 
     electronic_authorization_id: data.electronic_authorization_id,
+
     // en algunos Xtracts proveedor va en client_tax_id
     supplier_id: data.client_tax_id || data.supplier_id,
 
@@ -122,11 +135,17 @@ export async function getInvoiceById(invoiceId: number): Promise<XtractInvoice> 
     created_at: data.created_at,
   };
 
-  // Log útil para depurar OCs
+  // Log útil para depurar OCs y type
   if (!orden_de_compra) {
-    logger.info({ invoiceId }, "Xtract: factura SIN OC (orden_de_compra vacío)");
+    logger.info(
+      { invoiceId, extrasType },
+      "Xtract: factura SIN OC (orden_de_compra vacío)"
+    );
   } else {
-    logger.info({ invoiceId, orden_de_compra }, "Xtract: factura CON OC detectada");
+    logger.info(
+      { invoiceId, orden_de_compra, extrasType },
+      "Xtract: factura CON OC detectada"
+    );
   }
 
   return inv;
@@ -137,10 +156,17 @@ export interface XtractFileUrlResponse {
   filename: string;
 }
 
-export async function getInvoiceFileUrl(invoiceId: number): Promise<XtractFileUrlResponse> {
+export async function getInvoiceFileUrl(
+  invoiceId: number
+): Promise<XtractFileUrlResponse> {
   const path = `/invoices/${invoiceId}/file_url`;
-  logger.info({ url: `${xtractHttp.defaults.baseURL}${path}` }, "Xtract file_url - REQUEST");
+  logger.info(
+    { url: `${xtractHttp.defaults.baseURL}${path}` },
+    "Xtract file_url - REQUEST"
+  );
+
   const res: AxiosResponse<XtractFileUrlResponse> = await xtractHttp.get(path);
+
   logger.info(
     {
       status: res.status,
@@ -148,5 +174,6 @@ export async function getInvoiceFileUrl(invoiceId: number): Promise<XtractFileUr
     },
     "Xtract file_url - RESPONSE"
   );
+
   return res.data;
 }

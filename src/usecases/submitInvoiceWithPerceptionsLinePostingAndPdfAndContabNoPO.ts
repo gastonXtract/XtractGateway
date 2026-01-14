@@ -93,6 +93,47 @@ function norm(s?: string | null) {
     .toUpperCase();
 }
 
+// ✅ NUEVO: determinar si hay que “saltear” por tipo/subtipo
+function normalizeXtractType(s: any): string {
+  return typeof s === "string" ? s.trim().toLowerCase() : "";
+}
+
+/**
+ * Regla:
+ * - Si Xtract trae extras.type y NO es "factura" => se saltea
+ * - También salteamos tipos típicos de NC/ND por seguridad (aunque no vengan como "factura")
+ */
+function shouldSkipByType(inv: XtractInvoice): { skip: boolean; reason?: string } {
+  const t = normalizeXtractType((inv as any)?.extras?.type);
+  const st = normalizeXtractType((inv as any)?.extras?.subtype);
+
+  // Si no viene type, no decidimos saltear por este criterio
+  if (!t) return { skip: false };
+
+  // Tipos permitidos a procesar
+  if (t === "factura") return { skip: false };
+
+  // Tipos comunes a omitir
+  const skipTypes = new Set([
+    "nota_de_credito",
+    "nota de credito",
+    "nota_de_débito",
+    "nota_de_debito",
+    "nota de debito",
+    "credit_note",
+    "debit_note",
+    "nc",
+    "nd",
+  ]);
+
+  if (skipTypes.has(t) || skipTypes.has(st)) {
+    return { skip: true, reason: `Tipo no procesable (type=${t}${st ? `, subtype=${st}` : ""})` };
+  }
+
+  // Si viene cualquier otro type distinto de "factura", se saltea igual (por tu pedido)
+  return { skip: true, reason: `Tipo distinto de factura (type=${t}${st ? `, subtype=${st}` : ""})` };
+}
+
 // Redondeo a 2 decimales
 function round2(n: number): number {
   return Math.round(n * 100) / 100;
@@ -1066,6 +1107,43 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
   );
 
   const inv = await getInvoiceById(input.invoiceId);
+
+  // ✅ NUEVO: si no es factura (extras.type), se saltea y se marca como completed para que no reprocese
+  const skipCheck = shouldSkipByType(inv as XtractInvoice);
+  if (skipCheck.skip) {
+    const type = normalizeXtractType((inv as any)?.extras?.type);
+    const subtype = normalizeXtractType((inv as any)?.extras?.subtype);
+
+    const msg = `Omitida por tipo de documento (type=${type || "N/A"}${subtype ? `, subtype=${subtype}` : ""}). No se procesa por integración.`;
+
+    logger.info(
+      {
+        invoiceId: input.invoiceId,
+        type,
+        subtype,
+        reason: skipCheck.reason,
+      },
+      `${invTag(input.invoiceId)} SKIP by type`
+    );
+
+    // marcamos como completed para “sacarla del circuito”
+    await putXtract(input.invoiceId, {
+      accounted: "completed",
+      message: msg,
+      integration_response: { message: msg },
+    });
+
+    return {
+      ok: true,
+      skipped: true,
+      invoiceId: input.invoiceId,
+      flow: "SKIPPED_BY_TYPE",
+      type,
+      subtype,
+      message: msg,
+    };
+  }
+
   const invoiceNoFromRules = rules.InvoiceNo(inv).InvoiceNo;
 
   const companyBase = determineCompany(inv, undefined, input.companyOverride);
