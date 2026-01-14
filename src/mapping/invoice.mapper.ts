@@ -234,6 +234,21 @@ function normalizeOcNumber(raw: string): string {
   return digits.replace(/^0+/, '') || digits;
 }
 
+/** ✅ CAE: si viene alfanumérico o vacío → '0' */
+function normalizeCae(raw?: string | null): string {
+  const v = String(raw ?? '').trim();
+  if (!v) return '0';
+  return /^\d+$/.test(v) ? v : '0';
+}
+
+/** ✅ Punto de venta: si tiene 4 dígitos → agrega '0' adelante (5 dígitos total) */
+function normalizePuntoDeVenta(pv?: string | null): string {
+  const v = String(pv ?? '').trim();
+  if (!v) return v;
+  if (!/^\d+$/.test(v)) return v; // si no es numérico, no tocar
+  return v.length === 4 ? `0${v}` : v; // si es 5 o más, no tocar
+}
+
 // ───────────────────────────────────────────────────────────────────────────────
 // Mapper principal
 // ───────────────────────────────────────────────────────────────────────────────
@@ -256,11 +271,21 @@ export function mapXtractToIFS(params: {
 
   const { net } = computeAmounts(inv, ivaPct);
 
-  const series = rules.SeriesId(inv).SeriesId;
-  const invoiceType = rules.InvoiceType(inv).InvoiceType;
-  const invNo = rules.InvoiceNo(inv).InvoiceNo;
+  // ✅ Normalización de punto de venta para que rules.InvoiceNo lo arme bien
+  const pvNorm = normalizePuntoDeVenta(inv.extras?.punto_de_venta ?? null);
+  const invForRules: XtractInvoice = {
+    ...(inv as any),
+    extras: {
+      ...((inv.extras ?? {}) as any),
+      punto_de_venta: pvNorm || (inv.extras?.punto_de_venta ?? undefined),
+    },
+  };
 
-  const currency = rules.Currency(inv).Currency;
+  const series = rules.SeriesId(invForRules).SeriesId;
+  const invoiceType = rules.InvoiceType(invForRules).InvoiceType;
+  const invNo = rules.InvoiceNo(invForRules).InvoiceNo;
+
+  const currency = rules.Currency(invForRules).Currency;
   const language = rules.LanguageCode().LanguageCode;
 
   // OC / flags básicos
@@ -287,7 +312,9 @@ export function mapXtractToIFS(params: {
     inv.electronic_authorization_id ??
     (inv as any)?.extras?.electronic_authorization_id ??
     '';
-  const caeNo = String(authIdRaw ?? '').trim();
+  // ✅ CAE normalizado
+  const caeNo = normalizeCae(String(authIdRaw ?? '').trim());
+
   const caeDue = parseIsoOrToday(inv.extras?.electronic_authorization_id_expiration_date);
 
   const invTotalAmount = parseMoney(inv.total_amount ?? 0);
@@ -347,7 +374,7 @@ export function mapXtractToIFS(params: {
   let headerVendorNo = (inv.provider_tax_id ?? inv.client_tax_id ?? '').toString().trim();
   let headerPayTermId = (recipient?.PayTermId ?? '').toString().trim();
 
-  const identityByRules = (rules.Identity(inv).Identity ?? '').toString().trim();
+  const identityByRules = (rules.Identity(invForRules).Identity ?? '').toString().trim();
   const identityFromRecipient = (recipient as any)?.SupplierId
     ? String((recipient as any).SupplierId).trim()
     : '';
@@ -421,7 +448,7 @@ export function mapXtractToIFS(params: {
     // Factura con OC → NCF_REFERENCE = OC - Remito - VendorNo
     ncfRef = `${ocNormalized} - ${remito} - ${vendorNoForNcf}`;
   } else {
-    const rawNcfFromRules = rules.NcfReference(inv).NcfReference;
+    const rawNcfFromRules = rules.NcfReference(invForRules).NcfReference;
     ncfRef = String(rawNcfFromRules ?? '').trim();
   }
 
@@ -480,7 +507,9 @@ export function mapXtractToIFS(params: {
 
     OperationalKey: 'A',
 
-    // 👇 Ajuste: para cualquier COMPINT* mandamos CCaeNo = '0'
+    // ✅ Reglas CAE:
+    // - si alfanumérico o vacío → '0' (normalizeCae)
+    // - si COMPINT* → forzamos '0'
     CCaeNo: isCompIntAny ? '0' : caeNo,
     CCaeDueDate: caeDue,
 

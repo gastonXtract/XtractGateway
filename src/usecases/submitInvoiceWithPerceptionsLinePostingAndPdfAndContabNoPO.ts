@@ -129,13 +129,23 @@ function normalizeOcNumber(raw: string): string {
  * OJO: este NO hace “mapeo” final a Xtract, solo intenta sacar el texto “crudo”.
  */
 function extractIfsError(err: any): string {
-  const d = err?.response?.data;
+  const d = err?.response?.data ?? err?.data;
   if (typeof d === "string") return d;
+
   if (d && typeof d === "object") {
+    // ✅ caso típico de IFS: { error: { message, details:[{message}] } }
+    const details0 =
+      d?.error?.details?.[0]?.message ??
+      d?.error?.details?.[0]?.Message ??
+      d?.error?.details?.[0]?.ErrorMessage;
+
+    if (typeof details0 === "string" && details0.trim()) return details0;
+
     if (typeof d.message === "string") return d.message;
     if (d.error?.message) return String(d.error.message);
     if (d.ErrorMessage) return String(d.ErrorMessage);
     if (d.Message) return String(d.Message);
+
     try {
       const asStr = JSON.stringify(d);
       const m = asStr.match(/HTTP\/1\.1\s+\d{3}\s+[^\r\n]+/i);
@@ -145,6 +155,7 @@ function extractIfsError(err: any): string {
       /* ignore */
     }
   }
+
   return err?.message || "Error desconocido de IFS";
 }
 
@@ -163,6 +174,50 @@ function extractIfsErrorDeep(err: any): string {
   }
 
   return first || "Error desconocido de IFS";
+}
+
+/**
+ * ✅ Extrae un “detalle útil” para adjuntar al mensaje final (ej: ORA-xxxxx...).
+ * Busca en response.data.error.details[], o bien hace match de ORA-xxxxx en strings.
+ */
+function extractIfsUsefulDetail(err: any): string | null {
+  const scanObj = (x: any): string | null => {
+    const d = x?.response?.data ?? x?.data;
+    const msg0 =
+      d?.error?.details?.[0]?.message ??
+      d?.error?.details?.[0]?.Message ??
+      d?.error?.details?.[0]?.ErrorMessage;
+
+    if (typeof msg0 === "string" && msg0.trim()) return msg0.trim();
+
+    const msg =
+      (typeof d === "string" ? d : null) ||
+      (typeof d?.error?.message === "string" ? d.error.message : null) ||
+      (typeof d?.message === "string" ? d.message : null) ||
+      (typeof x?.message === "string" ? x.message : null);
+
+    if (typeof msg === "string") {
+      const m = msg.match(/ORA-\d+:[^"]+/i);
+      if (m?.[0]) return m[0].trim();
+      // a veces viene sin ORA pero igual es relevante
+      if (msg.length <= 280 && msg.trim()) return msg.trim();
+    }
+    return null;
+  };
+
+  // 1) directo
+  const direct = scanObj(err);
+  if (direct) return direct;
+
+  // 2) cause
+  const cause = scanObj(err?.cause);
+  if (cause) return cause;
+
+  // 3) wrapper común: err.response?.data.error.details
+  const responseDetail = scanObj({ data: err?.response?.data });
+  if (responseDetail) return responseDetail;
+
+  return null;
 }
 
 // Log compacto con prefijo por factura (Xtract)
@@ -370,13 +425,42 @@ function inferCodeFromBusinessMessage(msg: string): string {
 }
 
 /**
+ * Adjunta detalle IFS (si existe) al mensaje base, sin ensuciar mensajes ya detallados.
+ */
+function appendIfsDetail(baseMessage: string, err: any): string {
+  const base = String(baseMessage || "").trim();
+  if (!base) return base;
+
+  const detail = extractIfsUsefulDetail(err);
+  if (!detail) return base;
+
+  const b = base.toLowerCase();
+  const d = detail.toLowerCase();
+
+  // si ya está incluido (o ya trae ORA/IFS)
+  if (b.includes(d) || b.includes("ora-") || b.includes("ifs:")) return base;
+
+  // solo adjuntar si parece “útil”
+  const looksUseful =
+    /ora-\d+/i.test(detail) ||
+    /invtyp|invoice|company|vendor|objstate|reference/i.test(detail) ||
+    detail.length <= 220;
+
+  if (!looksUseful) return base;
+
+  return `${base} | IFS: ${detail}`;
+}
+
+/**
  * ✅ Mapeo FINAL de error → mensaje/código para Xtract.
  * Centraliza TODA la lógica (y evita que se “pise” con genéricos).
  */
 function mapErrorToXtract(err: any): { code: string; message: string } {
   // ✅ -1) PRIORIDAD ABSOLUTA: preset xtract (si existe)
   const preset = getXtractPreset(err);
-  if (preset) return preset;
+  if (preset) {
+    return { code: preset.code, message: appendIfsDetail(preset.message, err) };
+  }
 
   const incomingCode =
     String(err?.code ?? err?.cause?.code ?? "GENERIC_ERROR").trim() ||
@@ -394,10 +478,12 @@ function mapErrorToXtract(err: any): { code: string; message: string } {
         ? incomingCode
         : inferCodeFromBusinessMessage(directMsg);
 
-    if (code === "NO_MATCHING_LINES") {
-      return { code, message: "La factura no tiene OC para conciliar" };
-    }
-    return { code, message: directMsg };
+    const base =
+      code === "NO_MATCHING_LINES"
+        ? "La factura no tiene OC para conciliar"
+        : directMsg;
+
+    return { code, message: appendIfsDetail(base, err) };
   }
 
   if (isBusinessMessage(causeMsg)) {
@@ -406,10 +492,12 @@ function mapErrorToXtract(err: any): { code: string; message: string } {
         ? incomingCode
         : inferCodeFromBusinessMessage(causeMsg);
 
-    if (code === "NO_MATCHING_LINES") {
-      return { code, message: "La factura no tiene OC para conciliar" };
-    }
-    return { code, message: causeMsg };
+    const base =
+      code === "NO_MATCHING_LINES"
+        ? "La factura no tiene OC para conciliar"
+        : causeMsg;
+
+    return { code, message: appendIfsDetail(base, err) };
   }
 
   if (isBusinessMessage(raw)) {
@@ -418,10 +506,12 @@ function mapErrorToXtract(err: any): { code: string; message: string } {
         ? incomingCode
         : inferCodeFromBusinessMessage(raw);
 
-    if (code === "NO_MATCHING_LINES") {
-      return { code, message: "La factura no tiene OC para conciliar" };
-    }
-    return { code, message: raw };
+    const base =
+      code === "NO_MATCHING_LINES"
+        ? "La factura no tiene OC para conciliar"
+        : raw;
+
+    return { code, message: appendIfsDetail(base, err) };
   }
 
   // normalizamos raw para reglas por texto
@@ -431,48 +521,59 @@ function mapErrorToXtract(err: any): { code: string; message: string } {
   if (incomingCode === "PO_NOT_FOUND") {
     return {
       code: incomingCode,
-      message: err?.message || "OC no encontrada en IFS",
+      message: appendIfsDetail(err?.message || "OC no encontrada en IFS", err),
     };
   }
   if (incomingCode === "NO_MATCHING_LINES") {
     return {
       code: incomingCode,
-      message: "La factura no tiene OC para conciliar",
+      message: appendIfsDetail("La factura no tiene OC para conciliar", err),
     };
   }
   if (incomingCode === "UNBALANCED_INVOICE") {
     return {
       code: incomingCode,
-      message: "Factura mal balanceada - con saldo",
+      message: appendIfsDetail("Factura mal balanceada - con saldo", err),
     };
   }
   if (incomingCode === "BALANCE_DIFF_OUT_OF_TOLERANCE") {
     return {
       code: incomingCode,
-      message: "Coincide Remito, No coincide precio y si cantidad",
+      message: appendIfsDetail(
+        "Coincide Remito, No coincide precio y si cantidad",
+        err
+      ),
     };
   }
   if (incomingCode === "BALANCE_NO_POSTINGS") {
     return {
       code: incomingCode,
-      message: "No se encontraron postings para balancear la factura",
+      message: appendIfsDetail(
+        "No se encontraron postings para balancear la factura",
+        err
+      ),
     };
   }
   if (incomingCode === "ROUNDING_POSTING_FAILED") {
     return {
       code: incomingCode,
-      message: "Error al generar línea de redondeo",
+      message: appendIfsDetail("Error al generar línea de redondeo", err),
     };
   }
   if (incomingCode === "BALANCE_COMPANY_INFO_NOT_FOUND") {
     return {
       code: incomingCode,
-      message:
+      message: appendIfsDetail(
         "No se pudo obtener configuración de tolerancia para la compañía",
+        err
+      ),
     };
   }
   if (incomingCode === "ACCOUNTING_INFO_MISSING") {
-    return { code: incomingCode, message: "falta de información contable" };
+    return {
+      code: incomingCode,
+      message: appendIfsDetail("falta de información contable", err),
+    };
   }
 
   // ✅ Remito / ReceiptReference (FIX)
@@ -480,14 +581,17 @@ function mapErrorToXtract(err: any): { code: string; message: string } {
     incomingCode === "RECEIPT_REFERENCE_NOT_FOUND" ||
     incomingCode === "RECEIPT_REFERENCE_ERROR"
   ) {
-    return { code: incomingCode, message: "Error en el remito de la factura" };
+    return {
+      code: incomingCode,
+      message: appendIfsDetail("Error en el remito de la factura", err),
+    };
   }
 
   // 2) Overrides por raw (sin code específico)
   if (raw?.includes("FinishInvoice failed")) {
     return {
       code: "INVOICE_ALREADY_EXISTS",
-      message: "La factura ya existe en IFS",
+      message: appendIfsDetail("La factura ya existe en IFS", err),
     };
   }
 
@@ -498,15 +602,17 @@ function mapErrorToXtract(err: any): { code: string; message: string } {
         incomingCode !== "GENERIC_ERROR"
           ? incomingCode
           : "RECEIPT_REFERENCE_NOT_FOUND",
-      message: "Error en el remito de la factura",
+      message: appendIfsDetail("Error en el remito de la factura", err),
     };
   }
 
   // 3) Default genérico
   return {
     code: incomingCode,
-    message:
+    message: appendIfsDetail(
       "No fue posible contabilizar la factura. Por favor, verifique que los datos sean correctos.",
+      err
+    ),
   };
 }
 
@@ -1364,6 +1470,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
           "No se obtuvo el InvoiceId (value) del finishInvoice."
         );
         e.code = "FINISH_INVOICE_FAILED";
+        e.cause = rFinish;
         throw e;
       }
 
@@ -1388,9 +1495,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
 
         // ✅ NUEVO: cualquier OC_* → preset SIEMPRE (para que nunca caiga al genérico)
         if (c.startsWith("OC_")) {
-          const errToThrow: any = new Error(
-            m || "Error en conciliación por OC"
-          );
+          const errToThrow: any = new Error(m || "Error en conciliación por OC");
           errToThrow.code = c;
           errToThrow.xtract = { code: c, message: errToThrow.message };
           errToThrow.cause = e;
@@ -1445,9 +1550,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
         throw e;
       }
 
-      const { url: fileUrl, filename } = await getInvoiceFileUrl(
-        input.invoiceId
-      );
+      const { url: fileUrl, filename } = await getInvoiceFileUrl(input.invoiceId);
       if (!fileUrl || !filename)
         throw new Error("No se obtuvo url/filename desde Xtract file_url.");
 
@@ -1465,12 +1568,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
 
       const { ContextDocClass, ContextDocNo, ContextDocSheet, ContextDocRev } =
         docKeys || {};
-      if (
-        !ContextDocClass ||
-        !ContextDocNo ||
-        !ContextDocSheet ||
-        !ContextDocRev
-      ) {
+      if (!ContextDocClass || !ContextDocNo || !ContextDocSheet || !ContextDocRev) {
         throw new Error("CreateAndConnect no devolvió DocKeys completos.");
       }
 
@@ -1706,9 +1804,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
         });
 
         if (!res.ok) {
-          const err: any = new Error(
-            `Batch postings not OK (details=${res.okDetails})`
-          );
+          const err: any = new Error(`Batch postings not OK (details=${res.okDetails})`);
           err.code = "ACCOUNTING_INFO_MISSING";
           err.status = res.status;
           err.batchDetails = res.okDetails;
@@ -1771,6 +1867,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
         "No se obtuvo el InvoiceId (value) del finishInvoice."
       );
       e.code = "FINISH_INVOICE_FAILED";
+      e.cause = rFinish1;
       throw e;
     }
 
@@ -1791,12 +1888,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
     });
     const { ContextDocClass, ContextDocNo, ContextDocSheet, ContextDocRev } =
       docKeys || {};
-    if (
-      !ContextDocClass ||
-      !ContextDocNo ||
-      !ContextDocSheet ||
-      !ContextDocRev
-    ) {
+    if (!ContextDocClass || !ContextDocNo || !ContextDocSheet || !ContextDocRev) {
       throw new Error("CreateAndConnect no devolvió DocKeys completos.");
     }
 

@@ -1,4 +1,3 @@
-// src/scripts/contabilizeAllErrorsInvoices.ts
 import { loadEncryptedEnv } from "../config/loadEnv.js";
 loadEncryptedEnv(); // ✅ IMPORTANT: cada proceso Node debe cargar el .env cifrado
 
@@ -15,35 +14,70 @@ type XtractInvoiceListResponse = {
   total_elements: number;
 };
 
-// Base URL y token desde tu env cifrado (env.js)
 const XTRACT_BASE_URL = env.xtract.baseUrl; // ej: https://api.xtract.app/api/v1
 const XTRACT_TOKEN = env.xtract.token ?? "";
 
-// URL de tu gateway (server local)
 const GATEWAY_BASE_URL = "http://localhost:3000";
 
-// ✅ Ahora solo with_errors
+// ✅ with_errors
 const ACCOUNTED_FILTER = ["with_errors"] as const;
 
-// ✅ Nuevo filtro solicitado
+// ✅ type
 const XTRACT_TYPE_FILTER = "factura" as const;
 
-// Tamaño de bloque
+// ✅ approval_status (repetido)
+const APPROVAL_STATUS_FILTER = ["unassigned", "approval_pending"] as const;
+
+// Bloque lógico (cuántas facturas juntás)
 const CHUNK_SIZE = 200;
 
-async function fetchInvoicesPage(page: number): Promise<XtractInvoiceListResponse> {
-  if (!XTRACT_BASE_URL) {
-    throw new Error("env.xtract.baseUrl no está definido.");
+// ✅ Sub-lote real por request al gateway (esto evita timeouts)
+const REQUEST_BATCH_SIZE = 25;
+
+// ✅ Timeout por request al gateway (30 min)
+const GATEWAY_TIMEOUT_MS = 1000 * 60 * 30;
+
+// ✅ Pausa entre requests (evita saturar)
+const PAUSE_BETWEEN_REQUESTS_MS = 1_000;
+
+// ✅ retries ante timeouts / resets
+const MAX_RETRIES = 3;
+
+function wait(ms: number) {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
+function chunkArray<T>(arr: T[], size: number): T[][] {
+  const chunks: T[][] = [];
+  for (let i = 0; i < arr.length; i += size) chunks.push(arr.slice(i, i + size));
+  return chunks;
+}
+
+function isRetryableAxiosError(err: any): boolean {
+  if (!axios.isAxiosError(err)) return false;
+
+  const code = String(err.code ?? "");
+  if (["ECONNABORTED", "ETIMEDOUT", "ECONNRESET", "EPIPE", "ENOTFOUND"].includes(code)) {
+    return true;
   }
+
+  const status = err.response?.status;
+  if (status && status >= 500) return true;
+
+  return false;
+}
+
+async function fetchInvoicesPage(page: number): Promise<XtractInvoiceListResponse> {
+  if (!XTRACT_BASE_URL) throw new Error("env.xtract.baseUrl no está definido.");
 
   const url = `${XTRACT_BASE_URL.replace(/\/+$/, "")}/invoices`;
 
   const response = await axios.get<XtractInvoiceListResponse>(url, {
     params: {
       "accounted[]": ACCOUNTED_FILTER,
+      "approval_status[]": APPROVAL_STATUS_FILTER,
       type: XTRACT_TYPE_FILTER,
       page,
-      // per_page: 100,
     },
     headers: {
       Authorization: `Bearer ${XTRACT_TOKEN}`,
@@ -58,14 +92,14 @@ async function fetchInvoicesPage(page: number): Promise<XtractInvoiceListRespons
 async function collectAllInvoiceIds(): Promise<number[]> {
   const allIds: number[] = [];
 
-  console.log("🔎 Obteniendo facturas de Xtract (type=factura, accounted=with_errors)...");
+  console.log(
+    "🔎 Obteniendo facturas de Xtract (type=factura, accounted=with_errors, approval_status=unassigned|approval_pending)..."
+  );
 
   const firstPage = await fetchInvoicesPage(1);
   allIds.push(...firstPage.data.map((inv) => inv.id));
 
-  console.log(
-    `📄 Página 1: ${firstPage.data.length} facturas. Total de páginas: ${firstPage.total_pages}`
-  );
+  console.log(`📄 Página 1: ${firstPage.data.length} facturas. Total de páginas: ${firstPage.total_pages}`);
 
   for (let page = firstPage.current_page + 1; page <= firstPage.total_pages; page++) {
     const pageData = await fetchInvoicesPage(page);
@@ -80,38 +114,57 @@ async function collectAllInvoiceIds(): Promise<number[]> {
 }
 
 async function callContabilizeEndpoint(invoiceIds: number[]): Promise<void> {
-  if (invoiceIds.length === 0) {
-    console.log("⚠️ No hay facturas en este bloque. Nada que contabilizar.");
-    return;
-  }
-
   const url = `${GATEWAY_BASE_URL.replace(/\/+$/, "")}/invoices/ifs/contabilize-invoice`;
-
-  console.log(`🚀 Llamando a ${url} con ${invoiceIds.length} facturas en Invoices[]...`);
-
   const body = { Invoices: invoiceIds };
+
+  console.log(`🚀 POST ${url} → ${invoiceIds.length} facturas`);
 
   const response = await axios.post(url, body, {
     headers: { "Content-Type": "application/json" },
-    timeout: 1000 * 60 * 10,
+    timeout: GATEWAY_TIMEOUT_MS,
   });
 
   console.log("📥 Respuesta:", response.status, response.statusText);
   console.dir(response.data, { depth: 4 });
 }
 
-function chunkArray<T>(arr: T[], size: number): T[][] {
-  const chunks: T[][] = [];
-  for (let i = 0; i < arr.length; i += size) chunks.push(arr.slice(i, i + size));
-  return chunks;
+async function callWithRetry(invoiceIds: number[]): Promise<void> {
+  let lastErr: any = null;
+
+  for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+    try {
+      await callContabilizeEndpoint(invoiceIds);
+      return;
+    } catch (err: any) {
+      lastErr = err;
+
+      const retryable = isRetryableAxiosError(err);
+      const code = axios.isAxiosError(err) ? err.code : undefined;
+      const status = axios.isAxiosError(err) ? err.response?.status : undefined;
+
+      console.error(`❌ Request falló (attempt ${attempt}/${MAX_RETRIES})`, {
+        code,
+        status,
+        message: err?.message,
+        retryable,
+      });
+
+      if (!retryable || attempt === MAX_RETRIES) break;
+
+      const backoff = 1500 * attempt; // simple backoff
+      console.log(`⏳ Reintentando en ${backoff}ms...`);
+      await wait(backoff);
+    }
+  }
+
+  throw lastErr;
 }
 
 async function processInChunks(invoiceIds: number[]): Promise<void> {
   const chunks = chunkArray(invoiceIds, CHUNK_SIZE);
 
-  console.log(
-    `🔧 Procesando ${invoiceIds.length} facturas en ${chunks.length} bloques de hasta ${CHUNK_SIZE}.`
-  );
+  console.log(`🔧 Procesando ${invoiceIds.length} facturas en ${chunks.length} bloques de hasta ${CHUNK_SIZE}.`);
+  console.log(`   ↳ Sub-lotes por request: ${REQUEST_BATCH_SIZE}`);
 
   let okBlocks = 0;
   let failedBlocks = 0;
@@ -122,8 +175,21 @@ async function processInChunks(invoiceIds: number[]): Promise<void> {
 
     console.log(`\n📦 Bloque ${blockNumber}/${chunks.length} → ${chunk.length} facturas`);
 
+    // ✅ acá dividimos el bloque en sub-lotes reales
+    const batches = chunkArray(chunk, REQUEST_BATCH_SIZE);
+
     try {
-      await callContabilizeEndpoint(chunk);
+      for (let j = 0; j < batches.length; j++) {
+        const batch = batches[j]!;
+        console.log(`   🔹 Sub-lote ${j + 1}/${batches.length} → ${batch.length} facturas`);
+
+        await callWithRetry(batch);
+
+        if (PAUSE_BETWEEN_REQUESTS_MS > 0) {
+          await wait(PAUSE_BETWEEN_REQUESTS_MS);
+        }
+      }
+
       console.log(`✅ Bloque ${blockNumber} OK.`);
       okBlocks++;
     } catch (error: any) {
@@ -162,18 +228,21 @@ async function main(): Promise<void> {
     xtractBaseUrl: XTRACT_BASE_URL,
     gatewayBaseUrl: GATEWAY_BASE_URL,
     chunkSize: CHUNK_SIZE,
+    requestBatchSize: REQUEST_BATCH_SIZE,
+    gatewayTimeoutMs: GATEWAY_TIMEOUT_MS,
     accounted: ACCOUNTED_FILTER,
     type: XTRACT_TYPE_FILTER,
+    approval_status: APPROVAL_STATUS_FILTER,
   });
 
-  const invoiceIds = await collectAllInvoiceIds();
+  const ids = await collectAllInvoiceIds();
 
-  if (invoiceIds.length === 0) {
+  if (ids.length === 0) {
     console.log("⚠️ No se encontraron facturas para contabilizar.");
     process.exit(0);
   }
 
-  await processInChunks(invoiceIds);
+  await processInChunks(ids);
 
   console.log("✅ Proceso masivo WITH_ERRORS finalizado.");
 }
