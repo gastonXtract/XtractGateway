@@ -17,7 +17,7 @@ const ISO = 'YYYY-MM-DD';
 export type PurchaseOrderInfo = {
   OrderNo: string;
   Company: string;
-  VendorNo: string;   // ← VendorNo del verifica OC
+  VendorNo: string; // ← VendorNo del verifica OC
   PayTermId: string;
   Objstate?: string | null;
   CurrencyCode?: string | null;
@@ -222,7 +222,7 @@ function getOcRaw(inv: XtractInvoice): string {
     (inv as any)?.extras?.oc,
     (inv as any)?.purchase_order,
     (inv as any)?.extras?.purchase_order,
-    (inv as any)?.imputations?.auxiliar5,
+    // ✅ sacamos auxiliar5 de OC detection (ahora se usa para AuthId en NO_OC)
   ];
   const v = cands.find(x => x !== undefined && x !== null && String(x).trim() !== '');
   return String(v ?? '').trim();
@@ -259,7 +259,7 @@ export function mapXtractToIFS(params: {
   ivaPct: number;
   montoEsNeto: boolean;
   company: string;
-  poRef?: PurchaseOrderInfo | null;       // ← Datos de OC (Company/VendorNo/PayTerm)
+  poRef?: PurchaseOrderInfo | null; // ← Datos de OC (Company/VendorNo/PayTerm)
 }): IfsMappedInvoice {
   const { inv, rate, recipient, ivaPct, company, poRef } = params;
 
@@ -321,7 +321,7 @@ export function mapXtractToIFS(params: {
 
   const iva27Amt = pickIva27Amount(inv);
   const iva21Amt = pickIva21Amount(inv);
-  const iva0Amt  = pickIva0Amount(inv);
+  const iva0Amt = pickIva0Amount(inv);
 
   const hasIibb = hasIibbPerceptions(inv);
   const { sum: iibbSum } = pickIibbAmounts(inv);
@@ -340,13 +340,13 @@ export function mapXtractToIFS(params: {
   let header_InvGrossCurrAmt: number;
 
   const invActualNetSameAsActualNet = net;
-  const iva0Effective = (iva0Amt !== 0 ? iva0Amt : iva0Bucket);
-  const isMixedVat = (iva21Amt !== 0 || iva27Amt !== 0) && (iva0Effective !== 0);
+  const iva0Effective = iva0Amt !== 0 ? iva0Amt : iva0Bucket;
+  const isMixedVat = (iva21Amt !== 0 || iva27Amt !== 0) && iva0Effective !== 0;
 
   if (isCompIntLnm) {
-    header_InvVatCurrAmt       = 0;
+    header_InvVatCurrAmt = 0;
     header_InvActualNetCurrAmt = invTotalAmount;
-    header_InvGrossCurrAmt     = invTotalAmount;
+    header_InvGrossCurrAmt = invTotalAmount;
   } else if (isMixedVat) {
     const ivaHigh = Number((iva21Amt + iva27Amt).toFixed(2));
     header_InvVatCurrAmt = Number((ivaHigh + iva0Effective).toFixed(2));
@@ -361,9 +361,7 @@ export function mapXtractToIFS(params: {
     header_InvActualNetCurrAmt = invActualNetSameAsActualNet;
 
     const grossWithoutPerceptions = Number((invTotalAmount - nonVatTaxes).toFixed(2));
-    header_InvGrossCurrAmt = (hasIibb || nonVatTaxes !== 0)
-      ? grossWithoutPerceptions
-      : invTotalAmount;
+    header_InvGrossCurrAmt = hasIibb || nonVatTaxes !== 0 ? grossWithoutPerceptions : invTotalAmount;
   }
 
   let headerCompany =
@@ -385,8 +383,8 @@ export function mapXtractToIFS(params: {
 
   // Ajustes especiales cuando hay OC y tenemos poRef (verifica OC)
   if (hasOC && poRef && poRef.OrderNo) {
-    const poCompany   = String(poRef.Company ?? '').trim();
-    const poVendorNo  = String(poRef.VendorNo ?? '').trim(); // ← VendorNo del verifica OC
+    const poCompany = String(poRef.Company ?? '').trim();
+    const poVendorNo = String(poRef.VendorNo ?? '').trim(); // ← VendorNo del verifica OC
     const poPayTermId = String(poRef.PayTermId ?? '').trim();
 
     if (poCompany) headerCompany = poCompany;
@@ -394,7 +392,7 @@ export function mapXtractToIFS(params: {
     if (poVendorNo) {
       // Identity en header para facturas con OC = VendorNo del verifica OC
       identityForHeader = poVendorNo;
-      headerVendorNo    = poVendorNo;
+      headerVendorNo = poVendorNo;
     }
 
     if (poPayTermId !== '') headerPayTermId = poPayTermId;
@@ -426,21 +424,13 @@ export function mapXtractToIFS(params: {
   //
   // Siempre truncado a 40 caracteres.
   // ─────────────────────────────────────────────
-  const remitoRaw =
-    (inv as any)?.extras?.remito ??
-    (inv as any)?.remito ??
-    '';
+  const remitoRaw = (inv as any)?.extras?.remito ?? (inv as any)?.remito ?? '';
   const remito = String(remitoRaw ?? '').trim();
 
-  const vendorNoForNcf =
-    hasOC && poRef?.VendorNo
-      ? String(poRef.VendorNo).trim()
-      : headerVendorNo;
+  const vendorNoForNcf = hasOC && poRef?.VendorNo ? String(poRef.VendorNo).trim() : headerVendorNo;
 
   // número de cliente desde extras
-  const numeroClienteRaw =
-    (inv as any)?.extras?.numero_de_cliente ??
-    '';
+  const numeroClienteRaw = (inv as any)?.extras?.numero_de_cliente ?? '';
   const numeroCliente = String(numeroClienteRaw ?? '').trim();
 
   let ncfRef: string;
@@ -454,9 +444,7 @@ export function mapXtractToIFS(params: {
 
   // 🔹 Regla extra para COMPINT*: si hay numero_de_cliente lo agregamos
   if (isCompIntAny && numeroCliente) {
-    ncfRef = ncfRef
-      ? `${ncfRef} - ${numeroCliente}`
-      : numeroCliente;
+    ncfRef = ncfRef ? `${ncfRef} - ${numeroCliente}` : numeroCliente;
   }
 
   // límite IFS
@@ -468,6 +456,9 @@ export function mapXtractToIFS(params: {
   // ✅ InvoiceRecipient: SOLO desde API (param `recipient`)
   const invoiceRecipientStrict = String(recipient?.InvoiceRecipient ?? '').trim();
 
+  // ✅ AuthId para facturas SIN OC: usar auxiliar5, si no viene => '*'
+  const authIdNoOC = String((inv as any)?.imputations?.auxiliar5 ?? '').trim() || '*';
+
   const base: any = {
     ObjCreatedBy: 'XTRACT',
     Company: headerCompany,
@@ -478,7 +469,7 @@ export function mapXtractToIFS(params: {
     InvoiceNo: invNo,
     InvoiceDate: invoiceDate,
     DueDate: dueDate,
-    Creator: 'MAN_SUPP_INVOICE_API',
+    Creator: creator,
     ArrivalDate: arrivalDate,
 
     CurrRate: currRate,
@@ -488,13 +479,13 @@ export function mapXtractToIFS(params: {
     LanguageCode: language,
 
     InvActualNetCurrAmt: header_InvActualNetCurrAmt,
-    InvVatCurrAmt:       header_InvVatCurrAmt,
+    InvVatCurrAmt: header_InvVatCurrAmt,
 
-    VatCurrAmount:       vatCurrAmountCompat,
-    TotalTaxCurrAmount:  totalTaxCurrAmountCompat,
+    VatCurrAmount: vatCurrAmountCompat,
+    TotalTaxCurrAmount: totalTaxCurrAmountCompat,
 
     ActualNetCurrAmount: header_InvActualNetCurrAmt,
-    NetCurrAmount:       header_InvActualNetCurrAmt,
+    NetCurrAmount: header_InvActualNetCurrAmt,
 
     Currency: currency,
     NcfReference: ncfRef,
@@ -515,9 +506,10 @@ export function mapXtractToIFS(params: {
 
     InvGrossCurrAmt: header_InvGrossCurrAmt,
     GrossCurrAmount: header_InvGrossCurrAmt,
-    SumCurrAmount:   header_InvGrossCurrAmt,
+    SumCurrAmount: header_InvGrossCurrAmt,
 
-    AuthId: '*',
+    // ✅ NUEVO: AuthId SOLO en NO_OC viene de auxiliar5 (si no, '*')
+    AuthId: hasOC ? '*' : authIdNoOC,
     AmountMethod: '2',
 
     AccountingYear: Number(invoiceDate.slice(0, 4)),
