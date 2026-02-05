@@ -1,3 +1,4 @@
+// src/services/ifs/purchase-order-matching.service.ts
 import { ifsHttp } from "../../config/http.js";
 import { logger } from "../../utils/logger.js";
 
@@ -12,25 +13,50 @@ function preview(obj: unknown, max = 2000) {
   }
 }
 
+/**
+ * Normaliza y obtiene prefijo de compañía para comparar contra ReceiptReference.
+ * Regla: comparamos los primeros 3 chars (upper).
+ */
+function companyPrefix(company: string): string {
+  return String(company ?? "").trim().toUpperCase().slice(0, 3);
+}
+
+function receiptPrefix(receiptReference: string): string {
+  return String(receiptReference ?? "").trim().toUpperCase().slice(0, 3);
+}
+
 // ─────────────────────────────────────────────────────────────
 // ReceiptInfoSet – obtener ReceiptReference desde remito (CSupRefNo)
 // ─────────────────────────────────────────────────────────────
 
+/**
+ * Busca el ReceiptReference correspondiente a la compañía.
+ * Si hay múltiples resultados para el mismo remito:
+ *  - prioriza el que matchee con Company (primeros 3 chars).
+ *  - si no hay match por company pero hay filas con ReceiptReference,
+ *    por defecto ABORTA el flujo (evita conciliar contra otra compañía).
+ */
 export async function getReceiptReferenceByRemito(
-  remito: string
+  remito: string,
+  company: string
 ): Promise<string> {
   const raw = (remito ?? "").trim();
+  const comp = String(company ?? "").trim();
 
   if (!raw) {
-    const err: any = new Error("error en el remito de la factura");
+    const err: any = new Error("Error en el remito de la factura");
     err.code = "RECEIPT_REFERENCE_NOT_FOUND";
     logger.error({ remito }, "ReceiptInfoSet – remito vacío, se aborta flujo");
     throw err;
   }
 
-  // ⚙️ Para pruebas, podés dejar fijo este valor:
-  // const valueForFilter = "017-099163";
-  // En productivo deberíamos usar el remito real:
+  if (!comp) {
+    const err: any = new Error("Company vacío al buscar ReceiptReference");
+    err.code = "COMPANY_REQUIRED";
+    logger.error({ remito, company }, "ReceiptInfoSet – company vacío, se aborta flujo");
+    throw err;
+  }
+
   const valueForFilter = raw;
 
   // escapamos comillas simples por seguridad
@@ -82,14 +108,14 @@ export async function getReceiptReferenceByRemito(
     throw err;
   }
 
-  // 🔍 Buscar la primera fila con ReceiptReference no vacío
-  const withRef = arr.find(
+  // 🔍 Solo filas con ReceiptReference no vacío
+  const withRefs = arr.filter(
     (row: any) =>
       typeof row?.ReceiptReference === "string" &&
       row.ReceiptReference.trim() !== ""
   );
 
-  if (!withRef) {
+  if (!withRefs.length) {
     const err: any = new Error("Error en el remito de la factura");
     err.code = "RECEIPT_REFERENCE_NOT_FOUND";
     err.dataPreview = { length: arr.length, first: arr[0] };
@@ -104,15 +130,61 @@ export async function getReceiptReferenceByRemito(
     throw err;
   }
 
-  const receiptReference = withRef.ReceiptReference.trim();
+  const wantedPrefix = companyPrefix(comp);
+
+  // ✅ Preferimos el ReceiptReference cuyo prefijo (3 chars) coincide con Company
+  const matchedByCompany = withRefs.find((row: any) => {
+    const rr = String(row.ReceiptReference ?? "").trim();
+    return receiptPrefix(rr) === wantedPrefix;
+  });
+
+  if (!matchedByCompany) {
+    const candidates = withRefs
+      .map((r: any) => String(r.ReceiptReference ?? "").trim())
+      .slice(0, 20);
+
+    const err: any = new Error(
+      `ReceiptReference no coincide con Company. Esperado prefijo ${wantedPrefix}`
+    );
+    err.code = "RECEIPT_REFERENCE_COMPANY_MISMATCH";
+    err.details = {
+      remito: raw,
+      company: comp,
+      expectedPrefix: wantedPrefix,
+      candidates,
+    };
+
+    logger.error(
+      {
+        remito: raw,
+        company: comp,
+        expectedPrefix: wantedPrefix,
+        candidates,
+      },
+      "ReceiptInfoSet – no hay ReceiptReference que coincida con la compañía, se aborta flujo"
+    );
+
+    // ✅ Por defecto abortamos para evitar match con otra compañía
+    throw err;
+
+    // 🟡 Si alguna vez querés fallback (NO recomendado), podrías:
+    // const receiptReference = String(withRefs[0].ReceiptReference).trim();
+    // logger.warn({ remito: raw, company: comp, receiptReference }, "ReceiptInfoSet – fallback a primer ReceiptReference");
+    // return receiptReference;
+  }
+
+  const receiptReference = String(matchedByCompany.ReceiptReference).trim();
 
   logger.info(
     {
       remito: raw,
+      company: comp,
+      expectedPrefix: wantedPrefix,
       receiptReference,
       rows: arr.length,
+      withRefs: withRefs.length,
     },
-    "ReceiptInfoSet – ReceiptReference obtenido"
+    "ReceiptInfoSet – ReceiptReference obtenido (match por Company)"
   );
 
   return receiptReference;
@@ -219,9 +291,7 @@ export async function createMatchingHeader(body: MatchingHeaderBody) {
     );
 
     if (status < 200 || status >= 300) {
-      const err: any = new Error(
-        `IFS MatchingHeader returned status ${status}`
-      );
+      const err: any = new Error(`IFS MatchingHeader returned status ${status}`);
       err.status = status;
       err.data = data;
       throw err;
@@ -353,24 +423,17 @@ export async function getMatchingLines(p: MatchingPipelineParams) {
     );
 
     if (!valueArray.length) {
-      const err: any = new Error(
-        "La factura no tiene OC para conciliar en IFS"
-      );
-      err.code = "NO_MATCHING_LINES"; // <-- normalizado
+      const err: any = new Error("La factura no tiene OC para conciliar en IFS");
+      err.code = "NO_MATCHING_LINES";
       err.status = status;
       err.data = data;
 
-      // ✅ preset para que SIEMPRE vaya a Xtract aunque alguien lo envuelva
       err.xtract = {
         code: "NO_MATCHING_LINES",
         message: "La factura no tiene OC para conciliar",
       };
 
-      logger.warn(
-        { status, message: err.message },
-        "OC-MATCH ⚠ NO_MATCHING_LINES"
-      );
-
+      logger.warn({ status, message: err.message }, "OC-MATCH ⚠ NO_MATCHING_LINES");
       throw err;
     }
 
@@ -444,10 +507,7 @@ export async function setMatchedInfo(body: SetMatchedInfoBody) {
   try {
     const resp = await ifsHttp.post(url, body, { validateStatus: () => true });
     logger.info(
-      {
-        status: resp.status,
-        dataPreview: preview(resp.data),
-      },
+      { status: resp.status, dataPreview: preview(resp.data) },
       "OC-MATCH ◀ RESPONSE SetMatchedInfo"
     );
     return { status: resp.status, data: resp.data };
@@ -472,20 +532,11 @@ export async function setMatchedInfo(body: SetMatchedInfoBody) {
 
 export async function createPostingsForMatch(objkey: string) {
   const url = "/PostFromPurchaseOrderHandling.svc/CreatePostings";
-  logger.info(
-    { url, bodyPreview: { Objkey: objkey } },
-    "OC-MATCH ▶ REQUEST CreatePostings"
-  );
+  logger.info({ url, bodyPreview: { Objkey: objkey } }, "OC-MATCH ▶ REQUEST CreatePostings");
   try {
-    const { data, status, headers } = await ifsHttp.post(url, {
-      Objkey: objkey,
-    });
+    const { data, status, headers } = await ifsHttp.post(url, { Objkey: objkey });
     logger.info(
-      {
-        status,
-        headersPreview: preview(headers),
-        dataPreview: preview(data),
-      },
+      { status, headersPreview: preview(headers), dataPreview: preview(data) },
       "OC-MATCH ◀ RESPONSE CreatePostings"
     );
     return { status, data };

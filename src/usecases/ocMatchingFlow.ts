@@ -106,6 +106,31 @@ const fmtMoney = (n: number) => {
   return String(v);
 };
 
+/**
+ * Valida que el ReceiptReference corresponda a la company.
+ * Regla: los primeros 3 chars deben ser la company (LNM-..., CLI-..., etc).
+ * - Si no coincide, log warning y devuelve el original (fallback).
+ */
+function ensureReceiptReferenceMatchesCompany(receiptRef: string, company: string): string {
+  const rr = String(receiptRef ?? "").trim();
+  const comp = String(company ?? "").trim();
+
+  if (!rr || !comp) return rr;
+
+  const prefix = rr.slice(0, 3).toUpperCase();
+  const comp3 = comp.slice(0, 3).toUpperCase();
+
+  if (prefix === comp3) return rr;
+
+  logger.warn(
+    { receiptReference: rr, company: comp, receiptPrefix: prefix, companyPrefix: comp3 },
+    "OC-MATCH ⚠ ReceiptReference no coincide con Company (se intentó corregir en service / fallback local)"
+  );
+
+  // fallback: devolvemos igual, pero al menos queda trazado.
+  return rr;
+}
+
 /* ───────────────── main flow ───────────────── */
 
 export async function runOcMatchingFlow(args: {
@@ -143,12 +168,14 @@ export async function runOcMatchingFlow(args: {
 
   let receiptReference = "";
   try {
-    receiptReference = String(await getReceiptReferenceByRemito(remito)).trim();
+    // ✅ FIX TS2554: ahora requiere (remito, company)
+    receiptReference = String(await getReceiptReferenceByRemito(remito, company)).trim();
   } catch (e: any) {
     // ✅ si el service tiraba NO_MATCHING_LINES, acá lo convertimos a remito error (que es lo correcto)
     throw makeErr("RECEIPT_REFERENCE_NOT_FOUND", "Error en el remito de la factura", {
       oc,
       remito,
+      company,
       cause: e,
     });
   }
@@ -157,9 +184,13 @@ export async function runOcMatchingFlow(args: {
     throw makeErr("RECEIPT_REFERENCE_NOT_FOUND", "Error en el remito de la factura", {
       oc,
       remito,
+      company,
       detail: "IFS no devolvió ReceiptReference para el remito",
     });
   }
+
+  // ✅ extra safety: validar prefijo por company
+  receiptReference = ensureReceiptReferenceMatchesCompany(receiptReference, company);
 
   const net = round2(getSubtotalSinIva(inv));
   const voucherDate = String(header.InvoiceDate ?? "").trim();
@@ -233,6 +264,7 @@ export async function runOcMatchingFlow(args: {
     throw makeErr("NO_MATCHING_LINES", "La factura no tiene OC para conciliar", {
       oc,
       remito,
+      company,
       receiptReference,
     });
   }
@@ -244,6 +276,7 @@ export async function runOcMatchingFlow(args: {
     {
       oc,
       remito,
+      company,
       receiptReference,
       invoiceNet: net,
       ifsLinesCount: lines.length,
@@ -263,6 +296,7 @@ export async function runOcMatchingFlow(args: {
       {
         oc,
         remito,
+        company,
         receiptReference,
         invoiceNet: net,
         ifsLinesNetSum: sumLines,
@@ -305,6 +339,7 @@ export async function runOcMatchingFlow(args: {
       {
         oc,
         remito,
+        company,
         receiptReference,
         invoiceNet: net,
         ifsLinesCount: lines.length,
@@ -318,7 +353,10 @@ export async function runOcMatchingFlow(args: {
     matchedLines = lines;
   }
 
-  logger.info({ oc, parentObjkey, linesToMatch: matchedLines.length }, "OC-MATCH – comenzando SetMatchedInfo");
+  logger.info(
+    { oc, parentObjkey, linesToMatch: matchedLines.length },
+    "OC-MATCH – comenzando SetMatchedInfo"
+  );
 
   let matchedCount = 0;
 
