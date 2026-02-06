@@ -159,7 +159,7 @@ export async function runOcMatchingFlow(args: {
 
   // ✅ 1) Remito requerido + ReceiptReference válido
   if (!remito) {
-    throw makeErr("RECEIPT_REFERENCE_NOT_FOUND", "Error en el remito de la factura", {
+    throw makeErr("RECEIPT_REFERENCE_NOT_FOUND", "Sin remito", {
       oc,
       remito,
       detail: "Remito vacío/no informado en Xtract",
@@ -172,7 +172,7 @@ export async function runOcMatchingFlow(args: {
     receiptReference = String(await getReceiptReferenceByRemito(remito, company)).trim();
   } catch (e: any) {
     // ✅ si el service tiraba NO_MATCHING_LINES, acá lo convertimos a remito error (que es lo correcto)
-    throw makeErr("RECEIPT_REFERENCE_NOT_FOUND", "Error en el remito de la factura", {
+    throw makeErr("RECEIPT_REFERENCE_NOT_FOUND", "Sin remito", {
       oc,
       remito,
       company,
@@ -181,7 +181,7 @@ export async function runOcMatchingFlow(args: {
   }
 
   if (!receiptReference) {
-    throw makeErr("RECEIPT_REFERENCE_NOT_FOUND", "Error en el remito de la factura", {
+    throw makeErr("RECEIPT_REFERENCE_NOT_FOUND", "Sin remito", {
       oc,
       remito,
       company,

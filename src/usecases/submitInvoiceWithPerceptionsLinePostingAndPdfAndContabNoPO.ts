@@ -388,6 +388,9 @@ function isBusinessMessage(msg: string): boolean {
     "Coincide Remito, No coincide la cantidad y si coincide el precio",
     "Coincide Remito, No coincide precio y si cantidad",
     "Coincide Remito, No coincide precio y no cantidad",
+    "Error en cantidad",
+    "Error en precio",
+    "Error de cabecera o Imputaciones",
     "La factura no tiene OC para conciliar",
     "La factura no tiene OC para conciliar en IFS",
     "No se encontraron postings para balancear la factura",
@@ -395,7 +398,10 @@ function isBusinessMessage(msg: string): boolean {
     "Factura mal balanceada - con saldo",
     "falta de información contable",
     "La factura ya existe en IFS",
+    "Factura duplicada",
     "Error en el remito de la factura",
+    "Sin remito",
+    "Error por tipo de documento",
     "OC no encontrada en IFS",
     // ✅ nuevo: mensajes OC “genéricos” que no queremos pisar
     "La factura tiene OC pero no coincide para conciliar",
@@ -423,6 +429,12 @@ function inferCodeFromBusinessMessage(msg: string): string {
   const m = String(msg || "").trim();
   const ml = m.toLowerCase();
 
+  if (m === "Error en cantidad") return "OC_QTY_MISMATCH";
+  if (m === "Error en precio") return "OC_PRICE_MISMATCH";
+  if (m === "Error de cabecera o Imputaciones") return "ACCOUNTING_PERIOD_ERROR";
+  if (m === "Factura duplicada") return "INVOICE_ALREADY_EXISTS";
+  if (m === "Sin remito") return "RECEIPT_REFERENCE_ERROR";
+
   if (ml.includes("no coincide el monto neto")) return "OC_NET_MISMATCH";
 
   if (
@@ -444,8 +456,9 @@ function inferCodeFromBusinessMessage(msg: string): string {
 
   if (m === "Factura mal balanceada - con saldo") return "UNBALANCED_INVOICE";
   if (m === "falta de información contable") return "ACCOUNTING_INFO_MISSING";
-  if (m === "La factura ya existe en IFS") return "INVOICE_ALREADY_EXISTS";
-  if (m === "Error en el remito de la factura")
+  if (m === "La factura ya existe en IFS" || m === "Factura duplicada")
+    return "INVOICE_ALREADY_EXISTS";
+  if (m === "Error en el remito de la factura" || m === "Sin remito")
     return "RECEIPT_REFERENCE_ERROR";
   if (
     m.startsWith("OC no encontrada en IFS") ||
@@ -463,6 +476,38 @@ function inferCodeFromBusinessMessage(msg: string): string {
     return "OC_NOT_MATCHED";
 
   return "BUSINESS_ERROR";
+}
+
+function normalizeStandardMessage(msg: string): string {
+  const m = String(msg || "").trim();
+  if (!m) return m;
+
+  if (m === "Coincide Remito, No coincide la cantidad y si coincide el precio") {
+    return "Error en cantidad";
+  }
+  if (
+    m === "Coincide Remito, No coincide precio y si cantidad" ||
+    m === "Coincide Remito, No coincide precio y no cantidad"
+  ) {
+    return "Error en precio";
+  }
+  if (m === "Error en el remito de la factura") return "Sin remito";
+  if (m === "La factura ya existe en IFS") return "Factura duplicada";
+  if (m.startsWith("Omitida por tipo de documento")) return "Error por tipo de documento";
+
+  return m;
+}
+
+function isStrictStandardMessage(msg: string): boolean {
+  return [
+    "Sin remito",
+    "Error en cantidad",
+    "Error en precio",
+    "Error de cabecera o Imputaciones",
+    "Error de imputación",
+    "Factura duplicada",
+    "Error por tipo de documento",
+  ].includes(String(msg || "").trim());
 }
 
 /**
@@ -522,9 +567,12 @@ function mapErrorToXtract(err: any): { code: string; message: string } {
     const base =
       code === "NO_MATCHING_LINES"
         ? "La factura no tiene OC para conciliar"
-        : directMsg;
+        : normalizeStandardMessage(directMsg);
 
-    return { code, message: appendIfsDetail(base, err) };
+    return {
+      code,
+      message: isStrictStandardMessage(base) ? base : appendIfsDetail(base, err),
+    };
   }
 
   if (isBusinessMessage(causeMsg)) {
@@ -536,9 +584,12 @@ function mapErrorToXtract(err: any): { code: string; message: string } {
     const base =
       code === "NO_MATCHING_LINES"
         ? "La factura no tiene OC para conciliar"
-        : causeMsg;
+        : normalizeStandardMessage(causeMsg);
 
-    return { code, message: appendIfsDetail(base, err) };
+    return {
+      code,
+      message: isStrictStandardMessage(base) ? base : appendIfsDetail(base, err),
+    };
   }
 
   if (isBusinessMessage(raw)) {
@@ -550,9 +601,12 @@ function mapErrorToXtract(err: any): { code: string; message: string } {
     const base =
       code === "NO_MATCHING_LINES"
         ? "La factura no tiene OC para conciliar"
-        : raw;
+        : normalizeStandardMessage(raw);
 
-    return { code, message: appendIfsDetail(base, err) };
+    return {
+      code,
+      message: isStrictStandardMessage(base) ? base : appendIfsDetail(base, err),
+    };
   }
 
   // normalizamos raw para reglas por texto
@@ -577,13 +631,25 @@ function mapErrorToXtract(err: any): { code: string; message: string } {
       message: appendIfsDetail("Factura mal balanceada - con saldo", err),
     };
   }
+  if (incomingCode === "OC_QTY_MISMATCH") {
+    return {
+      code: incomingCode,
+      message: "Error en cantidad",
+    };
+  }
+  if (
+    incomingCode === "OC_PRICE_MISMATCH" ||
+    incomingCode === "OC_PRICE_QTY_MISMATCH"
+  ) {
+    return {
+      code: incomingCode,
+      message: "Error en precio",
+    };
+  }
   if (incomingCode === "BALANCE_DIFF_OUT_OF_TOLERANCE") {
     return {
       code: incomingCode,
-      message: appendIfsDetail(
-        "Coincide Remito, No coincide precio y si cantidad",
-        err
-      ),
+      message: "Error en precio",
     };
   }
   if (incomingCode === "BALANCE_NO_POSTINGS") {
@@ -624,15 +690,39 @@ function mapErrorToXtract(err: any): { code: string; message: string } {
   ) {
     return {
       code: incomingCode,
-      message: appendIfsDetail("Error en el remito de la factura", err),
+      message: "Sin remito",
     };
   }
 
   // 2) Overrides por raw (sin code específico)
-  if (raw?.includes("FinishInvoice failed")) {
+  if (
+    rawLower.includes("accountingperiod.noyear1") ||
+    rawLower.includes("no period exists for the date in company")
+  ) {
+    return {
+      code: incomingCode !== "GENERIC_ERROR" ? incomingCode : "ACCOUNTING_PERIOD_ERROR",
+      message: "Error de cabecera o Imputaciones",
+    };
+  }
+
+  if (
+    rawLower.includes("invoicetype.invtypenotexistco") ||
+    rawLower.includes("invoice type does not exist in company")
+  ) {
+    return {
+      code: incomingCode !== "GENERIC_ERROR" ? incomingCode : "INVOICE_TYPE_NOT_FOUND",
+      message: "Error de imputación",
+    };
+  }
+
+  if (
+    rawLower.includes("invoice.dupinv2") ||
+    (rawLower.includes("invoice number") && rawLower.includes("already exists")) ||
+    raw?.includes("FinishInvoice failed")
+  ) {
     return {
       code: "INVOICE_ALREADY_EXISTS",
-      message: appendIfsDetail("La factura ya existe en IFS", err),
+      message: "Factura duplicada",
     };
   }
 
@@ -643,7 +733,7 @@ function mapErrorToXtract(err: any): { code: string; message: string } {
         incomingCode !== "GENERIC_ERROR"
           ? incomingCode
           : "RECEIPT_REFERENCE_NOT_FOUND",
-      message: appendIfsDetail("Error en el remito de la factura", err),
+      message: "Sin remito",
     };
   }
 
@@ -1114,7 +1204,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
     const type = normalizeXtractType((inv as any)?.extras?.type);
     const subtype = normalizeXtractType((inv as any)?.extras?.subtype);
 
-    const msg = `Omitida por tipo de documento (type=${type || "N/A"}${subtype ? `, subtype=${subtype}` : ""}). No se procesa por integración.`;
+    const msg = "Error por tipo de documento";
 
     logger.info(
       {
@@ -1591,13 +1681,14 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
         if (
           c === "RECEIPT_REFERENCE_NOT_FOUND" ||
           c === "RECEIPT_REFERENCE_ERROR" ||
+          m === "Sin remito" ||
           m === "Error en el remito de la factura"
         ) {
-          const errToThrow: any = new Error("Error en el remito de la factura");
+          const errToThrow: any = new Error("Sin remito");
           errToThrow.code = "RECEIPT_REFERENCE_NOT_FOUND";
           errToThrow.xtract = {
             code: "RECEIPT_REFERENCE_NOT_FOUND",
-            message: "Error en el remito de la factura",
+            message: "Sin remito",
           };
           errToThrow.cause = e;
           throw errToThrow;

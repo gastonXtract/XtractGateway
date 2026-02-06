@@ -44,7 +44,7 @@ export async function getReceiptReferenceByRemito(
   const comp = String(company ?? "").trim();
 
   if (!raw) {
-    const err: any = new Error("Error en el remito de la factura");
+    const err: any = new Error("Sin remito");
     err.code = "RECEIPT_REFERENCE_NOT_FOUND";
     logger.error({ remito }, "ReceiptInfoSet – remito vacío, se aborta flujo");
     throw err;
@@ -84,7 +84,7 @@ export async function getReceiptReferenceByRemito(
 
   // Si el servicio responde error HTTP → error y no seguimos el flujo
   if (resp.status < 200 || resp.status >= 300) {
-    const err: any = new Error("Error en el remito de la factura");
+    const err: any = new Error("Sin remito");
     err.code = "RECEIPT_REFERENCE_NOT_FOUND";
     err.status = resp.status;
     err.data = resp.data;
@@ -98,7 +98,7 @@ export async function getReceiptReferenceByRemito(
   const arr = Array.isArray(resp.data?.value) ? resp.data.value : [];
 
   if (!arr.length) {
-    const err: any = new Error("Error en el remito de la factura");
+    const err: any = new Error("Sin remito");
     err.code = "RECEIPT_REFERENCE_NOT_FOUND";
     err.dataPreview = { length: 0 };
     logger.error(
@@ -116,7 +116,7 @@ export async function getReceiptReferenceByRemito(
   );
 
   if (!withRefs.length) {
-    const err: any = new Error("Error en el remito de la factura");
+    const err: any = new Error("Sin remito");
     err.code = "RECEIPT_REFERENCE_NOT_FOUND";
     err.dataPreview = { length: arr.length, first: arr[0] };
     logger.error(
