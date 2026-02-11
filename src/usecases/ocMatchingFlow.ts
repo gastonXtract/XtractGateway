@@ -288,21 +288,15 @@ export async function runOcMatchingFlow(args: {
 
   // ✅ si el neto total no coincide, devolvemos motivo explícito
   if (Math.abs(diffNet) > 0.01) {
-    throw makeErr(
-      "OC_NET_MISMATCH",
-      `Coincide Remito, pero no coincide el monto neto (Factura=${fmtMoney(net)} / OC=${fmtMoney(
-        sumLines
-      )})`,
-      {
-        oc,
-        remito,
-        company,
-        receiptReference,
-        invoiceNet: net,
-        ifsLinesNetSum: sumLines,
-        diffNet,
-      }
-    );
+    throw makeErr("OC_NET_MISMATCH", "Error en precio", {
+      oc,
+      remito,
+      company,
+      receiptReference,
+      invoiceNet: net,
+      ifsLinesNetSum: sumLines,
+      diffNet,
+    });
   }
 
   const products = Array.isArray((inv as any).products) ? (inv as any).products : [];
