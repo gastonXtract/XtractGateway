@@ -1829,7 +1829,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
       const okOC = contabResOC.status >= 200 && contabResOC.status < 300;
 
       if (okOC) {
-        const successMsg = `Coincide precio, cantidad y remito, Contabilizada en IFS (OC) – InvoiceId=${invoiceIdValue}`;
+        const successMsg = "Contabilizada";
         await putXtract(input.invoiceId, {
           accounted: "completed",
           message: successMsg,
@@ -2147,7 +2147,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
     const isOk = contabRes.status >= 200 && contabRes.status < 300;
 
     if (isOk) {
-      const successMsg = `Contabilizada en IFS (InvoiceId=${invoiceIdValue})`;
+      const successMsg = "Contabilizada";
       await putXtract(input.invoiceId, {
         accounted: "completed",
         message: successMsg,
