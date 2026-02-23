@@ -63,9 +63,11 @@ export async function getReceiptReferenceByRemito(
   const escRemito = valueForFilter.replace(/'/g, "''");
 
   const filter = `CSupRefNo eq '${escRemito}'`;
+  const select = "ReceiptReference,SourceRef1,SourceRef2,SourceRef3";
   const url =
     `/ReceiptHandling.svc/ReceiptInfoSet` +
-    `?$filter=${encodeURIComponent(filter)}`;
+    `?$filter=${encodeURIComponent(filter)}` +
+    `&$select=${encodeURIComponent(select)}`;
 
   const resp = await ifsHttp.get(url, {
     validateStatus: () => true,
@@ -108,12 +110,38 @@ export async function getReceiptReferenceByRemito(
     throw err;
   }
 
-  // 🔍 Solo filas con ReceiptReference no vacío
-  const withRefs = arr.filter(
-    (row: any) =>
-      typeof row?.ReceiptReference === "string" &&
-      row.ReceiptReference.trim() !== ""
-  );
+  // 🔍 Tomamos ReceiptReference (requerido para MatchingPipeLine).
+  // Si no viene, dejamos fallback derivado para diagnóstico.
+  const withRefs = arr
+    .map((row: any) => {
+      const receiptReferenceRaw = String(row?.ReceiptReference ?? "").trim();
+      const sourceRef1 = String(row?.SourceRef1 ?? "").trim();
+      const sourceRef2 = String(row?.SourceRef2 ?? "").trim();
+      const sourceRef3 = String(row?.SourceRef3 ?? "").trim();
+
+      const derivedFromSourceRefs = [sourceRef1, sourceRef2, sourceRef3]
+        .filter((x) => x !== "")
+        .join("-");
+      const receiptReference = receiptReferenceRaw || derivedFromSourceRefs;
+
+      return {
+        receiptReferenceRaw,
+        sourceRef1,
+        sourceRef2,
+        sourceRef3,
+        receiptReference,
+      };
+    })
+    .filter(
+      (row: {
+        receiptReferenceRaw: string;
+        sourceRef1: string;
+        sourceRef2: string;
+        sourceRef3: string;
+        receiptReference: string;
+      }) =>
+        row.receiptReference !== ""
+    );
 
   if (!withRefs.length) {
     const err: any = new Error("Sin remito");
@@ -125,22 +153,25 @@ export async function getReceiptReferenceByRemito(
         rows: arr.length,
         firstRowPreview: arr[0],
       },
-      "ReceiptInfoSet – ninguna fila tiene ReceiptReference, se aborta flujo"
+      "ReceiptInfoSet – ninguna fila tiene ReceiptReference util, se aborta flujo"
     );
     throw err;
   }
 
   const wantedPrefix = companyPrefix(comp);
 
-  // ✅ Preferimos el ReceiptReference cuyo prefijo (3 chars) coincide con Company
+  // ✅ Preferimos la fila cuyo ReceiptReference (prefijo 3 chars) coincide con Company
   const matchedByCompany = withRefs.find((row: any) => {
-    const rr = String(row.ReceiptReference ?? "").trim();
+    const rr = String(row.receiptReference ?? "").trim();
     return receiptPrefix(rr) === wantedPrefix;
   });
 
   if (!matchedByCompany) {
     const candidates = withRefs
-      .map((r: any) => String(r.ReceiptReference ?? "").trim())
+      .map(
+        (r: any) =>
+          `${String(r.sourceRef1 ?? "").trim()}-${String(r.sourceRef2 ?? "").trim()}-${String(r.sourceRef3 ?? "").trim()}`
+      )
       .slice(0, 20);
 
     const err: any = new Error(
@@ -173,18 +204,22 @@ export async function getReceiptReferenceByRemito(
     // return receiptReference;
   }
 
-  const receiptReference = String(matchedByCompany.ReceiptReference).trim();
+  const receiptReference = String(matchedByCompany.receiptReference).trim();
 
   logger.info(
     {
       remito: raw,
       company: comp,
       expectedPrefix: wantedPrefix,
+      receiptReferenceRaw: matchedByCompany.receiptReferenceRaw,
+      sourceRef1: matchedByCompany.sourceRef1,
+      sourceRef2: matchedByCompany.sourceRef2,
+      sourceRef3: matchedByCompany.sourceRef3,
       receiptReference,
       rows: arr.length,
       withRefs: withRefs.length,
     },
-    "ReceiptInfoSet – ReceiptReference obtenido (match por Company)"
+    "ReceiptInfoSet – ReceiptReference obtenido (SourceRefs incluidos)"
   );
 
   return receiptReference;
