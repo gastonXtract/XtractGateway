@@ -1,1 +1,1934 @@
-[2026-02-10 22:03:40.669] INFO: HTTP server listening on http://localhost:3000
+[2026-02-26 15:20:51.953] INFO: HTTP server listening on http://localhost:3000
+[2026-02-26 15:20:55.210] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11789525
+    orden_de_compra: "1481781"
+    extrasType: "factura"
+[2026-02-26 15:20:55.211] INFO: INV[Xtract:11789525] START
+    invoiceId: 11789525
+[2026-02-26 15:20:55.469] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11789525
+    orden_de_compra: "1481781"
+    extrasType: "factura"
+[2026-02-26 15:20:55.469] INFO: INV[Xtract:11789525] OC detected
+    invoiceId: 11789525
+    oc: "1481781"
+[2026-02-26 15:20:56.440] INFO: IFS PO lookup - response status
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/Reference_PurchaseOrderMcLov(OrderNo='1481781')"
+    oc: "1481781"
+    status: 404
+[2026-02-26 15:20:56.441] ERROR: INV[Xtract:11789525] ERROR
+    invoiceId: 11789525
+    flow: "OC"
+    errCode: "PO_NOT_FOUND"
+    mappedCode: "PO_NOT_FOUND"
+    raw: "Resource not found."
+    message: "Error de cabecera"
+    stage: "PO_LOOKUP"
+[2026-02-26 15:20:56.441] INFO: INV[Xtract:11789525] XTRACT PUT → start (/invoices/11789525)
+    invoiceId: 11789525
+    accounted: "with_errors"
+    message: "Error de cabecera"
+[2026-02-26 15:20:56.726] INFO: INV[Xtract:11789525] XTRACT PUT → response
+    invoiceId: 11789525
+    attempt: 1
+    status: 200
+    accounted: "with_errors"
+[2026-02-26 15:20:56.726] ERROR: BATCH SUBMIT - ERROR
+    invoiceId: 11789525
+    err: "Error de cabecera"
+[2026-02-26 15:20:57.033] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11793005
+    orden_de_compra: "133322157792"
+    extrasType: "factura"
+[2026-02-26 15:20:57.033] INFO: INV[Xtract:11793005] START
+    invoiceId: 11793005
+[2026-02-26 15:20:57.334] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11793005
+    orden_de_compra: "133322157792"
+    extrasType: "factura"
+[2026-02-26 15:20:57.335] INFO: INV[Xtract:11793005] OC detected
+    invoiceId: 11793005
+    oc: "133322157792"
+[2026-02-26 15:20:57.575] INFO: IFS PO lookup - response status
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/Reference_PurchaseOrderMcLov(OrderNo='133322157792')"
+    oc: "133322157792"
+    status: 404
+[2026-02-26 15:20:57.575] ERROR: INV[Xtract:11793005] ERROR
+    invoiceId: 11793005
+    flow: "OC"
+    errCode: "PO_NOT_FOUND"
+    mappedCode: "PO_NOT_FOUND"
+    raw: "Resource not found."
+    message: "Error de cabecera"
+    stage: "PO_LOOKUP"
+[2026-02-26 15:20:57.575] INFO: INV[Xtract:11793005] XTRACT PUT → start (/invoices/11793005)
+    invoiceId: 11793005
+    accounted: "with_errors"
+    message: "Error de cabecera"
+[2026-02-26 15:20:57.835] INFO: INV[Xtract:11793005] XTRACT PUT → response
+    invoiceId: 11793005
+    attempt: 1
+    status: 200
+    accounted: "with_errors"
+[2026-02-26 15:20:57.835] ERROR: BATCH SUBMIT - ERROR
+    invoiceId: 11793005
+    err: "Error de cabecera"
+[2026-02-26 15:20:58.061] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11794858
+    orden_de_compra: "6054593232"
+    extrasType: "factura"
+[2026-02-26 15:20:58.061] INFO: INV[Xtract:11794858] START
+    invoiceId: 11794858
+[2026-02-26 15:20:58.309] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11794858
+    orden_de_compra: "6054593232"
+    extrasType: "factura"
+[2026-02-26 15:20:58.309] INFO: INV[Xtract:11794858] OC detected
+    invoiceId: 11794858
+    oc: "6054593232"
+[2026-02-26 15:20:58.558] INFO: IFS PO lookup - response status
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/Reference_PurchaseOrderMcLov(OrderNo='6054593232')"
+    oc: "6054593232"
+    status: 404
+[2026-02-26 15:20:58.558] ERROR: INV[Xtract:11794858] ERROR
+    invoiceId: 11794858
+    flow: "OC"
+    errCode: "PO_NOT_FOUND"
+    mappedCode: "PO_NOT_FOUND"
+    raw: "Resource not found."
+    message: "Error de cabecera"
+    stage: "PO_LOOKUP"
+[2026-02-26 15:20:58.558] INFO: INV[Xtract:11794858] XTRACT PUT → start (/invoices/11794858)
+    invoiceId: 11794858
+    accounted: "with_errors"
+    message: "Error de cabecera"
+[2026-02-26 15:20:58.752] INFO: INV[Xtract:11794858] XTRACT PUT → response
+    invoiceId: 11794858
+    attempt: 1
+    status: 200
+    accounted: "with_errors"
+[2026-02-26 15:20:58.752] ERROR: BATCH SUBMIT - ERROR
+    invoiceId: 11794858
+    err: "Error de cabecera"
+[2026-02-26 15:20:59.054] INFO: Xtract: factura SIN OC (orden_de_compra vacío)
+    invoiceId: 11795813
+    extrasType: "factura"
+[2026-02-26 15:20:59.054] INFO: INV[Xtract:11795813] START
+    invoiceId: 11795813
+[2026-02-26 15:20:59.307] INFO: Xtract: factura SIN OC (orden_de_compra vacío)
+    invoiceId: 11795813
+    extrasType: "factura"
+[2026-02-26 15:20:59.307] INFO: INV[Xtract:11795813] NO OC
+    invoiceId: 11795813
+[2026-02-26 15:21:01.583] INFO: INV[Xtract:11795813] FX rate
+    invoiceId: 11795813
+    company: "LNM"
+    currency: "ARS"
+    rate: 1
+    div: 1
+    parallelRate: 0.0007
+[2026-02-26 15:21:01.833] INFO: INV[Xtract:11795813] Recipient (NO OC)
+    invoiceId: 11795813
+    company: "LNM"
+    identity: "1631"
+    invoiceRecipient: "MRAMON"
+    payTermId: "0"
+[2026-02-26 15:21:01.843] INFO: INV[Xtract:11795813] Header ready
+    invoiceId: 11795813
+    flow: "NO_OC"
+    company: "LNM"
+    identity: "1631"
+    seriesId: "FAP"
+    invoiceNo: "00023-00172686"
+    currency: "ARS"
+    payTermId: "0"
+    dueDate: "2026-02-02"
+    isCompInt: false
+    oc: ""
+    ncf: "PERM.PROG.SERV.DIF.LA PLATA"
+[2026-02-26 15:21:02.080] INFO: IFS IdentityInvoiceInfoSet – ReportAndWithhold
+    company: "LNM"
+    identity: "1631"
+    reportAndWithhold: "ReportIncomeWithholdTax"
+[2026-02-26 15:21:02.080] INFO: INV[Xtract:11795813] ReportAndWithhold
+    invoiceId: 11795813
+    isWithholdBlocked: false
+[2026-02-26 15:21:02.081] INFO: IFS POST header - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet"
+    headers: {
+      "Content-Type": "application/json"
+    }
+    headerPreview: {
+      "Company": "LNM",
+      "Identity": "1631",
+      "InvoiceNo": "00023-00172686",
+      "SeriesId": "FAP",
+      "InvoiceRecipient": "MRAMON",
+      "PayTermId": "0",
+      "InvActualNetCurrAmt": 571238.17,
+      "InvVatCurrAmt": 119960.02,
+      "Currency": "ARS"
+    }
+[2026-02-26 15:21:02.309] INFO: INV[Xtract:11795813] IFS createVirtualInvoice
+    invoiceId: 11795813
+    status: 201
+    objkey: "854B6FF105234C13BA37FBCBF248783E"
+[2026-02-26 15:21:02.309] INFO: IFS PATCH header - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='854B6FF105234C13BA37FBCBF248783E')"
+    headers: {
+      "Content-Type": "application/json",
+      "If-Match": "*"
+    }
+    objkey: "854B6FF105234C13BA37FBCBF248783E"
+    headerPreview: {
+      "Company": "LNM",
+      "Identity": "1631",
+      "InvoiceNo": "00023-00172686",
+      "SeriesId": "FAP",
+      "InvoiceRecipient": "MRAMON",
+      "PayTermId": "0",
+      "InvActualNetCurrAmt": 571238.17,
+      "InvVatCurrAmt": 119960.02,
+      "Currency": "ARS"
+    }
+[2026-02-26 15:21:02.523] INFO: INV[Xtract:11795813] IFS updateVirtualInvoice
+    invoiceId: 11795813
+    status: 200
+    objkey: "854B6FF105234C13BA37FBCBF248783E"
+[2026-02-26 15:21:02.804] INFO: INV[Xtract:11795813] IFS create line
+    invoiceId: 11795813
+    status: 201
+    lineObjkey: "D31B314E1FFC41FBA61235AC7140918F"
+    vatCodeForLine: "IVA_CF21"
+    vatPctForLine: 21
+    netForLine: 571238.17
+    isCompInt: false
+[2026-02-26 15:21:02.806] INFO: IFS SourceLines - POST (crear)
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines"
+    payload: {
+      "CalcBase": "NET_BASE",
+      "PackageName": "MAN_SUPP_INVOICE_API",
+      "SourceObjkey": "D31B314E1FFC41FBA61235AC7140918F"
+    }
+[2026-02-26 15:21:03.075] INFO: IFS SourceLines - creado
+    status: 201
+    Objkey: "AA01F60CA6ED4B76B02B0994ED4D13CE"
+[2026-02-26 15:21:03.075] INFO: IFS SourceLines - POST TaxItem
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='AA01F60CA6ED4B76B02B0994ED4D13CE')/TaxItems"
+    taxItemPayload: {
+      "ParentObjkey": "AA01F60CA6ED4B76B02B0994ED4D13CE",
+      "TaxPercentageEditable": true,
+      "TaxCurrAmountEditable": true,
+      "TaxBaseCurrAmountEditable": true,
+      "NonDedTaxCurrAmtEditable": true,
+      "TotalTaxCurrAmountEditable": true,
+      "Transferred": false,
+      "Company": "LNM",
+      "TransactionCompany": "LNM",
+      "SourceRef2": "*",
+      "SourceRef3": "*",
+      "SourceRef4": "*",
+      "SourceRef5": "*",
+      "TaxCode": "IVA_CF21",
+      "TaxType": "Tax",
+      "TaxPercentage": 21,
+      "DeductiblePercentage": 100,
+      "TaxCurrAmount": 119960.02,
+      "TaxDomAmount": 119960.02,
+      "TaxParallelAmount": 0,
+      "TaxBaseCurrAmount": 571238.17,
+      "TaxBaseDomAmount": 571238.17,
+      "TaxBaseParallelAmount": 0,
+      "NonDedTaxCurrAmount": 0,
+      "NonDedTaxDomAmount": 0,
+      "NonDedTaxParallelAmount": 0,
+      "TotalTaxCurrAmount": 119960.02,
+      "TotalTaxDomAmount": 119960.02,
+      "TotalTaxParallelAmount": 0
+    }
+[2026-02-26 15:21:03.354] INFO: IFS SourceLines - TaxItem OK
+    status: 201
+[2026-02-26 15:21:03.354] INFO: IFS SourceLines - SaveToSrcTaxItemTable
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='AA01F60CA6ED4B76B02B0994ED4D13CE')/IfsApp.ManualSupplierInvoiceAssistantHandling.SourceLineVirtual.SaveToSrcTaxItemTable"
+[2026-02-26 15:21:03.634] INFO: IFS SourceLines - saved
+    status: 200
+    data: {
+      "@odata.context": "https://prod-metropol.ifsar.com.ar:48050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#IfsApp.ManualSupplierInvoiceAssistantHandling.RtnInfoAfterSaveStructure",
+      "TaxLimitApplied": null
+    }
+[2026-02-26 15:21:03.634] INFO: INV[Xtract:11795813] Percepciones guardadas
+    invoiceId: 11795813
+    count: 1
+[2026-02-26 15:21:03.636] INFO: IFS $batch postings - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/$batch"
+    headers: {
+      "Accept": "application/json;odata.metadata=full;",
+      "Content-Type": "multipart/mixed;boundary=84fbdd18-d876-4693-ad12-05110eba1544"
+    }
+    objkey: "854B6FF105234C13BA37FBCBF248783E"
+    baseLine: {
+      "ParentObjkey": "854B6FF105234C13BA37FBCBF248783E",
+      "Company": "LNM",
+      "CodeA": "40201048",
+      "CodeB": "060300",
+      "CodeC": "NMRC",
+      "Identity": "1631",
+      "PartyType": "Supplier",
+      "OptionalCode": "IVA_CF21",
+      "CurrAmount": "566944.08",
+      "DomAmount": "566944.08",
+      "ThirdAmount": "0",
+      "DomAmountDebit": "566944.08",
+      "ThirdAmountDebit": "0",
+      "NetCurrAmount": "566944.08",
+      "NonDeductTaxCurrAmount": "0",
+      "Text": "PERM.PROG.SERV.DIF.LA PLATA",
+      "PostingType": "MANUAL",
+      "VoucherType": "I",
+      "VoucherDate": "2026-02-02",
+      "UserGroup": "CONTABILIDAD",
+      "Reference": "MANUAL",
+      "VoucherCompany": "LNM",
+      "AddInternal": false,
+      "LineRef": "1",
+      "CurrCode": "ARS",
+      "CurrRate": "1",
+      "DivFactor": "1",
+      "ParallelCurrRate": "0.0007",
+      "ParallelDivFactor": "1",
+      "RequiredString": "S;S;S;S;S;S;S;S;S;K;K;K;N;"
+    }
+    extraCount: 0
+    fixedBoundary: "84fbdd18-d876-4693-ad12-05110eba1544"
+    bodyLength: 1671
+    mode: "VIRTUAL"
+[2026-02-26 15:21:03.964] INFO: IFS $batch postings - RESPONSE OK
+    status: 200
+    data: "--batch_36e83f50-5e95-4b2b-b25d-588261cf662c\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nHTTP/1.1 204 No Content\r\nOData-Version: 4.0\r\nContent-Length: 0\r\nContent-Language: en-US\r\nContent-Length: 0\r\n\r\n\r\n--batch_36e83f50-5e95-4b2b-b25d-588261cf662c\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nHTTP/1.1 201 Created\r\nOData-Version: 4.0\r\nETag: W/\"QjFDMURGMkYxMjg5NDJFOUE3Rjk3QjMwQzMxNTZFRTI=\"\r\nOData-EntityID: https://prod-metropol.ifsar.com.ar:48050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='854B6FF105234C13BA37FBCBF248783E')/ManSuppInvoicePostingsArray(Objkey='B1C1DF2F128942E9A7F97B30C3156EE2')\r\nLocation: https://prod-metropol.ifsar.com.ar:48050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='854B6FF105234C13BA37FBCBF248783E')/ManSuppInvoicePostingsArray(Objkey='B1C1DF2F128942E9A7F97B30C3156EE2')\r\nContent-Language: en-US\r\nContent-Type: application/json;odata.metadata=full\r\nContent-Length: 9251\r\n\r\n{\"@odata.context\":\"https://prod-metropol.ifsar.com.ar:48050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#IfsApp.ManualSupplierInvoiceAssistantHandling.ManSuppInvPostingsEntry\",\"@odata.etag\":\"W/\\"Vy8iQjFDMURGMkYxMjg5NDJFOUE3Rjk3QjMwQzMxNTZFRTIi\\"\",\"@odata.type\":\"#IfsApp.ManualSupplierInvoiceAssistantHandling.ManSuppInvPostingsEntry\",\"@odata.id\":\"https://prod-metropol.ifsar.com.ar:48050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='854B6FF105234C13BA37FBCBF248783E')/ManSuppInvoicePostingsArray(Objkey='B1C1DF2F128942E9A7F97B30C3156EE2')\",\"luname\":\"ManSuppInvPostingsEntry\",\"keyref\":\"B1C1DF2F128942E9A7F97B30C3156EE2\",\"Objkey\":\"B1C1DF2F128942E9A7F97B30C3156EE2\",\"ParentObjkey\":\"854B6FF105234C13BA37FBCBF248783E\",\"Objmodified@odata.type\":\"#Date\",\"Objmodified\":\"2026-02-26\",\"ObjCreatedBy\":\"XTRACT\",\"Company\":\"LNM\",\"InvoiceId@odata.type\":\"#Decimal\",\"InvoiceId\":null,\"ItemId@odata.type\":\"#Decimal\",\"ItemId\":null,\"RowId@odata.type\":\"#Decimal\",\"RowId\":null,\"TaxId@odata.type\":\"#Decimal\",\"TaxId\":null,\"CodeA\":\"40201048\",\"ProjectId\":null,\"PeriodAllocSeq@odata.type\":\"#Decimal\",\"PeriodAllocSeq\":null,\"Identity\":\"1631\",\"PartyType@odata.type\":\"#IfsApp.ManualSupplierInvoiceAssistantHandling.PartyType\",\"PartyType\":\"Supplier\",\"InvoiceNo\":null,\"CodeB\":\"060300\",\"CodeC\":\"NMRC\",\"CodeD\":null,\"CodeE\":null,\"CodeF\":null,\"CodeG\":null,\"CodeH\":null,\"CodeI\":null,\"CodeJ\":null,\"ProjectActivityId@odata.type\":\"#Decimal\",\"ProjectActivityId\":null,\"OptionalCode\":\"IVA_CF21\",\"Quantity@odata.type\":\"#Decimal\",\"Quantity\":null,\"CurrAmount@odata.type\":\"#Decimal\",\"CurrAmount\":566944.08,\"DomAmount@odata.type\":\"#Decimal\",\"DomAmount\":566944.08,\"ThirdAmount@odata.type\":\"#Decimal\",\"ThirdAmount\":0,\"CurrAmountDebit@odata.type\":\"#Decimal\",\"CurrAmountDebit\":566944.08,\"CurrAmountCredit@odata.type\":\"#Decimal\",\"CurrAmountCredit\":null,\"DomAmountDebit@odata.type\":\"#Decimal\",\"DomAmountDebit\":566944.08,\"DomAmountCredit@odata.type\":\"#Decimal\",\"DomAmountCredit\":null,\"ThirdAmountDebit@odata.type\":\"#Decimal\",\"ThirdAmountDebit\":0,\"ThirdAmountCredit@odata.type\":\"#Decimal\",\"ThirdAmountCredit\":null,\"PeriodAllocation\":null,\"DbAccountString\":null,\"Text\":\"PERM.PROG.SERV.DIF.LA PLATA\",\"AutoPostingProcCode\":null,\"PostingType\":\"MANUAL\",\"VoucherType\":\"I\",\"VoucherNo@odata.type\":\"#Decimal\",\"VoucherNo\":null,\"VoucherDate@odata.type\":\"#Date\",\"VoucherDate\":\"2026-02-02\",\"UserGroup\":\"CONTABILIDAD\",\"Dummy\":null,\"Purchase\":null,\"Reference\":\"MANUAL\",\"VoucherCompany\":\"LNM\",\"AddInternal\":false,\"InternalSeq@odata.type\":\"#Decimal\",\"InternalSeq\":null,\"LineRef@odata.type\":\"#Decimal\",\"LineRef\":1,\"OrderNo\":null,\"ReceiptRef\":null,\"SubContractNo\":null,\"ValuationNo@odata.type\":\"#Decimal\",\"ValuationNo\":null,\"VouCompRate@odata.type\":\"#Decimal\",\"VouCompRate\":null,\"CurrCode\":\"ARS\",\"CurrRate@odata.type\":\"#Decimal\",\"CurrRate\":1,\"DivFactor@odata.type\":\"#Decimal\",\"DivFactor\":1,\"ParallelCurrRate@odata.type\":\"#Decimal\",\"ParallelCurrRate\":0.0007,\"ParallelDivFactor@odata.type\":\"#Decimal\",\"ParallelDivFactor\":1,\"AccountingYear@odata.type\":\"#Decimal\",\"AccountingYear\":null,\"AccountingPeriod@odata.type\":\"#Decimal\",\"AccountingPeriod\":null,\"YearPeriodKey@odata.type\":\"#Decimal\",\"YearPeriodKey\":null,\"ErrorFlag\":null,\"VatFinalPostingItemId@odata.type\":\"#Decimal\",\"VatFinalPostingItemId\":null,\"PostPropRowId@odata.type\":\"#Decimal\",\"PostPropRowId\":null,\"ExtInvVoucherText\":null,\"CorrectedVoucherType\":null,\"VouCompAmounts\":null,\"DelivTypeId\":null,\"NetCurrAmount@odata.type\":\"#Decimal\",\"NetCurrAmount\":566944.08,\"InvoicingAdviceId\":null,\"NonDeductTaxCurrAmount@odata.type\":\"#Decimal\",\"NonDeductTaxCurrAmount\":0,\"WoNo@odata.type\":\"#Decimal\",\"WoNo\":null,\"WorkTask@odata.type\":\"#Decimal\",\"WorkTask\":null,\"Isstataccount\":\"FALSE\",\"ProjectCodePart\":null,\"CurrAmtDummy@odata.type\":\"#Decimal\",\"CurrAmtDummy\":566944.08,\"PeriodAllocAccount\":null,\"InvoiceRecipient\":null,\"RequiredString\":\"M;M;S;S;S;S;S;S;S;K;K;K;\",\"CopyProposalId@odata.type\":\"#Decimal\",\"CopyProposalId\":null,\"CopyRowId@odata.type\":\"#Decimal\",\"CopyRowId\":null,\"VoucherCompanyRef@odata.navigationLink\":\"https://prod-metropol.ifsar.com.ar:48050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='854B6FF105234C13BA37FBCBF248783E')/ManSuppInvoicePostingsArray(Objkey='B1C1DF2F128942E9A7F97B30C3156EE2')/VoucherCompanyRef\",\"AccountRef@odata.navigationLink\":\"https://prod-metropol.ifsar.com.ar:48050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='854B6FF105234C13BA37FBCBF248783E')/ManSuppInvoicePostingsArray(Objkey='B1C1DF2F128942E9A7F97B30C3156EE2')/AccountRef\",\"CodeBRef@odata.navigationLink\":\"https://prod-metropol.ifsar.com.ar:48050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='854B6FF105234C13BA37FBCBF248783E')/ManSuppInvoicePostingsArray(Objkey='B1C1DF2F128942E9A7F97B30C3156EE2')/CodeBRef\",\"CodeCRef@odata.navigationLink\":\"https://prod-metropol.ifsar.com.ar:48050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='854B6FF105234C13BA37FBCBF248783E')/ManSuppInvoicePostingsArray(Objkey='B1C1DF2F128942E9A7F97B30C3156EE2')/CodeCRef\",\"CodeDRef@odata.navigationLink\":\"https://prod-metropol.ifsar.com.ar:48050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='854B6FF105234C13BA37FBCBF248783E')/ManSuppInvoicePostingsArray(Objkey='B1C1DF2F128942E9A7F97B30C3156EE2')/CodeDRef\",\"CodeERef@odata.navigationLink\":\"https://prod-metropol.ifsar.com.ar:48050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='854B6FF105234C13BA37FBCBF248783E')/ManSuppInvoicePostingsArray(Objkey='B1C1DF2F128942E9A7F97B30C3156EE2')/CodeERef\",\"CodeFRef@odata.navigationLink\":\"https://prod-metropol.ifsar.com.ar:48050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='854B6FF105234C13BA37FBCBF248783E')/ManSuppInvoicePostingsArray(Objkey='B1C1DF2F128942E9A7F97B30C3156EE2')/CodeFRef\",\"CodeGRef@odata.navigationLink\":\"https://prod-metropol.ifsar.com.ar:48050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='854B6FF105234C13BA37FBCBF248783E')/ManSuppInvoicePostingsArray(Objkey='B1C1DF2F128942E9A7F97B30C3156EE2')/CodeGRef\",\"CodeHRef@odata.navigationLink\":\"https://prod-metropol.ifsar.com.ar:48050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='854B6FF105234C13BA37FBCBF248783E')/ManSuppInvoicePostingsArray(Objkey='B1C1DF2F128942E9A7F97B30C3156EE2')/CodeHRef\",\"CodeIRef@odata.navigationLink\":\"https://prod-metropol.ifsar.com.ar:48050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='854B6FF105234C13BA37FBCBF248783E')/ManSuppInvoicePostingsArray(Objkey='B1C1DF2F128942E9A7F97B30C3156EE2')/CodeIRef\",\"CodeJRef@odata.navigationLink\":\"https://prod-metropol.ifsar.com.ar:48050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='854B6FF105234C13BA37FBCBF248783E')/ManSuppInvoicePostingsArray(Objkey='B1C1DF2F128942E9A7F97B30C3156EE2')/CodeJRef\",\"ProjectActivityIdRef@odata.navigationLink\":\"https://prod-metropol.ifsar.com.ar:48050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='854B6FF105234C13BA37FBCBF248783E')/ManSuppInvoicePostingsArray(Objkey='B1C1DF2F128942E9A7F97B30C3156EE2')/ProjectActivityIdRef\",\"AutoPostingProcCodeRef@odata.navigationLink\":\"https://prod-metropol.ifsar.com.ar:48050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='854B6FF105234C13BA37FBCBF248783E')/ManSuppInvoicePostingsArray(Objkey='B1C1DF2F128942E9A7F97B30C3156EE2')/AutoPostingProcCodeRef\",\"TaxCodeRef@odata.navigationLink\":\"https://prod-metropol.ifsar.com.ar:48050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='854B6FF105234C13BA37FBCBF248783E')/ManSuppInvoicePostingsArray(Objkey='B1C1DF2F128942E9A7F97B30C3156EE2')/TaxCodeRef\",\"WoNoRef@odata.navigationLink\":\"https://prod-metropol.ifsar.com.ar:48050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='854B6FF105234C13BA37FBCBF248783E')/ManSuppInvoicePostingsArray(Objkey='B1C1DF2F128942E9A7F97B30C3156EE2')/WoNoRef\",\"WorkTaskRef@odata.navigationLink\":\"https://prod-metropol.ifsar.com.ar:48050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='854B6FF105234C13BA37FBCBF248783E')/ManSuppInvoicePostingsArray(Objkey='B1C1DF2F128942E9A7F97B30C3156EE2')/WorkTaskRef\",\"InvoiceRecipientRef@odata.navigationLink\":\"https://prod-metropol.ifsar.com.ar:48050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='854B6FF105234C13BA37FBCBF248783E')/ManSuppInvoicePostingsArray(Objkey='B1C1DF2F128942E9A7F97B30C3156EE2')/InvoiceRecipientRef\"}\r\n--batch_36e83f50-5e95-4b2b-b25d-588261cf662c\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nHTTP/1.1 204 No Content\r\nOData-Version: 4.0\r\nContent-Length: 0\r\nContent-Language: en-US\r\nContent-Length: 0\r\n\r\n\r\n--batch_36e83f50-5e95-4b2b-b25d-588261cf662c--\r\n"
+    objkey: "854B6FF105234C13BA37FBCBF248783E"
+[2026-02-26 15:21:03.964] INFO: IFS $batch postings - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/$batch"
+    headers: {
+      "Accept": "application/json;odata.metadata=full;",
+      "Content-Type": "multipart/mixed;boundary=84fbdd18-d876-4693-ad12-05110eba1544"
+    }
+    objkey: "854B6FF105234C13BA37FBCBF248783E"
+    baseLine: {
+      "ParentObjkey": "854B6FF105234C13BA37FBCBF248783E",
+      "Company": "LNM",
+      "CodeA": "",
+      "CodeB": "060300",
+      "CodeC": "NMRC",
+      "Identity": "1631",
+      "PartyType": "Supplier",
+      "OptionalCode": "IVA_CF21",
+      "CurrAmount": "61.82",
+      "DomAmount": "61.82",
+      "ThirdAmount": "0",
+      "DomAmountDebit": "61.82",
+      "ThirdAmountDebit": "0",
+      "NetCurrAmount": "61.82",
+      "NonDeductTaxCurrAmount": "0",
+      "Text": "0160-00018534 - FA A0023-00171410",
+      "PostingType": "MANUAL",
+      "VoucherType": "I",
+      "VoucherDate": "2026-02-02",
+      "UserGroup": "CONTABILIDAD",
+      "Reference": "MANUAL",
+      "VoucherCompany": "LNM",
+      "AddInternal": false,
+      "LineRef": "1",
+      "CurrCode": "ARS",
+      "CurrRate": "1",
+      "DivFactor": "1",
+      "ParallelCurrRate": "0.0007",
+      "ParallelDivFactor": "1",
+      "RequiredString": "S;S;S;S;S;S;S;S;S;K;K;K;N;"
+    }
+    extraCount: 0
+    fixedBoundary: "84fbdd18-d876-4693-ad12-05110eba1544"
+    bodyLength: 1653
+    mode: "VIRTUAL"
+[2026-02-26 15:21:04.188] INFO: IFS $batch postings - RESPONSE OK
+    status: 200
+    data: "--batch_20ccf097-f2cb-4df1-b610-4b8db6cf736c\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nHTTP/1.1 204 No Content\r\nOData-Version: 4.0\r\nContent-Length: 0\r\nContent-Language: en-US\r\nContent-Length: 0\r\n\r\n\r\n--batch_20ccf097-f2cb-4df1-b610-4b8db6cf736c\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nHTTP/1.1 500 Internal Server Error\r\nOData-Version: 4.0\r\nContent-Type: application/json\r\nContent-Length: 254\r\n\r\n{\"error\":{\"code\":\"DATABASE_ERROR\",\"message\":\"Database error occurred. Contact administrator.\",\"details\":[{\"code\":20124,\"message\":\"ORA-20124: Error.NULLVALUE: Field [CodeA] is mandatory for Manual Supplier Invoice accounting row and requires a value.\"}]}}\r\n--batch_20ccf097-f2cb-4df1-b610-4b8db6cf736c--\r\n"
+    objkey: "854B6FF105234C13BA37FBCBF248783E"
+[2026-02-26 15:21:04.188] WARN: INV[Xtract:11795813] POSTINGS failed
+    invoiceId: 11795813
+    objkey: "854B6FF105234C13BA37FBCBF248783E"
+    errCode: "ACCOUNTING_INFO_MISSING"
+    err: "Batch postings not OK for item #2 (details=created=0, noContent=1)"
+[2026-02-26 15:21:04.189] ERROR: INV[Xtract:11795813] ERROR
+    invoiceId: 11795813
+    flow: "NO_OC"
+    objkey: "854B6FF105234C13BA37FBCBF248783E"
+    ifsInvoiceId: ""
+    errCode: "ACCOUNTING_INFO_MISSING"
+    mappedCode: "ACCOUNTING_INFO_MISSING"
+    raw: "Error de imputación"
+    message: "Error de imputación"
+    xtractPreset: true
+[2026-02-26 15:21:04.189] INFO: INV[Xtract:11795813] CANCEL skipped (no IFS InvoiceId)
+    invoiceId: 11795813
+[2026-02-26 15:21:04.189] INFO: INV[Xtract:11795813] XTRACT PUT → start (/invoices/11795813)
+    invoiceId: 11795813
+    accounted: "with_errors"
+    message: "Error de imputación"
+[2026-02-26 15:21:04.444] INFO: INV[Xtract:11795813] XTRACT PUT → response
+    invoiceId: 11795813
+    attempt: 1
+    status: 200
+    accounted: "with_errors"
+[2026-02-26 15:21:04.444] INFO: INV[Xtract:11795813] SUMMARY
+    invoiceId: 11795813
+    flow: "NO_OC"
+    ok: false
+    ifsInvoiceId: ""
+    xtractAccounted: "with_errors"
+    message: "Error de imputación"
+[2026-02-26 15:21:04.444] ERROR: BATCH SUBMIT - ERROR
+    invoiceId: 11795813
+    err: "Error de imputación"
+[2026-02-26 15:21:04.705] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11796751
+    orden_de_compra: "180028"
+    extrasType: "factura"
+[2026-02-26 15:21:04.705] INFO: INV[Xtract:11796751] START
+    invoiceId: 11796751
+[2026-02-26 15:21:04.934] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11796751
+    orden_de_compra: "180028"
+    extrasType: "factura"
+[2026-02-26 15:21:04.934] INFO: INV[Xtract:11796751] OC detected
+    invoiceId: 11796751
+    oc: "180028"
+[2026-02-26 15:21:05.169] INFO: IFS PO lookup - response status
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/Reference_PurchaseOrderMcLov(OrderNo='180028')"
+    oc: "180028"
+    status: 404
+[2026-02-26 15:21:05.169] ERROR: INV[Xtract:11796751] ERROR
+    invoiceId: 11796751
+    flow: "OC"
+    errCode: "PO_NOT_FOUND"
+    mappedCode: "PO_NOT_FOUND"
+    raw: "Resource not found."
+    message: "Error de cabecera"
+    stage: "PO_LOOKUP"
+[2026-02-26 15:21:05.169] INFO: INV[Xtract:11796751] XTRACT PUT → start (/invoices/11796751)
+    invoiceId: 11796751
+    accounted: "with_errors"
+    message: "Error de cabecera"
+[2026-02-26 15:21:05.392] INFO: INV[Xtract:11796751] XTRACT PUT → response
+    invoiceId: 11796751
+    attempt: 1
+    status: 200
+    accounted: "with_errors"
+[2026-02-26 15:21:05.392] ERROR: BATCH SUBMIT - ERROR
+    invoiceId: 11796751
+    err: "Error de cabecera"
+[2026-02-26 15:21:05.668] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11799303
+    orden_de_compra: "4500210757"
+    extrasType: "factura"
+[2026-02-26 15:21:05.668] INFO: INV[Xtract:11799303] START
+    invoiceId: 11799303
+[2026-02-26 15:21:06.006] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11799303
+    orden_de_compra: "4500210757"
+    extrasType: "factura"
+[2026-02-26 15:21:06.006] INFO: INV[Xtract:11799303] OC detected
+    invoiceId: 11799303
+    oc: "4500210757"
+[2026-02-26 15:21:06.252] INFO: IFS PO lookup - response status
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/Reference_PurchaseOrderMcLov(OrderNo='4500210757')"
+    oc: "4500210757"
+    status: 404
+[2026-02-26 15:21:06.253] ERROR: INV[Xtract:11799303] ERROR
+    invoiceId: 11799303
+    flow: "OC"
+    errCode: "PO_NOT_FOUND"
+    mappedCode: "PO_NOT_FOUND"
+    raw: "Resource not found."
+    message: "Error de cabecera"
+    stage: "PO_LOOKUP"
+[2026-02-26 15:21:06.253] INFO: INV[Xtract:11799303] XTRACT PUT → start (/invoices/11799303)
+    invoiceId: 11799303
+    accounted: "with_errors"
+    message: "Error de cabecera"
+[2026-02-26 15:21:06.466] INFO: INV[Xtract:11799303] XTRACT PUT → response
+    invoiceId: 11799303
+    attempt: 1
+    status: 200
+    accounted: "with_errors"
+[2026-02-26 15:21:06.466] ERROR: BATCH SUBMIT - ERROR
+    invoiceId: 11799303
+    err: "Error de cabecera"
+[2026-02-26 15:21:06.897] INFO: Xtract: factura SIN OC (orden_de_compra vacío)
+    invoiceId: 11801872
+    extrasType: "factura"
+[2026-02-26 15:21:06.897] INFO: INV[Xtract:11801872] START
+    invoiceId: 11801872
+[2026-02-26 15:21:07.219] INFO: Xtract: factura SIN OC (orden_de_compra vacío)
+    invoiceId: 11801872
+    extrasType: "factura"
+[2026-02-26 15:21:07.219] INFO: INV[Xtract:11801872] NO OC
+    invoiceId: 11801872
+[2026-02-26 15:21:09.576] INFO: INV[Xtract:11801872] FX rate
+    invoiceId: 11801872
+    company: "LNM"
+    currency: "USD"
+    rate: 1
+    div: 1
+    parallelRate: 1505
+[2026-02-26 15:21:09.822] INFO: INV[Xtract:11801872] Recipient (NO OC)
+    invoiceId: 11801872
+    company: "LNM"
+    identity: "484"
+    invoiceRecipient: "MRAMON"
+    payTermId: "0"
+[2026-02-26 15:21:09.824] INFO: INV[Xtract:11801872] Header ready
+    invoiceId: 11801872
+    flow: "NO_OC"
+    company: "LNM"
+    identity: "484"
+    seriesId: "FAP"
+    invoiceNo: "00002-00737263"
+    currency: "USD"
+    payTermId: "0"
+    dueDate: "2026-03-09"
+    isCompInt: false
+    oc: ""
+    ncf: "Prima"
+[2026-02-26 15:21:10.073] INFO: IFS IdentityInvoiceInfoSet – ReportAndWithhold
+    company: "LNM"
+    identity: "484"
+    reportAndWithhold: "ReportIncomeWithholdTax"
+[2026-02-26 15:21:10.073] INFO: INV[Xtract:11801872] ReportAndWithhold
+    invoiceId: 11801872
+    isWithholdBlocked: false
+[2026-02-26 15:21:10.074] INFO: IFS POST header - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet"
+    headers: {
+      "Content-Type": "application/json"
+    }
+    headerPreview: {
+      "Company": "LNM",
+      "Identity": "484",
+      "InvoiceNo": "00002-00737263",
+      "SeriesId": "FAP",
+      "InvoiceRecipient": "MRAMON",
+      "PayTermId": "0",
+      "InvActualNetCurrAmt": 33280,
+      "InvVatCurrAmt": 7787.52,
+      "Currency": "USD"
+    }
+[2026-02-26 15:21:10.293] INFO: INV[Xtract:11801872] IFS createVirtualInvoice
+    invoiceId: 11801872
+    status: 201
+    objkey: "DF9052408676484F8178171507057341"
+[2026-02-26 15:21:10.293] INFO: IFS PATCH header - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='DF9052408676484F8178171507057341')"
+    headers: {
+      "Content-Type": "application/json",
+      "If-Match": "*"
+    }
+    objkey: "DF9052408676484F8178171507057341"
+    headerPreview: {
+      "Company": "LNM",
+      "Identity": "484",
+      "InvoiceNo": "00002-00737263",
+      "SeriesId": "FAP",
+      "InvoiceRecipient": "MRAMON",
+      "PayTermId": "0",
+      "InvActualNetCurrAmt": 33280,
+      "InvVatCurrAmt": 7787.52,
+      "Currency": "USD"
+    }
+[2026-02-26 15:21:10.507] INFO: INV[Xtract:11801872] IFS updateVirtualInvoice
+    invoiceId: 11801872
+    status: 200
+    objkey: "DF9052408676484F8178171507057341"
+[2026-02-26 15:21:10.739] INFO: INV[Xtract:11801872] IFS create line
+    invoiceId: 11801872
+    status: 201
+    lineObjkey: "01B5AF899ECC4B54917B02556FDA119B"
+    vatCodeForLine: "IVA_CF21"
+    vatPctForLine: 21
+    netForLine: 33280
+    isCompInt: false
+[2026-02-26 15:21:10.740] INFO: IFS SourceLines - POST (crear)
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines"
+    payload: {
+      "CalcBase": "NET_BASE",
+      "PackageName": "MAN_SUPP_INVOICE_API",
+      "SourceObjkey": "01B5AF899ECC4B54917B02556FDA119B"
+    }
+[2026-02-26 15:21:11.008] INFO: IFS SourceLines - creado
+    status: 201
+    Objkey: "52F840B95D1849A3AC9EECB434EEA554"
+[2026-02-26 15:21:11.009] INFO: IFS SourceLines - POST TaxItem
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='52F840B95D1849A3AC9EECB434EEA554')/TaxItems"
+    taxItemPayload: {
+      "ParentObjkey": "52F840B95D1849A3AC9EECB434EEA554",
+      "TaxPercentageEditable": true,
+      "TaxCurrAmountEditable": true,
+      "TaxBaseCurrAmountEditable": true,
+      "NonDedTaxCurrAmtEditable": true,
+      "TotalTaxCurrAmountEditable": true,
+      "Transferred": false,
+      "Company": "LNM",
+      "TransactionCompany": "LNM",
+      "SourceRef2": "*",
+      "SourceRef3": "*",
+      "SourceRef4": "*",
+      "SourceRef5": "*",
+      "TaxCode": "PIB_BACOMPRAS",
+      "TaxType": "Tax",
+      "TaxPercentage": 0,
+      "DeductiblePercentage": 0,
+      "TaxCurrAmount": 99.84,
+      "TaxDomAmount": 99.84,
+      "TaxBaseCurrAmount": 0,
+      "TaxBaseDomAmount": 0,
+      "TaxBaseParallelAmount": 0,
+      "NonDedTaxCurrAmount": 0,
+      "NonDedTaxDomAmount": 0,
+      "NonDedTaxParallelAmount": 0,
+      "TotalTaxCurrAmount": 99.84,
+      "TotalTaxDomAmount": 99.84
+    }
+[2026-02-26 15:21:11.315] INFO: IFS SourceLines - TaxItem OK
+    status: 201
+[2026-02-26 15:21:11.315] INFO: IFS SourceLines - POST TaxItem
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='52F840B95D1849A3AC9EECB434EEA554')/TaxItems"
+    taxItemPayload: {
+      "ParentObjkey": "52F840B95D1849A3AC9EECB434EEA554",
+      "TaxPercentageEditable": true,
+      "TaxCurrAmountEditable": true,
+      "TaxBaseCurrAmountEditable": true,
+      "NonDedTaxCurrAmtEditable": true,
+      "TotalTaxCurrAmountEditable": true,
+      "Transferred": false,
+      "Company": "LNM",
+      "TransactionCompany": "LNM",
+      "SourceRef2": "*",
+      "SourceRef3": "*",
+      "SourceRef4": "*",
+      "SourceRef5": "*",
+      "TaxCode": "IVA_CF21",
+      "TaxType": "Tax",
+      "TaxPercentage": 21,
+      "DeductiblePercentage": 100,
+      "TaxCurrAmount": 6988.8,
+      "TaxDomAmount": 6988.8,
+      "TaxParallelAmount": 0,
+      "TaxBaseCurrAmount": 33280,
+      "TaxBaseDomAmount": 33280,
+      "TaxBaseParallelAmount": 0,
+      "NonDedTaxCurrAmount": 0,
+      "NonDedTaxDomAmount": 0,
+      "NonDedTaxParallelAmount": 0,
+      "TotalTaxCurrAmount": 6988.8,
+      "TotalTaxDomAmount": 6988.8,
+      "TotalTaxParallelAmount": 0
+    }
+[2026-02-26 15:21:11.604] INFO: IFS SourceLines - TaxItem OK
+    status: 201
+[2026-02-26 15:21:11.604] INFO: IFS SourceLines - POST TaxItem
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='52F840B95D1849A3AC9EECB434EEA554')/TaxItems"
+    taxItemPayload: {
+      "ParentObjkey": "52F840B95D1849A3AC9EECB434EEA554",
+      "TaxPercentageEditable": true,
+      "TaxCurrAmountEditable": true,
+      "TaxBaseCurrAmountEditable": true,
+      "NonDedTaxCurrAmtEditable": true,
+      "TotalTaxCurrAmountEditable": true,
+      "Transferred": false,
+      "Company": "LNM",
+      "TransactionCompany": "LNM",
+      "SourceRef2": "*",
+      "SourceRef3": "*",
+      "SourceRef4": "*",
+      "SourceRef5": "*",
+      "TaxCode": "IVA_CF0",
+      "TaxType": "Tax",
+      "TaxPercentage": 0,
+      "DeductiblePercentage": 0,
+      "TaxCurrAmount": 798.72,
+      "TaxDomAmount": 798.72,
+      "TaxParallelAmount": 0,
+      "TaxBaseCurrAmount": 0,
+      "TaxBaseDomAmount": 0,
+      "TaxBaseParallelAmount": 0,
+      "NonDedTaxCurrAmount": 0,
+      "NonDedTaxDomAmount": 798.72,
+      "NonDedTaxParallelAmount": 0,
+      "TotalTaxCurrAmount": 798.72,
+      "TotalTaxDomAmount": 798.72,
+      "TotalTaxParallelAmount": 0
+    }
+[2026-02-26 15:21:11.883] INFO: IFS SourceLines - TaxItem OK
+    status: 201
+[2026-02-26 15:21:11.883] INFO: IFS SourceLines - SaveToSrcTaxItemTable
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='52F840B95D1849A3AC9EECB434EEA554')/IfsApp.ManualSupplierInvoiceAssistantHandling.SourceLineVirtual.SaveToSrcTaxItemTable"
+[2026-02-26 15:21:12.153] INFO: IFS SourceLines - saved
+    status: 200
+    data: {
+      "@odata.context": "https://prod-metropol.ifsar.com.ar:48050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#IfsApp.ManualSupplierInvoiceAssistantHandling.RtnInfoAfterSaveStructure",
+      "TaxLimitApplied": null
+    }
+[2026-02-26 15:21:12.153] INFO: INV[Xtract:11801872] Percepciones guardadas
+    invoiceId: 11801872
+    count: 3
+[2026-02-26 15:21:12.153] INFO: IFS $batch postings - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/$batch"
+    headers: {
+      "Accept": "application/json;odata.metadata=full;",
+      "Content-Type": "multipart/mixed;boundary=84fbdd18-d876-4693-ad12-05110eba1544"
+    }
+    objkey: "DF9052408676484F8178171507057341"
+    baseLine: {
+      "ParentObjkey": "DF9052408676484F8178171507057341",
+      "Company": "LNM",
+      "CodeA": "",
+      "CodeB": "80301",
+      "CodeC": "NMRC",
+      "Identity": "484",
+      "PartyType": "Supplier",
+      "OptionalCode": "IVA_CF21",
+      "CurrAmount": "33280",
+      "DomAmount": "33280",
+      "ThirdAmount": "0",
+      "DomAmountDebit": "33280",
+      "ThirdAmountDebit": "0",
+      "NetCurrAmount": "33280",
+      "NonDeductTaxCurrAmount": "0",
+      "Text": "Prima",
+      "PostingType": "MANUAL",
+      "VoucherType": "I",
+      "VoucherDate": "2026-02-02",
+      "UserGroup": "CONTABILIDAD",
+      "Reference": "MANUAL",
+      "VoucherCompany": "LNM",
+      "AddInternal": false,
+      "LineRef": "1",
+      "CurrCode": "USD",
+      "CurrRate": "1",
+      "DivFactor": "1",
+      "ParallelCurrRate": "1505",
+      "ParallelDivFactor": "1",
+      "RequiredString": "S;S;S;S;S;S;S;S;S;K;K;K;N;"
+    }
+    extraCount: 0
+    fixedBoundary: "84fbdd18-d876-4693-ad12-05110eba1544"
+    bodyLength: 1621
+    mode: "VIRTUAL"
+[2026-02-26 15:21:12.397] INFO: IFS $batch postings - RESPONSE OK
+    status: 200
+    data: "--batch_b13b8c06-aee3-430e-8b44-04d100d33fd0\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nHTTP/1.1 204 No Content\r\nOData-Version: 4.0\r\nContent-Length: 0\r\nContent-Language: en-US\r\nContent-Length: 0\r\n\r\n\r\n--batch_b13b8c06-aee3-430e-8b44-04d100d33fd0\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nHTTP/1.1 500 Internal Server Error\r\nOData-Version: 4.0\r\nContent-Type: application/json\r\nContent-Length: 254\r\n\r\n{\"error\":{\"code\":\"DATABASE_ERROR\",\"message\":\"Database error occurred. Contact administrator.\",\"details\":[{\"code\":20124,\"message\":\"ORA-20124: Error.NULLVALUE: Field [CodeA] is mandatory for Manual Supplier Invoice accounting row and requires a value.\"}]}}\r\n--batch_b13b8c06-aee3-430e-8b44-04d100d33fd0--\r\n"
+    objkey: "DF9052408676484F8178171507057341"
+[2026-02-26 15:21:12.397] WARN: INV[Xtract:11801872] POSTINGS failed
+    invoiceId: 11801872
+    objkey: "DF9052408676484F8178171507057341"
+    errCode: "ACCOUNTING_INFO_MISSING"
+    err: "Batch postings not OK for item #1 (details=created=0, noContent=1)"
+[2026-02-26 15:21:12.398] ERROR: INV[Xtract:11801872] ERROR
+    invoiceId: 11801872
+    flow: "NO_OC"
+    objkey: "DF9052408676484F8178171507057341"
+    ifsInvoiceId: ""
+    errCode: "ACCOUNTING_INFO_MISSING"
+    mappedCode: "ACCOUNTING_INFO_MISSING"
+    raw: "Error de imputación"
+    message: "Error de imputación"
+    xtractPreset: true
+[2026-02-26 15:21:12.398] INFO: INV[Xtract:11801872] CANCEL skipped (no IFS InvoiceId)
+    invoiceId: 11801872
+[2026-02-26 15:21:12.398] INFO: INV[Xtract:11801872] XTRACT PUT → start (/invoices/11801872)
+    invoiceId: 11801872
+    accounted: "with_errors"
+    message: "Error de imputación"
+[2026-02-26 15:21:12.972] INFO: INV[Xtract:11801872] XTRACT PUT → response
+    invoiceId: 11801872
+    attempt: 1
+    status: 200
+    accounted: "with_errors"
+[2026-02-26 15:21:12.972] INFO: INV[Xtract:11801872] SUMMARY
+    invoiceId: 11801872
+    flow: "NO_OC"
+    ok: false
+    ifsInvoiceId: ""
+    xtractAccounted: "with_errors"
+    message: "Error de imputación"
+[2026-02-26 15:21:12.972] ERROR: BATCH SUBMIT - ERROR
+    invoiceId: 11801872
+    err: "Error de imputación"
+[2026-02-26 15:21:13.236] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11802719
+    orden_de_compra: "189726"
+    extrasType: "factura"
+[2026-02-26 15:21:13.236] INFO: INV[Xtract:11802719] START
+    invoiceId: 11802719
+[2026-02-26 15:21:13.456] INFO: Xtract: factura CON OC detectada
+    invoiceId: 11802719
+    orden_de_compra: "189726"
+    extrasType: "factura"
+[2026-02-26 15:21:13.456] INFO: INV[Xtract:11802719] OC detected
+    invoiceId: 11802719
+    oc: "189726"
+[2026-02-26 15:21:13.635] INFO: IFS PO lookup - response status
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/Reference_PurchaseOrderMcLov(OrderNo='189726')"
+    oc: "189726"
+    status: 404
+[2026-02-26 15:21:13.635] ERROR: INV[Xtract:11802719] ERROR
+    invoiceId: 11802719
+    flow: "OC"
+    errCode: "PO_NOT_FOUND"
+    mappedCode: "PO_NOT_FOUND"
+    raw: "Resource not found."
+    message: "Error de cabecera"
+    stage: "PO_LOOKUP"
+[2026-02-26 15:21:13.635] INFO: INV[Xtract:11802719] XTRACT PUT → start (/invoices/11802719)
+    invoiceId: 11802719
+    accounted: "with_errors"
+    message: "Error de cabecera"
+[2026-02-26 15:21:13.877] INFO: INV[Xtract:11802719] XTRACT PUT → response
+    invoiceId: 11802719
+    attempt: 1
+    status: 200
+    accounted: "with_errors"
+[2026-02-26 15:21:13.877] ERROR: BATCH SUBMIT - ERROR
+    invoiceId: 11802719
+    err: "Error de cabecera"
+[2026-02-26 15:21:14.490] INFO: Xtract: factura SIN OC (orden_de_compra vacío)
+    invoiceId: 11849029
+    extrasType: "factura"
+[2026-02-26 15:21:14.490] INFO: INV[Xtract:11849029] START
+    invoiceId: 11849029
+[2026-02-26 15:21:14.771] INFO: Xtract: factura SIN OC (orden_de_compra vacío)
+    invoiceId: 11849029
+    extrasType: "factura"
+[2026-02-26 15:21:14.771] INFO: INV[Xtract:11849029] NO OC
+    invoiceId: 11849029
+[2026-02-26 15:21:17.072] INFO: INV[Xtract:11849029] FX rate
+    invoiceId: 11849029
+    company: "LNM"
+    currency: "USD"
+    rate: 1
+    div: 1
+    parallelRate: 1505
+[2026-02-26 15:21:17.317] INFO: INV[Xtract:11849029] Recipient (NO OC)
+    invoiceId: 11849029
+    company: "LNM"
+    identity: "484"
+    invoiceRecipient: "MRAMON"
+    payTermId: "0"
+[2026-02-26 15:21:17.319] INFO: INV[Xtract:11849029] Header ready
+    invoiceId: 11849029
+    flow: "NO_OC"
+    company: "LNM"
+    identity: "484"
+    seriesId: "FAP"
+    invoiceNo: "00002-00739945"
+    currency: "USD"
+    payTermId: "0"
+    dueDate: "2026-03-20"
+    isCompInt: false
+    oc: ""
+    ncf: "Prima"
+[2026-02-26 15:21:17.565] INFO: IFS IdentityInvoiceInfoSet – ReportAndWithhold
+    company: "LNM"
+    identity: "484"
+    reportAndWithhold: "ReportIncomeWithholdTax"
+[2026-02-26 15:21:17.565] INFO: INV[Xtract:11849029] ReportAndWithhold
+    invoiceId: 11849029
+    isWithholdBlocked: false
+[2026-02-26 15:21:17.565] INFO: IFS POST header - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet"
+    headers: {
+      "Content-Type": "application/json"
+    }
+    headerPreview: {
+      "Company": "LNM",
+      "Identity": "484",
+      "InvoiceNo": "00002-00739945",
+      "SeriesId": "FAP",
+      "InvoiceRecipient": "MRAMON",
+      "PayTermId": "0",
+      "InvActualNetCurrAmt": 376761.45,
+      "InvVatCurrAmt": 87408.65,
+      "Currency": "USD"
+    }
+[2026-02-26 15:21:17.795] INFO: INV[Xtract:11849029] IFS createVirtualInvoice
+    invoiceId: 11849029
+    status: 201
+    objkey: "6DF61A9B95824C3EA3DFE5CAA90B52FA"
+[2026-02-26 15:21:17.795] INFO: IFS PATCH header - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='6DF61A9B95824C3EA3DFE5CAA90B52FA')"
+    headers: {
+      "Content-Type": "application/json",
+      "If-Match": "*"
+    }
+    objkey: "6DF61A9B95824C3EA3DFE5CAA90B52FA"
+    headerPreview: {
+      "Company": "LNM",
+      "Identity": "484",
+      "InvoiceNo": "00002-00739945",
+      "SeriesId": "FAP",
+      "InvoiceRecipient": "MRAMON",
+      "PayTermId": "0",
+      "InvActualNetCurrAmt": 376761.45,
+      "InvVatCurrAmt": 87408.65,
+      "Currency": "USD"
+    }
+[2026-02-26 15:21:18.010] INFO: INV[Xtract:11849029] IFS updateVirtualInvoice
+    invoiceId: 11849029
+    status: 200
+    objkey: "6DF61A9B95824C3EA3DFE5CAA90B52FA"
+[2026-02-26 15:21:18.243] INFO: INV[Xtract:11849029] IFS create line
+    invoiceId: 11849029
+    status: 201
+    lineObjkey: "C7CFB742C4E44262898284E9330F63AB"
+    vatCodeForLine: "IVA_CF21"
+    vatPctForLine: 21
+    netForLine: 376761.45
+    isCompInt: false
+[2026-02-26 15:21:18.244] INFO: IFS SourceLines - POST (crear)
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines"
+    payload: {
+      "CalcBase": "NET_BASE",
+      "PackageName": "MAN_SUPP_INVOICE_API",
+      "SourceObjkey": "C7CFB742C4E44262898284E9330F63AB"
+    }
+[2026-02-26 15:21:18.513] INFO: IFS SourceLines - creado
+    status: 201
+    Objkey: "538F7D55F89E42C9BB4A60CCB2B4B944"
+[2026-02-26 15:21:18.513] INFO: IFS SourceLines - POST TaxItem
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='538F7D55F89E42C9BB4A60CCB2B4B944')/TaxItems"
+    taxItemPayload: {
+      "ParentObjkey": "538F7D55F89E42C9BB4A60CCB2B4B944",
+      "TaxPercentageEditable": true,
+      "TaxCurrAmountEditable": true,
+      "TaxBaseCurrAmountEditable": true,
+      "NonDedTaxCurrAmtEditable": true,
+      "TotalTaxCurrAmountEditable": true,
+      "Transferred": false,
+      "Company": "LNM",
+      "TransactionCompany": "LNM",
+      "SourceRef2": "*",
+      "SourceRef3": "*",
+      "SourceRef4": "*",
+      "SourceRef5": "*",
+      "TaxCode": "PIB_BACOMPRAS",
+      "TaxType": "Tax",
+      "TaxPercentage": 0,
+      "DeductiblePercentage": 0,
+      "TaxCurrAmount": 1130.28,
+      "TaxDomAmount": 1130.28,
+      "TaxBaseCurrAmount": 0,
+      "TaxBaseDomAmount": 0,
+      "TaxBaseParallelAmount": 0,
+      "NonDedTaxCurrAmount": 0,
+      "NonDedTaxDomAmount": 0,
+      "NonDedTaxParallelAmount": 0,
+      "TotalTaxCurrAmount": 1130.28,
+      "TotalTaxDomAmount": 1130.28
+    }
+[2026-02-26 15:21:18.800] INFO: IFS SourceLines - TaxItem OK
+    status: 201
+[2026-02-26 15:21:18.800] INFO: IFS SourceLines - POST TaxItem
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='538F7D55F89E42C9BB4A60CCB2B4B944')/TaxItems"
+    taxItemPayload: {
+      "ParentObjkey": "538F7D55F89E42C9BB4A60CCB2B4B944",
+      "TaxPercentageEditable": true,
+      "TaxCurrAmountEditable": true,
+      "TaxBaseCurrAmountEditable": true,
+      "NonDedTaxCurrAmtEditable": true,
+      "TotalTaxCurrAmountEditable": true,
+      "Transferred": false,
+      "Company": "LNM",
+      "TransactionCompany": "LNM",
+      "SourceRef2": "*",
+      "SourceRef3": "*",
+      "SourceRef4": "*",
+      "SourceRef5": "*",
+      "TaxCode": "IVA_CF21",
+      "TaxType": "Tax",
+      "TaxPercentage": 21,
+      "DeductiblePercentage": 100,
+      "TaxCurrAmount": 79119.9,
+      "TaxDomAmount": 79119.9,
+      "TaxParallelAmount": 0,
+      "TaxBaseCurrAmount": 376761.45,
+      "TaxBaseDomAmount": 376761.45,
+      "TaxBaseParallelAmount": 0,
+      "NonDedTaxCurrAmount": 0,
+      "NonDedTaxDomAmount": 0,
+      "NonDedTaxParallelAmount": 0,
+      "TotalTaxCurrAmount": 79119.9,
+      "TotalTaxDomAmount": 79119.9,
+      "TotalTaxParallelAmount": 0
+    }
+[2026-02-26 15:21:19.111] INFO: IFS SourceLines - TaxItem OK
+    status: 201
+[2026-02-26 15:21:19.112] INFO: IFS SourceLines - POST TaxItem
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='538F7D55F89E42C9BB4A60CCB2B4B944')/TaxItems"
+    taxItemPayload: {
+      "ParentObjkey": "538F7D55F89E42C9BB4A60CCB2B4B944",
+      "TaxPercentageEditable": true,
+      "TaxCurrAmountEditable": true,
+      "TaxBaseCurrAmountEditable": true,
+      "NonDedTaxCurrAmtEditable": true,
+      "TotalTaxCurrAmountEditable": true,
+      "Transferred": false,
+      "Company": "LNM",
+      "TransactionCompany": "LNM",
+      "SourceRef2": "*",
+      "SourceRef3": "*",
+      "SourceRef4": "*",
+      "SourceRef5": "*",
+      "TaxCode": "IVA_CF0",
+      "TaxType": "Tax",
+      "TaxPercentage": 0,
+      "DeductiblePercentage": 0,
+      "TaxCurrAmount": 8288.75,
+      "TaxDomAmount": 8288.75,
+      "TaxParallelAmount": 0,
+      "TaxBaseCurrAmount": 0,
+      "TaxBaseDomAmount": 0,
+      "TaxBaseParallelAmount": 0,
+      "NonDedTaxCurrAmount": 0,
+      "NonDedTaxDomAmount": 8288.75,
+      "NonDedTaxParallelAmount": 0,
+      "TotalTaxCurrAmount": 8288.75,
+      "TotalTaxDomAmount": 8288.75,
+      "TotalTaxParallelAmount": 0
+    }
+[2026-02-26 15:21:19.356] INFO: IFS SourceLines - TaxItem OK
+    status: 201
+[2026-02-26 15:21:19.356] INFO: IFS SourceLines - SaveToSrcTaxItemTable
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='538F7D55F89E42C9BB4A60CCB2B4B944')/IfsApp.ManualSupplierInvoiceAssistantHandling.SourceLineVirtual.SaveToSrcTaxItemTable"
+[2026-02-26 15:21:19.616] INFO: IFS SourceLines - saved
+    status: 200
+    data: {
+      "@odata.context": "https://prod-metropol.ifsar.com.ar:48050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#IfsApp.ManualSupplierInvoiceAssistantHandling.RtnInfoAfterSaveStructure",
+      "TaxLimitApplied": null
+    }
+[2026-02-26 15:21:19.616] INFO: INV[Xtract:11849029] Percepciones guardadas
+    invoiceId: 11849029
+    count: 3
+[2026-02-26 15:21:19.617] INFO: IFS $batch postings - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/$batch"
+    headers: {
+      "Accept": "application/json;odata.metadata=full;",
+      "Content-Type": "multipart/mixed;boundary=84fbdd18-d876-4693-ad12-05110eba1544"
+    }
+    objkey: "6DF61A9B95824C3EA3DFE5CAA90B52FA"
+    baseLine: {
+      "ParentObjkey": "6DF61A9B95824C3EA3DFE5CAA90B52FA",
+      "Company": "LNM",
+      "CodeA": "",
+      "CodeB": "80301",
+      "CodeC": "NMRC",
+      "Identity": "484",
+      "PartyType": "Supplier",
+      "OptionalCode": "IVA_CF21",
+      "CurrAmount": "376761.45",
+      "DomAmount": "376761.45",
+      "ThirdAmount": "0",
+      "DomAmountDebit": "376761.45",
+      "ThirdAmountDebit": "0",
+      "NetCurrAmount": "376761.45",
+      "NonDeductTaxCurrAmount": "0",
+      "Text": "Prima",
+      "PostingType": "MANUAL",
+      "VoucherType": "I",
+      "VoucherDate": "2026-02-18",
+      "UserGroup": "CONTABILIDAD",
+      "Reference": "MANUAL",
+      "VoucherCompany": "LNM",
+      "AddInternal": false,
+      "LineRef": "1",
+      "CurrCode": "USD",
+      "CurrRate": "1",
+      "DivFactor": "1",
+      "ParallelCurrRate": "1505",
+      "ParallelDivFactor": "1",
+      "RequiredString": "S;S;S;S;S;S;S;S;S;K;K;K;N;"
+    }
+    extraCount: 0
+    fixedBoundary: "84fbdd18-d876-4693-ad12-05110eba1544"
+    bodyLength: 1637
+    mode: "VIRTUAL"
+[2026-02-26 15:21:19.857] INFO: IFS $batch postings - RESPONSE OK
+    status: 200
+    data: "--batch_38413839-fab7-4288-b4dd-b1f1fb802b97\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nHTTP/1.1 204 No Content\r\nOData-Version: 4.0\r\nContent-Length: 0\r\nContent-Language: en-US\r\nContent-Length: 0\r\n\r\n\r\n--batch_38413839-fab7-4288-b4dd-b1f1fb802b97\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nHTTP/1.1 500 Internal Server Error\r\nOData-Version: 4.0\r\nContent-Type: application/json\r\nContent-Length: 254\r\n\r\n{\"error\":{\"code\":\"DATABASE_ERROR\",\"message\":\"Database error occurred. Contact administrator.\",\"details\":[{\"code\":20124,\"message\":\"ORA-20124: Error.NULLVALUE: Field [CodeA] is mandatory for Manual Supplier Invoice accounting row and requires a value.\"}]}}\r\n--batch_38413839-fab7-4288-b4dd-b1f1fb802b97--\r\n"
+    objkey: "6DF61A9B95824C3EA3DFE5CAA90B52FA"
+[2026-02-26 15:21:19.857] WARN: INV[Xtract:11849029] POSTINGS failed
+    invoiceId: 11849029
+    objkey: "6DF61A9B95824C3EA3DFE5CAA90B52FA"
+    errCode: "ACCOUNTING_INFO_MISSING"
+    err: "Batch postings not OK for item #1 (details=created=0, noContent=1)"
+[2026-02-26 15:21:19.857] ERROR: INV[Xtract:11849029] ERROR
+    invoiceId: 11849029
+    flow: "NO_OC"
+    objkey: "6DF61A9B95824C3EA3DFE5CAA90B52FA"
+    ifsInvoiceId: ""
+    errCode: "ACCOUNTING_INFO_MISSING"
+    mappedCode: "ACCOUNTING_INFO_MISSING"
+    raw: "Error de imputación"
+    message: "Error de imputación"
+    xtractPreset: true
+[2026-02-26 15:21:19.857] INFO: INV[Xtract:11849029] CANCEL skipped (no IFS InvoiceId)
+    invoiceId: 11849029
+[2026-02-26 15:21:19.857] INFO: INV[Xtract:11849029] XTRACT PUT → start (/invoices/11849029)
+    invoiceId: 11849029
+    accounted: "with_errors"
+    message: "Error de imputación"
+[2026-02-26 15:21:20.428] INFO: INV[Xtract:11849029] XTRACT PUT → response
+    invoiceId: 11849029
+    attempt: 1
+    status: 200
+    accounted: "with_errors"
+[2026-02-26 15:21:20.428] INFO: INV[Xtract:11849029] SUMMARY
+    invoiceId: 11849029
+    flow: "NO_OC"
+    ok: false
+    ifsInvoiceId: ""
+    xtractAccounted: "with_errors"
+    message: "Error de imputación"
+[2026-02-26 15:21:20.428] ERROR: BATCH SUBMIT - ERROR
+    invoiceId: 11849029
+    err: "Error de imputación"
+[2026-02-26 15:21:20.714] INFO: Xtract: factura SIN OC (orden_de_compra vacío)
+    invoiceId: 11849222
+    extrasType: "factura"
+[2026-02-26 15:21:20.714] INFO: INV[Xtract:11849222] START
+    invoiceId: 11849222
+[2026-02-26 15:21:21.035] INFO: Xtract: factura SIN OC (orden_de_compra vacío)
+    invoiceId: 11849222
+    extrasType: "factura"
+[2026-02-26 15:21:21.036] INFO: INV[Xtract:11849222] NO OC
+    invoiceId: 11849222
+[2026-02-26 15:21:23.378] INFO: INV[Xtract:11849222] FX rate
+    invoiceId: 11849222
+    company: "CAB"
+    currency: "USD"
+    rate: 1
+    div: 1
+    parallelRate: 1505
+[2026-02-26 15:21:23.623] INFO: INV[Xtract:11849222] Recipient (NO OC)
+    invoiceId: 11849222
+    company: "CAB"
+    identity: "484"
+    invoiceRecipient: "MRAMON"
+    payTermId: "0"
+[2026-02-26 15:21:23.626] INFO: INV[Xtract:11849222] Header ready
+    invoiceId: 11849222
+    flow: "NO_OC"
+    company: "CAB"
+    identity: "484"
+    seriesId: "FAP"
+    invoiceNo: "00002-00739948"
+    currency: "USD"
+    payTermId: "0"
+    dueDate: "2026-03-20"
+    isCompInt: false
+    oc: ""
+    ncf: "Prima"
+[2026-02-26 15:21:23.891] INFO: IFS IdentityInvoiceInfoSet – ReportAndWithhold
+    company: "CAB"
+    identity: "484"
+    reportAndWithhold: "ReportIncomeWithholdTax"
+[2026-02-26 15:21:23.891] INFO: INV[Xtract:11849222] ReportAndWithhold
+    invoiceId: 11849222
+    isWithholdBlocked: false
+[2026-02-26 15:21:23.891] INFO: IFS POST header - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet"
+    headers: {
+      "Content-Type": "application/json"
+    }
+    headerPreview: {
+      "Company": "CAB",
+      "Identity": "484",
+      "InvoiceNo": "00002-00739948",
+      "SeriesId": "FAP",
+      "InvoiceRecipient": "MRAMON",
+      "PayTermId": "0",
+      "InvActualNetCurrAmt": 428145.5,
+      "InvVatCurrAmt": 100186.06,
+      "Currency": "USD"
+    }
+[2026-02-26 15:21:24.123] INFO: INV[Xtract:11849222] IFS createVirtualInvoice
+    invoiceId: 11849222
+    status: 201
+    objkey: "836948E6C7694BB89BDEFD15B0B4765D"
+[2026-02-26 15:21:24.123] INFO: IFS PATCH header - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='836948E6C7694BB89BDEFD15B0B4765D')"
+    headers: {
+      "Content-Type": "application/json",
+      "If-Match": "*"
+    }
+    objkey: "836948E6C7694BB89BDEFD15B0B4765D"
+    headerPreview: {
+      "Company": "CAB",
+      "Identity": "484",
+      "InvoiceNo": "00002-00739948",
+      "SeriesId": "FAP",
+      "InvoiceRecipient": "MRAMON",
+      "PayTermId": "0",
+      "InvActualNetCurrAmt": 428145.5,
+      "InvVatCurrAmt": 100186.06,
+      "Currency": "USD"
+    }
+[2026-02-26 15:21:24.342] INFO: INV[Xtract:11849222] IFS updateVirtualInvoice
+    invoiceId: 11849222
+    status: 200
+    objkey: "836948E6C7694BB89BDEFD15B0B4765D"
+[2026-02-26 15:21:24.576] INFO: INV[Xtract:11849222] IFS create line
+    invoiceId: 11849222
+    status: 201
+    lineObjkey: "EE1C7597E2F4427D8D6838DE137BD8C6"
+    vatCodeForLine: "IVA_CF21"
+    vatPctForLine: 21
+    netForLine: 428145.5
+    isCompInt: false
+[2026-02-26 15:21:24.576] INFO: IFS SourceLines - POST (crear)
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines"
+    payload: {
+      "CalcBase": "NET_BASE",
+      "PackageName": "MAN_SUPP_INVOICE_API",
+      "SourceObjkey": "EE1C7597E2F4427D8D6838DE137BD8C6"
+    }
+[2026-02-26 15:21:24.849] INFO: IFS SourceLines - creado
+    status: 201
+    Objkey: "C37C51BCF2BB4615869BFD26731E02B9"
+[2026-02-26 15:21:24.849] INFO: IFS SourceLines - POST TaxItem
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='C37C51BCF2BB4615869BFD26731E02B9')/TaxItems"
+    taxItemPayload: {
+      "ParentObjkey": "C37C51BCF2BB4615869BFD26731E02B9",
+      "TaxPercentageEditable": true,
+      "TaxCurrAmountEditable": true,
+      "TaxBaseCurrAmountEditable": true,
+      "NonDedTaxCurrAmtEditable": true,
+      "TotalTaxCurrAmountEditable": true,
+      "Transferred": false,
+      "Company": "CAB",
+      "TransactionCompany": "CAB",
+      "SourceRef2": "*",
+      "SourceRef3": "*",
+      "SourceRef4": "*",
+      "SourceRef5": "*",
+      "TaxCode": "PIB_BACOMPRAS",
+      "TaxType": "Tax",
+      "TaxPercentage": 0,
+      "DeductiblePercentage": 0,
+      "TaxCurrAmount": 1712.58,
+      "TaxDomAmount": 1712.58,
+      "TaxBaseCurrAmount": 0,
+      "TaxBaseDomAmount": 0,
+      "TaxBaseParallelAmount": 0,
+      "NonDedTaxCurrAmount": 0,
+      "NonDedTaxDomAmount": 0,
+      "NonDedTaxParallelAmount": 0,
+      "TotalTaxCurrAmount": 1712.58,
+      "TotalTaxDomAmount": 1712.58
+    }
+[2026-02-26 15:21:25.109] INFO: IFS SourceLines - TaxItem OK
+    status: 201
+[2026-02-26 15:21:25.109] INFO: IFS SourceLines - POST TaxItem
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='C37C51BCF2BB4615869BFD26731E02B9')/TaxItems"
+    taxItemPayload: {
+      "ParentObjkey": "C37C51BCF2BB4615869BFD26731E02B9",
+      "TaxPercentageEditable": true,
+      "TaxCurrAmountEditable": true,
+      "TaxBaseCurrAmountEditable": true,
+      "NonDedTaxCurrAmtEditable": true,
+      "TotalTaxCurrAmountEditable": true,
+      "Transferred": false,
+      "Company": "CAB",
+      "TransactionCompany": "CAB",
+      "SourceRef2": "*",
+      "SourceRef3": "*",
+      "SourceRef4": "*",
+      "SourceRef5": "*",
+      "TaxCode": "IVA_CF21",
+      "TaxType": "Tax",
+      "TaxPercentage": 21,
+      "DeductiblePercentage": 100,
+      "TaxCurrAmount": 89910.56,
+      "TaxDomAmount": 89910.56,
+      "TaxParallelAmount": 0,
+      "TaxBaseCurrAmount": 428145.5,
+      "TaxBaseDomAmount": 428145.5,
+      "TaxBaseParallelAmount": 0,
+      "NonDedTaxCurrAmount": 0,
+      "NonDedTaxDomAmount": 0,
+      "NonDedTaxParallelAmount": 0,
+      "TotalTaxCurrAmount": 89910.56,
+      "TotalTaxDomAmount": 89910.56,
+      "TotalTaxParallelAmount": 0
+    }
+[2026-02-26 15:21:25.361] INFO: IFS SourceLines - TaxItem OK
+    status: 201
+[2026-02-26 15:21:25.361] INFO: IFS SourceLines - POST TaxItem
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='C37C51BCF2BB4615869BFD26731E02B9')/TaxItems"
+    taxItemPayload: {
+      "ParentObjkey": "C37C51BCF2BB4615869BFD26731E02B9",
+      "TaxPercentageEditable": true,
+      "TaxCurrAmountEditable": true,
+      "TaxBaseCurrAmountEditable": true,
+      "NonDedTaxCurrAmtEditable": true,
+      "TotalTaxCurrAmountEditable": true,
+      "Transferred": false,
+      "Company": "CAB",
+      "TransactionCompany": "CAB",
+      "SourceRef2": "*",
+      "SourceRef3": "*",
+      "SourceRef4": "*",
+      "SourceRef5": "*",
+      "TaxCode": "IVA_CF0",
+      "TaxType": "Tax",
+      "TaxPercentage": 0,
+      "DeductiblePercentage": 0,
+      "TaxCurrAmount": 10275.5,
+      "TaxDomAmount": 10275.5,
+      "TaxParallelAmount": 0,
+      "TaxBaseCurrAmount": 0,
+      "TaxBaseDomAmount": 0,
+      "TaxBaseParallelAmount": 0,
+      "NonDedTaxCurrAmount": 0,
+      "NonDedTaxDomAmount": 10275.5,
+      "NonDedTaxParallelAmount": 0,
+      "TotalTaxCurrAmount": 10275.5,
+      "TotalTaxDomAmount": 10275.5,
+      "TotalTaxParallelAmount": 0
+    }
+[2026-02-26 15:21:25.625] INFO: IFS SourceLines - TaxItem OK
+    status: 201
+[2026-02-26 15:21:25.625] INFO: IFS SourceLines - SaveToSrcTaxItemTable
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='C37C51BCF2BB4615869BFD26731E02B9')/IfsApp.ManualSupplierInvoiceAssistantHandling.SourceLineVirtual.SaveToSrcTaxItemTable"
+[2026-02-26 15:21:25.894] INFO: IFS SourceLines - saved
+    status: 200
+    data: {
+      "@odata.context": "https://prod-metropol.ifsar.com.ar:48050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#IfsApp.ManualSupplierInvoiceAssistantHandling.RtnInfoAfterSaveStructure",
+      "TaxLimitApplied": null
+    }
+[2026-02-26 15:21:25.894] INFO: INV[Xtract:11849222] Percepciones guardadas
+    invoiceId: 11849222
+    count: 3
+[2026-02-26 15:21:25.895] INFO: IFS $batch postings - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/$batch"
+    headers: {
+      "Accept": "application/json;odata.metadata=full;",
+      "Content-Type": "multipart/mixed;boundary=84fbdd18-d876-4693-ad12-05110eba1544"
+    }
+    objkey: "836948E6C7694BB89BDEFD15B0B4765D"
+    baseLine: {
+      "ParentObjkey": "836948E6C7694BB89BDEFD15B0B4765D",
+      "Company": "CAB",
+      "CodeA": "",
+      "CodeB": "80301",
+      "CodeC": "CARC",
+      "Identity": "484",
+      "PartyType": "Supplier",
+      "OptionalCode": "IVA_CF21",
+      "CurrAmount": "428145.5",
+      "DomAmount": "428145.5",
+      "ThirdAmount": "0",
+      "DomAmountDebit": "428145.5",
+      "ThirdAmountDebit": "0",
+      "NetCurrAmount": "428145.5",
+      "NonDeductTaxCurrAmount": "0",
+      "Text": "Prima",
+      "PostingType": "MANUAL",
+      "VoucherType": "I",
+      "VoucherDate": "2026-02-18",
+      "UserGroup": "CONTABILIDAD",
+      "Reference": "MANUAL",
+      "VoucherCompany": "CAB",
+      "AddInternal": false,
+      "LineRef": "1",
+      "CurrCode": "USD",
+      "CurrRate": "1",
+      "DivFactor": "1",
+      "ParallelCurrRate": "1505",
+      "ParallelDivFactor": "1",
+      "RequiredString": "S;S;S;S;S;S;S;S;S;K;K;K;N;"
+    }
+    extraCount: 0
+    fixedBoundary: "84fbdd18-d876-4693-ad12-05110eba1544"
+    bodyLength: 1633
+    mode: "VIRTUAL"
+[2026-02-26 15:21:26.129] INFO: IFS $batch postings - RESPONSE OK
+    status: 200
+    data: "--batch_c9df0331-e90f-4852-b489-40f1c83600c7\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nHTTP/1.1 204 No Content\r\nOData-Version: 4.0\r\nContent-Length: 0\r\nContent-Language: en-US\r\nContent-Length: 0\r\n\r\n\r\n--batch_c9df0331-e90f-4852-b489-40f1c83600c7\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nHTTP/1.1 500 Internal Server Error\r\nOData-Version: 4.0\r\nContent-Type: application/json\r\nContent-Length: 254\r\n\r\n{\"error\":{\"code\":\"DATABASE_ERROR\",\"message\":\"Database error occurred. Contact administrator.\",\"details\":[{\"code\":20124,\"message\":\"ORA-20124: Error.NULLVALUE: Field [CodeA] is mandatory for Manual Supplier Invoice accounting row and requires a value.\"}]}}\r\n--batch_c9df0331-e90f-4852-b489-40f1c83600c7--\r\n"
+    objkey: "836948E6C7694BB89BDEFD15B0B4765D"
+[2026-02-26 15:21:26.129] WARN: INV[Xtract:11849222] POSTINGS failed
+    invoiceId: 11849222
+    objkey: "836948E6C7694BB89BDEFD15B0B4765D"
+    errCode: "ACCOUNTING_INFO_MISSING"
+    err: "Batch postings not OK for item #1 (details=created=0, noContent=1)"
+[2026-02-26 15:21:26.130] ERROR: INV[Xtract:11849222] ERROR
+    invoiceId: 11849222
+    flow: "NO_OC"
+    objkey: "836948E6C7694BB89BDEFD15B0B4765D"
+    ifsInvoiceId: ""
+    errCode: "ACCOUNTING_INFO_MISSING"
+    mappedCode: "ACCOUNTING_INFO_MISSING"
+    raw: "Error de imputación"
+    message: "Error de imputación"
+    xtractPreset: true
+[2026-02-26 15:21:26.130] INFO: INV[Xtract:11849222] CANCEL skipped (no IFS InvoiceId)
+    invoiceId: 11849222
+[2026-02-26 15:21:26.130] INFO: INV[Xtract:11849222] XTRACT PUT → start (/invoices/11849222)
+    invoiceId: 11849222
+    accounted: "with_errors"
+    message: "Error de imputación"
+[2026-02-26 15:21:26.657] INFO: INV[Xtract:11849222] XTRACT PUT → response
+    invoiceId: 11849222
+    attempt: 1
+    status: 200
+    accounted: "with_errors"
+[2026-02-26 15:21:26.657] INFO: INV[Xtract:11849222] SUMMARY
+    invoiceId: 11849222
+    flow: "NO_OC"
+    ok: false
+    ifsInvoiceId: ""
+    xtractAccounted: "with_errors"
+    message: "Error de imputación"
+[2026-02-26 15:21:26.657] ERROR: BATCH SUBMIT - ERROR
+    invoiceId: 11849222
+    err: "Error de imputación"
+[2026-02-26 15:21:27.179] INFO: Xtract: factura SIN OC (orden_de_compra vacío)
+    invoiceId: 11849224
+    extrasType: "factura"
+[2026-02-26 15:21:27.179] INFO: INV[Xtract:11849224] START
+    invoiceId: 11849224
+[2026-02-26 15:21:27.475] INFO: Xtract: factura SIN OC (orden_de_compra vacío)
+    invoiceId: 11849224
+    extrasType: "factura"
+[2026-02-26 15:21:27.475] INFO: INV[Xtract:11849224] NO OC
+    invoiceId: 11849224
+[2026-02-26 15:21:29.739] INFO: INV[Xtract:11849224] FX rate
+    invoiceId: 11849224
+    company: "CAB"
+    currency: "USD"
+    rate: 1
+    div: 1
+    parallelRate: 1505
+[2026-02-26 15:21:29.983] INFO: INV[Xtract:11849224] Recipient (NO OC)
+    invoiceId: 11849224
+    company: "CAB"
+    identity: "484"
+    invoiceRecipient: "MRAMON"
+    payTermId: "0"
+[2026-02-26 15:21:29.984] INFO: INV[Xtract:11849224] Header ready
+    invoiceId: 11849224
+    flow: "NO_OC"
+    company: "CAB"
+    identity: "484"
+    seriesId: "FAP"
+    invoiceNo: "00002-00739949"
+    currency: "USD"
+    payTermId: "0"
+    dueDate: "2026-03-20"
+    isCompInt: false
+    oc: ""
+    ncf: "Prima"
+[2026-02-26 15:21:30.217] INFO: IFS IdentityInvoiceInfoSet – ReportAndWithhold
+    company: "CAB"
+    identity: "484"
+    reportAndWithhold: "ReportIncomeWithholdTax"
+[2026-02-26 15:21:30.217] INFO: INV[Xtract:11849224] ReportAndWithhold
+    invoiceId: 11849224
+    isWithholdBlocked: false
+[2026-02-26 15:21:30.217] INFO: IFS POST header - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet"
+    headers: {
+      "Content-Type": "application/json"
+    }
+    headerPreview: {
+      "Company": "CAB",
+      "Identity": "484",
+      "InvoiceNo": "00002-00739949",
+      "SeriesId": "FAP",
+      "InvoiceRecipient": "MRAMON",
+      "PayTermId": "0",
+      "InvActualNetCurrAmt": 683243.61,
+      "InvVatCurrAmt": 159879,
+      "Currency": "USD"
+    }
+[2026-02-26 15:21:30.493] INFO: INV[Xtract:11849224] IFS createVirtualInvoice
+    invoiceId: 11849224
+    status: 201
+    objkey: "A320F798243A4A14BD70ED509EA68E21"
+[2026-02-26 15:21:30.493] INFO: IFS PATCH header - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='A320F798243A4A14BD70ED509EA68E21')"
+    headers: {
+      "Content-Type": "application/json",
+      "If-Match": "*"
+    }
+    objkey: "A320F798243A4A14BD70ED509EA68E21"
+    headerPreview: {
+      "Company": "CAB",
+      "Identity": "484",
+      "InvoiceNo": "00002-00739949",
+      "SeriesId": "FAP",
+      "InvoiceRecipient": "MRAMON",
+      "PayTermId": "0",
+      "InvActualNetCurrAmt": 683243.61,
+      "InvVatCurrAmt": 159879,
+      "Currency": "USD"
+    }
+[2026-02-26 15:21:30.710] INFO: INV[Xtract:11849224] IFS updateVirtualInvoice
+    invoiceId: 11849224
+    status: 200
+    objkey: "A320F798243A4A14BD70ED509EA68E21"
+[2026-02-26 15:21:30.956] INFO: INV[Xtract:11849224] IFS create line
+    invoiceId: 11849224
+    status: 201
+    lineObjkey: "21B1AE8D0AD54BE5A84D3AA0E99ECB9E"
+    vatCodeForLine: "IVA_CF21"
+    vatPctForLine: 21
+    netForLine: 683243.61
+    isCompInt: false
+[2026-02-26 15:21:30.956] INFO: IFS SourceLines - POST (crear)
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines"
+    payload: {
+      "CalcBase": "NET_BASE",
+      "PackageName": "MAN_SUPP_INVOICE_API",
+      "SourceObjkey": "21B1AE8D0AD54BE5A84D3AA0E99ECB9E"
+    }
+[2026-02-26 15:21:31.269] INFO: IFS SourceLines - creado
+    status: 201
+    Objkey: "E2EF00772DB548679FD64518FDADDEE9"
+[2026-02-26 15:21:31.269] INFO: IFS SourceLines - POST TaxItem
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='E2EF00772DB548679FD64518FDADDEE9')/TaxItems"
+    taxItemPayload: {
+      "ParentObjkey": "E2EF00772DB548679FD64518FDADDEE9",
+      "TaxPercentageEditable": true,
+      "TaxCurrAmountEditable": true,
+      "TaxBaseCurrAmountEditable": true,
+      "NonDedTaxCurrAmtEditable": true,
+      "TotalTaxCurrAmountEditable": true,
+      "Transferred": false,
+      "Company": "CAB",
+      "TransactionCompany": "CAB",
+      "SourceRef2": "*",
+      "SourceRef3": "*",
+      "SourceRef4": "*",
+      "SourceRef5": "*",
+      "TaxCode": "PIB_BACOMPRAS",
+      "TaxType": "Tax",
+      "TaxPercentage": 0,
+      "DeductiblePercentage": 0,
+      "TaxCurrAmount": 2732.97,
+      "TaxDomAmount": 2732.97,
+      "TaxBaseCurrAmount": 0,
+      "TaxBaseDomAmount": 0,
+      "TaxBaseParallelAmount": 0,
+      "NonDedTaxCurrAmount": 0,
+      "NonDedTaxDomAmount": 0,
+      "NonDedTaxParallelAmount": 0,
+      "TotalTaxCurrAmount": 2732.97,
+      "TotalTaxDomAmount": 2732.97
+    }
+[2026-02-26 15:21:31.591] INFO: IFS SourceLines - TaxItem OK
+    status: 201
+[2026-02-26 15:21:31.592] INFO: IFS SourceLines - POST TaxItem
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='E2EF00772DB548679FD64518FDADDEE9')/TaxItems"
+    taxItemPayload: {
+      "ParentObjkey": "E2EF00772DB548679FD64518FDADDEE9",
+      "TaxPercentageEditable": true,
+      "TaxCurrAmountEditable": true,
+      "TaxBaseCurrAmountEditable": true,
+      "NonDedTaxCurrAmtEditable": true,
+      "TotalTaxCurrAmountEditable": true,
+      "Transferred": false,
+      "Company": "CAB",
+      "TransactionCompany": "CAB",
+      "SourceRef2": "*",
+      "SourceRef3": "*",
+      "SourceRef4": "*",
+      "SourceRef5": "*",
+      "TaxCode": "IVA_CF21",
+      "TaxType": "Tax",
+      "TaxPercentage": 21,
+      "DeductiblePercentage": 100,
+      "TaxCurrAmount": 143481.16,
+      "TaxDomAmount": 143481.16,
+      "TaxParallelAmount": 0,
+      "TaxBaseCurrAmount": 683243.61,
+      "TaxBaseDomAmount": 683243.61,
+      "TaxBaseParallelAmount": 0,
+      "NonDedTaxCurrAmount": 0,
+      "NonDedTaxDomAmount": 0,
+      "NonDedTaxParallelAmount": 0,
+      "TotalTaxCurrAmount": 143481.16,
+      "TotalTaxDomAmount": 143481.16,
+      "TotalTaxParallelAmount": 0
+    }
+[2026-02-26 15:21:31.908] INFO: IFS SourceLines - TaxItem OK
+    status: 201
+[2026-02-26 15:21:31.908] INFO: IFS SourceLines - POST TaxItem
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='E2EF00772DB548679FD64518FDADDEE9')/TaxItems"
+    taxItemPayload: {
+      "ParentObjkey": "E2EF00772DB548679FD64518FDADDEE9",
+      "TaxPercentageEditable": true,
+      "TaxCurrAmountEditable": true,
+      "TaxBaseCurrAmountEditable": true,
+      "NonDedTaxCurrAmtEditable": true,
+      "TotalTaxCurrAmountEditable": true,
+      "Transferred": false,
+      "Company": "CAB",
+      "TransactionCompany": "CAB",
+      "SourceRef2": "*",
+      "SourceRef3": "*",
+      "SourceRef4": "*",
+      "SourceRef5": "*",
+      "TaxCode": "IVA_CF0",
+      "TaxType": "Tax",
+      "TaxPercentage": 0,
+      "DeductiblePercentage": 0,
+      "TaxCurrAmount": 16397.84,
+      "TaxDomAmount": 16397.84,
+      "TaxParallelAmount": 0,
+      "TaxBaseCurrAmount": 0,
+      "TaxBaseDomAmount": 0,
+      "TaxBaseParallelAmount": 0,
+      "NonDedTaxCurrAmount": 0,
+      "NonDedTaxDomAmount": 16397.84,
+      "NonDedTaxParallelAmount": 0,
+      "TotalTaxCurrAmount": 16397.84,
+      "TotalTaxDomAmount": 16397.84,
+      "TotalTaxParallelAmount": 0
+    }
+[2026-02-26 15:21:32.252] INFO: IFS SourceLines - TaxItem OK
+    status: 201
+[2026-02-26 15:21:32.252] INFO: IFS SourceLines - SaveToSrcTaxItemTable
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='E2EF00772DB548679FD64518FDADDEE9')/IfsApp.ManualSupplierInvoiceAssistantHandling.SourceLineVirtual.SaveToSrcTaxItemTable"
+[2026-02-26 15:21:32.513] INFO: IFS SourceLines - saved
+    status: 200
+    data: {
+      "@odata.context": "https://prod-metropol.ifsar.com.ar:48050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#IfsApp.ManualSupplierInvoiceAssistantHandling.RtnInfoAfterSaveStructure",
+      "TaxLimitApplied": null
+    }
+[2026-02-26 15:21:32.513] INFO: INV[Xtract:11849224] Percepciones guardadas
+    invoiceId: 11849224
+    count: 3
+[2026-02-26 15:21:32.513] INFO: IFS $batch postings - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/$batch"
+    headers: {
+      "Accept": "application/json;odata.metadata=full;",
+      "Content-Type": "multipart/mixed;boundary=84fbdd18-d876-4693-ad12-05110eba1544"
+    }
+    objkey: "A320F798243A4A14BD70ED509EA68E21"
+    baseLine: {
+      "ParentObjkey": "A320F798243A4A14BD70ED509EA68E21",
+      "Company": "CAB",
+      "CodeA": "",
+      "CodeB": "80301",
+      "CodeC": "CARC",
+      "Identity": "484",
+      "PartyType": "Supplier",
+      "OptionalCode": "IVA_CF21",
+      "CurrAmount": "683243.61",
+      "DomAmount": "683243.61",
+      "ThirdAmount": "0",
+      "DomAmountDebit": "683243.61",
+      "ThirdAmountDebit": "0",
+      "NetCurrAmount": "683243.61",
+      "NonDeductTaxCurrAmount": "0",
+      "Text": "Prima",
+      "PostingType": "MANUAL",
+      "VoucherType": "I",
+      "VoucherDate": "2026-02-18",
+      "UserGroup": "CONTABILIDAD",
+      "Reference": "MANUAL",
+      "VoucherCompany": "CAB",
+      "AddInternal": false,
+      "LineRef": "1",
+      "CurrCode": "USD",
+      "CurrRate": "1",
+      "DivFactor": "1",
+      "ParallelCurrRate": "1505",
+      "ParallelDivFactor": "1",
+      "RequiredString": "S;S;S;S;S;S;S;S;S;K;K;K;N;"
+    }
+    extraCount: 0
+    fixedBoundary: "84fbdd18-d876-4693-ad12-05110eba1544"
+    bodyLength: 1637
+    mode: "VIRTUAL"
+[2026-02-26 15:21:32.748] INFO: IFS $batch postings - RESPONSE OK
+    status: 200
+    data: "--batch_02e4795c-e9fe-4a74-bb87-3602ec92bde5\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nHTTP/1.1 204 No Content\r\nOData-Version: 4.0\r\nContent-Length: 0\r\nContent-Language: en-US\r\nContent-Length: 0\r\n\r\n\r\n--batch_02e4795c-e9fe-4a74-bb87-3602ec92bde5\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nHTTP/1.1 500 Internal Server Error\r\nOData-Version: 4.0\r\nContent-Type: application/json\r\nContent-Length: 254\r\n\r\n{\"error\":{\"code\":\"DATABASE_ERROR\",\"message\":\"Database error occurred. Contact administrator.\",\"details\":[{\"code\":20124,\"message\":\"ORA-20124: Error.NULLVALUE: Field [CodeA] is mandatory for Manual Supplier Invoice accounting row and requires a value.\"}]}}\r\n--batch_02e4795c-e9fe-4a74-bb87-3602ec92bde5--\r\n"
+    objkey: "A320F798243A4A14BD70ED509EA68E21"
+[2026-02-26 15:21:32.749] WARN: INV[Xtract:11849224] POSTINGS failed
+    invoiceId: 11849224
+    objkey: "A320F798243A4A14BD70ED509EA68E21"
+    errCode: "ACCOUNTING_INFO_MISSING"
+    err: "Batch postings not OK for item #1 (details=created=0, noContent=1)"
+[2026-02-26 15:21:32.749] ERROR: INV[Xtract:11849224] ERROR
+    invoiceId: 11849224
+    flow: "NO_OC"
+    objkey: "A320F798243A4A14BD70ED509EA68E21"
+    ifsInvoiceId: ""
+    errCode: "ACCOUNTING_INFO_MISSING"
+    mappedCode: "ACCOUNTING_INFO_MISSING"
+    raw: "Error de imputación"
+    message: "Error de imputación"
+    xtractPreset: true
+[2026-02-26 15:21:32.749] INFO: INV[Xtract:11849224] CANCEL skipped (no IFS InvoiceId)
+    invoiceId: 11849224
+[2026-02-26 15:21:32.749] INFO: INV[Xtract:11849224] XTRACT PUT → start (/invoices/11849224)
+    invoiceId: 11849224
+    accounted: "with_errors"
+    message: "Error de imputación"
+[2026-02-26 15:21:33.638] INFO: INV[Xtract:11849224] XTRACT PUT → response
+    invoiceId: 11849224
+    attempt: 1
+    status: 200
+    accounted: "with_errors"
+[2026-02-26 15:21:33.638] INFO: INV[Xtract:11849224] SUMMARY
+    invoiceId: 11849224
+    flow: "NO_OC"
+    ok: false
+    ifsInvoiceId: ""
+    xtractAccounted: "with_errors"
+    message: "Error de imputación"
+[2026-02-26 15:21:33.638] ERROR: BATCH SUBMIT - ERROR
+    invoiceId: 11849224
+    err: "Error de imputación"
+[2026-02-26 15:21:33.858] INFO: Xtract: factura SIN OC (orden_de_compra vacío)
+    invoiceId: 11869269
+    extrasType: "factura"
+[2026-02-26 15:21:33.858] INFO: INV[Xtract:11869269] START
+    invoiceId: 11869269
+[2026-02-26 15:21:34.125] INFO: Xtract: factura SIN OC (orden_de_compra vacío)
+    invoiceId: 11869269
+    extrasType: "factura"
+[2026-02-26 15:21:34.125] INFO: INV[Xtract:11869269] NO OC
+    invoiceId: 11869269
+[2026-02-26 15:21:36.564] INFO: INV[Xtract:11869269] FX rate
+    invoiceId: 11869269
+    company: "LNM"
+    currency: "ARS"
+    rate: 1
+    div: 1
+    parallelRate: 0.0007
+[2026-02-26 15:21:36.815] INFO: INV[Xtract:11869269] Recipient (NO OC)
+    invoiceId: 11869269
+    company: "LNM"
+    identity: "1631"
+    invoiceRecipient: "MRAMON"
+    payTermId: "0"
+[2026-02-26 15:21:36.815] INFO: INV[Xtract:11869269] Header ready
+    invoiceId: 11869269
+    flow: "NO_OC"
+    company: "LNM"
+    identity: "1631"
+    seriesId: "FAP"
+    invoiceNo: "00023-00173448"
+    currency: "ARS"
+    payTermId: "0"
+    dueDate: "2026-02-25"
+    isCompInt: false
+    oc: ""
+    ncf: "RECUPERO GASTOS-ENERGIA BOL."
+[2026-02-26 15:21:37.064] INFO: IFS IdentityInvoiceInfoSet – ReportAndWithhold
+    company: "LNM"
+    identity: "1631"
+    reportAndWithhold: "ReportIncomeWithholdTax"
+[2026-02-26 15:21:37.064] INFO: INV[Xtract:11869269] ReportAndWithhold
+    invoiceId: 11869269
+    isWithholdBlocked: false
+[2026-02-26 15:21:37.064] INFO: IFS POST header - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet"
+    headers: {
+      "Content-Type": "application/json"
+    }
+    headerPreview: {
+      "Company": "LNM",
+      "Identity": "1631",
+      "InvoiceNo": "00023-00173448",
+      "SeriesId": "FAP",
+      "InvoiceRecipient": "MRAMON",
+      "PayTermId": "0",
+      "InvActualNetCurrAmt": 67486.42,
+      "InvVatCurrAmt": 14172.15,
+      "Currency": "ARS"
+    }
+[2026-02-26 15:21:37.303] INFO: INV[Xtract:11869269] IFS createVirtualInvoice
+    invoiceId: 11869269
+    status: 201
+    objkey: "88FEE7559A8F494BAF59FD344D4F9E78"
+[2026-02-26 15:21:37.303] INFO: IFS PATCH header - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/ManSuppInvoiceVirtualSet(Objkey='88FEE7559A8F494BAF59FD344D4F9E78')"
+    headers: {
+      "Content-Type": "application/json",
+      "If-Match": "*"
+    }
+    objkey: "88FEE7559A8F494BAF59FD344D4F9E78"
+    headerPreview: {
+      "Company": "LNM",
+      "Identity": "1631",
+      "InvoiceNo": "00023-00173448",
+      "SeriesId": "FAP",
+      "InvoiceRecipient": "MRAMON",
+      "PayTermId": "0",
+      "InvActualNetCurrAmt": 67486.42,
+      "InvVatCurrAmt": 14172.15,
+      "Currency": "ARS"
+    }
+[2026-02-26 15:21:37.521] INFO: INV[Xtract:11869269] IFS updateVirtualInvoice
+    invoiceId: 11869269
+    status: 200
+    objkey: "88FEE7559A8F494BAF59FD344D4F9E78"
+[2026-02-26 15:21:37.771] INFO: INV[Xtract:11869269] IFS create line
+    invoiceId: 11869269
+    status: 201
+    lineObjkey: "300395F4C1844045BB47B4075B95CD8D"
+    vatCodeForLine: "IVA_CF21"
+    vatPctForLine: 21
+    netForLine: 67486.42
+    isCompInt: false
+[2026-02-26 15:21:37.772] INFO: IFS SourceLines - POST (crear)
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines"
+    payload: {
+      "CalcBase": "NET_BASE",
+      "PackageName": "MAN_SUPP_INVOICE_API",
+      "SourceObjkey": "300395F4C1844045BB47B4075B95CD8D"
+    }
+[2026-02-26 15:21:38.025] INFO: IFS SourceLines - creado
+    status: 201
+    Objkey: "842E4FD4A4514703A9F33589A80C67E8"
+[2026-02-26 15:21:38.025] INFO: IFS SourceLines - POST TaxItem
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='842E4FD4A4514703A9F33589A80C67E8')/TaxItems"
+    taxItemPayload: {
+      "ParentObjkey": "842E4FD4A4514703A9F33589A80C67E8",
+      "TaxPercentageEditable": true,
+      "TaxCurrAmountEditable": true,
+      "TaxBaseCurrAmountEditable": true,
+      "NonDedTaxCurrAmtEditable": true,
+      "TotalTaxCurrAmountEditable": true,
+      "Transferred": false,
+      "Company": "LNM",
+      "TransactionCompany": "LNM",
+      "SourceRef2": "*",
+      "SourceRef3": "*",
+      "SourceRef4": "*",
+      "SourceRef5": "*",
+      "TaxCode": "IVA_CF21",
+      "TaxType": "Tax",
+      "TaxPercentage": 21,
+      "DeductiblePercentage": 100,
+      "TaxCurrAmount": 14172.15,
+      "TaxDomAmount": 14172.15,
+      "TaxParallelAmount": 0,
+      "TaxBaseCurrAmount": 67486.42,
+      "TaxBaseDomAmount": 67486.42,
+      "TaxBaseParallelAmount": 0,
+      "NonDedTaxCurrAmount": 0,
+      "NonDedTaxDomAmount": 0,
+      "NonDedTaxParallelAmount": 0,
+      "TotalTaxCurrAmount": 14172.15,
+      "TotalTaxDomAmount": 14172.15,
+      "TotalTaxParallelAmount": 0
+    }
+[2026-02-26 15:21:38.280] INFO: IFS SourceLines - TaxItem OK
+    status: 201
+[2026-02-26 15:21:38.280] INFO: IFS SourceLines - SaveToSrcTaxItemTable
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/SourceLines(Objkey='842E4FD4A4514703A9F33589A80C67E8')/IfsApp.ManualSupplierInvoiceAssistantHandling.SourceLineVirtual.SaveToSrcTaxItemTable"
+[2026-02-26 15:21:38.534] INFO: IFS SourceLines - saved
+    status: 200
+    data: {
+      "@odata.context": "https://prod-metropol.ifsar.com.ar:48050/int/ifsapplications/projection/v1/ManualSupplierInvoiceAssistantHandling.svc/$metadata#IfsApp.ManualSupplierInvoiceAssistantHandling.RtnInfoAfterSaveStructure",
+      "TaxLimitApplied": null
+    }
+[2026-02-26 15:21:38.535] INFO: INV[Xtract:11869269] Percepciones guardadas
+    invoiceId: 11869269
+    count: 1
+[2026-02-26 15:21:38.535] INFO: IFS $batch postings - REQUEST
+    url: "/ManualSupplierInvoiceAssistantHandling.svc/$batch"
+    headers: {
+      "Accept": "application/json;odata.metadata=full;",
+      "Content-Type": "multipart/mixed;boundary=84fbdd18-d876-4693-ad12-05110eba1544"
+    }
+    objkey: "88FEE7559A8F494BAF59FD344D4F9E78"
+    baseLine: {
+      "ParentObjkey": "88FEE7559A8F494BAF59FD344D4F9E78",
+      "Company": "LNM",
+      "CodeA": "",
+      "CodeB": "060300",
+      "CodeC": "NMRC",
+      "Identity": "1631",
+      "PartyType": "Supplier",
+      "OptionalCode": "IVA_CF21",
+      "CurrAmount": "67000",
+      "DomAmount": "67000",
+      "ThirdAmount": "0",
+      "DomAmountDebit": "67000",
+      "ThirdAmountDebit": "0",
+      "NetCurrAmount": "67000",
+      "NonDeductTaxCurrAmount": "0",
+      "Text": "RECUPERO GASTOS-ENERGIA BOL.",
+      "PostingType": "MANUAL",
+      "VoucherType": "I",
+      "VoucherDate": "2026-02-25",
+      "UserGroup": "CONTABILIDAD",
+      "Reference": "MANUAL",
+      "VoucherCompany": "LNM",
+      "AddInternal": false,
+      "LineRef": "1",
+      "CurrCode": "ARS",
+      "CurrRate": "1",
+      "DivFactor": "1",
+      "ParallelCurrRate": "0.0007",
+      "ParallelDivFactor": "1",
+      "RequiredString": "S;S;S;S;S;S;S;S;S;K;K;K;N;"
+    }
+    extraCount: 0
+    fixedBoundary: "84fbdd18-d876-4693-ad12-05110eba1544"
+    bodyLength: 1648
+    mode: "VIRTUAL"
+[2026-02-26 15:21:38.780] INFO: IFS $batch postings - RESPONSE OK
+    status: 200
+    data: "--batch_c762a9aa-0e66-4c77-9fb0-428e3928c113\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nHTTP/1.1 204 No Content\r\nOData-Version: 4.0\r\nContent-Length: 0\r\nContent-Language: en-US\r\nContent-Length: 0\r\n\r\n\r\n--batch_c762a9aa-0e66-4c77-9fb0-428e3928c113\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nHTTP/1.1 500 Internal Server Error\r\nOData-Version: 4.0\r\nContent-Type: application/json\r\nContent-Length: 254\r\n\r\n{\"error\":{\"code\":\"DATABASE_ERROR\",\"message\":\"Database error occurred. Contact administrator.\",\"details\":[{\"code\":20124,\"message\":\"ORA-20124: Error.NULLVALUE: Field [CodeA] is mandatory for Manual Supplier Invoice accounting row and requires a value.\"}]}}\r\n--batch_c762a9aa-0e66-4c77-9fb0-428e3928c113--\r\n"
+    objkey: "88FEE7559A8F494BAF59FD344D4F9E78"
+[2026-02-26 15:21:38.781] WARN: INV[Xtract:11869269] POSTINGS failed
+    invoiceId: 11869269
+    objkey: "88FEE7559A8F494BAF59FD344D4F9E78"
+    errCode: "ACCOUNTING_INFO_MISSING"
+    err: "Batch postings not OK for item #1 (details=created=0, noContent=1)"
+[2026-02-26 15:21:38.781] ERROR: INV[Xtract:11869269] ERROR
+    invoiceId: 11869269
+    flow: "NO_OC"
+    objkey: "88FEE7559A8F494BAF59FD344D4F9E78"
+    ifsInvoiceId: ""
+    errCode: "ACCOUNTING_INFO_MISSING"
+    mappedCode: "ACCOUNTING_INFO_MISSING"
+    raw: "Error de imputación"
+    message: "Error de imputación"
+    xtractPreset: true
+[2026-02-26 15:21:38.781] INFO: INV[Xtract:11869269] CANCEL skipped (no IFS InvoiceId)
+    invoiceId: 11869269
+[2026-02-26 15:21:38.781] INFO: INV[Xtract:11869269] XTRACT PUT → start (/invoices/11869269)
+    invoiceId: 11869269
+    accounted: "with_errors"
+    message: "Error de imputación"
+[2026-02-26 15:21:39.001] INFO: INV[Xtract:11869269] XTRACT PUT → response
+    invoiceId: 11869269
+    attempt: 1
+    status: 200
+    accounted: "with_errors"
+[2026-02-26 15:21:39.001] INFO: INV[Xtract:11869269] SUMMARY
+    invoiceId: 11869269
+    flow: "NO_OC"
+    ok: false
+    ifsInvoiceId: ""
+    xtractAccounted: "with_errors"
+    message: "Error de imputación"
+[2026-02-26 15:21:39.001] ERROR: BATCH SUBMIT - ERROR
+    invoiceId: 11869269
+    err: "Error de imputación"

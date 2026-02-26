@@ -245,8 +245,9 @@ function normalizeCae(raw?: string | null): string {
 function normalizePuntoDeVenta(pv?: string | null): string {
   const v = String(pv ?? '').trim();
   if (!v) return v;
-  if (!/^\d+$/.test(v)) return v; // si no es numérico, no tocar
-  return v.length === 4 ? `0${v}` : v; // si es 5 o más, no tocar
+  if (/^\d{5}$/.test(v)) return v;
+  if (/^\d{4}$/.test(v)) return `0${v}`;
+  return v;
 }
 
 // ───────────────────────────────────────────────────────────────────────────────
@@ -266,7 +267,7 @@ export function mapXtractToIFS(params: {
   const invoiceDate = parseIsoOrToday(inv.date);
   const dueDate = parseIsoOrToday(inv.due_date);
 
-  const arrivalDate = dayjs().format(ISO);
+  const arrivalDate = parseIsoOrToday(inv.created_at);
   const payTermBaseDate = invoiceDate;
 
   const { net } = computeAmounts(inv, ivaPct);
@@ -277,7 +278,7 @@ export function mapXtractToIFS(params: {
     ...(inv as any),
     extras: {
       ...((inv.extras ?? {}) as any),
-      punto_de_venta: pvNorm || (inv.extras?.punto_de_venta ?? undefined),
+      punto_de_venta: pvNorm,
     },
   };
 
