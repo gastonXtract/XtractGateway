@@ -54,17 +54,26 @@ export async function batchSubmitWithPerceptionsPdfAndContab(
         invoiceId: id,
       });
 
-      results.push({
+      const successResult: BatchItemResult = {
         invoiceId: id,
-        invoiceNo: r.invoiceNo,
-        objkey: r.objkey,
-        ifsInvoiceId: Number(r.invoiceIdValue),
         company,
-        identity: r.identity,
-        contabStatus: r.contabStatus ?? null,   // ← compatible con el tipo
-        xtractAccounted: r.xtractAccounted,     // "completed"
+        contabStatus: r.contabStatus ?? null,
         status: "success",
-      });
+      };
+
+      if (typeof r.invoiceNo === "string") successResult.invoiceNo = r.invoiceNo;
+      if (typeof r.objkey === "string") successResult.objkey = r.objkey;
+      if (typeof r.identity === "string") successResult.identity = r.identity;
+      if (typeof r.xtractAccounted === "string") {
+        successResult.xtractAccounted = r.xtractAccounted;
+      }
+
+      const ifsInvoiceIdNum = Number(r.invoiceIdValue);
+      if (Number.isFinite(ifsInvoiceIdNum)) {
+        successResult.ifsInvoiceId = ifsInvoiceIdNum;
+      }
+
+      results.push(successResult);
     } catch (err: any) {
       const msg =
         err?.response?.data?.message ||

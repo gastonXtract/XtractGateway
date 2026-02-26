@@ -832,8 +832,7 @@ function mapErrorToXtract(err: any): { code: string; message: string } {
 
   if (
     rawLower.includes("invoice.dupinv2") ||
-    (rawLower.includes("invoice number") && rawLower.includes("already exists")) ||
-    raw?.includes("FinishInvoice failed")
+    (rawLower.includes("invoice number") && rawLower.includes("already exists"))
   ) {
     return {
       code: "INVOICE_ALREADY_EXISTS",
@@ -2394,6 +2393,12 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
   } catch (err: any) {
     const mapped = mapErrorToXtract(err);
     const msg = mapped.message;
+    const rawErrLower = String(extractIfsErrorDeep(err) || "").toLowerCase();
+    const shouldCompleteAsDuplicate =
+      mapped.code === "INVOICE_ALREADY_EXISTS" ||
+      rawErrLower.includes("invoice.dupinv2") ||
+      (rawErrLower.includes("invoice number") &&
+        rawErrLower.includes("already exists"));
 
     logger.error(
       {
@@ -2420,6 +2425,16 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
             message: successMsg,
             code: mapped.code,
             detail: msg,
+    // Duplicada en IFS: se marca completed en Xtract para sacarla del reproceso.
+    if (shouldCompleteAsDuplicate) {
+      const duplicatedMsg = "Contabilizada";
+      try {
+        await putXtract(input.invoiceId, {
+          accounted: "completed",
+          message: duplicatedMsg,
+          integration_response: {
+            message: duplicatedMsg,
+            code: "INVOICE_ALREADY_EXISTS",
           },
         });
 
@@ -2453,6 +2468,31 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
         xtractAccounted: "completed",
         flow: finalFlow,
       };
+            ifsInvoiceId: invoiceIdValue,
+            xtractAccounted: "completed",
+            message: duplicatedMsg,
+            mappedCode: mapped.code,
+          },
+          `${invTag(input.invoiceId)} SUMMARY`
+        );
+
+        return {
+          ok: true,
+          invoiceId: input.invoiceId,
+          invoiceNo: invoiceNoFromRules,
+          identity: String(header.Identity ?? "").trim(),
+          objkey,
+          invoiceIdValue,
+          xtractAccounted: "completed" as const,
+          flow: (finalFlow || "NO_OC") as "OC" | "NO_OC",
+        };
+      } catch (putErr: any) {
+        logger.error(
+          { invoiceId: input.invoiceId, putErr: putErr?.message },
+          `${invTag(input.invoiceId)} XTRACT PUT completed FAILED`
+        );
+        throw err;
+      }
     }
 
     // ✅ Flujo de cancelación en IFS
