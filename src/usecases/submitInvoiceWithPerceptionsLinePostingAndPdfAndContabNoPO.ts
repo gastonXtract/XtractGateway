@@ -2415,16 +2415,6 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
       `${invTag(input.invoiceId)} ERROR`
     );
 
-    if (mapped.code === "INVOICE_ALREADY_EXISTS") {
-      const successMsg = "Contabilizada";
-      try {
-        await putXtract(input.invoiceId, {
-          accounted: "completed",
-          message: successMsg,
-          integration_response: {
-            message: successMsg,
-            code: mapped.code,
-            detail: msg,
     // Duplicada en IFS: se marca completed en Xtract para sacarla del reproceso.
     if (shouldCompleteAsDuplicate) {
       const duplicatedMsg = "Contabilizada";
@@ -2435,6 +2425,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
           integration_response: {
             message: duplicatedMsg,
             code: "INVOICE_ALREADY_EXISTS",
+            detail: msg,
           },
         });
 
@@ -2446,34 +2437,10 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
             duplicate: true,
             ifsInvoiceId: invoiceIdValue,
             xtractAccounted: "completed",
-            message: successMsg,
-          },
-          `${invTag(input.invoiceId)} SUMMARY (duplicate treated as completed)`
-        );
-      } catch (putErr: any) {
-        logger.error(
-          { invoiceId: input.invoiceId, putErr: putErr?.message },
-          `${invTag(input.invoiceId)} XTRACT PUT completed (duplicate) FAILED`
-        );
-      }
-
-      return {
-        ok: true,
-        invoiceId: input.invoiceId,
-        invoiceNo: invoiceNoFromRules,
-        identity: String(header.Identity ?? "").trim(),
-        objkey,
-        invoiceIdValue,
-        contabStatus: 0,
-        xtractAccounted: "completed",
-        flow: finalFlow,
-      };
-            ifsInvoiceId: invoiceIdValue,
-            xtractAccounted: "completed",
             message: duplicatedMsg,
             mappedCode: mapped.code,
           },
-          `${invTag(input.invoiceId)} SUMMARY`
+          `${invTag(input.invoiceId)} SUMMARY (duplicate treated as completed)`
         );
 
         return {
