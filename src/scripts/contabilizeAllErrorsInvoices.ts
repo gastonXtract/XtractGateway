@@ -245,6 +245,7 @@ async function main(): Promise<void> {
   await processInChunks(ids);
 
   console.log("✅ Proceso masivo WITH_ERRORS finalizado.");
+  process.exit(0);
 }
 
 void main().catch((e) => {

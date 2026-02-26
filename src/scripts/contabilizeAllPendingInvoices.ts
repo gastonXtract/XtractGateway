@@ -244,6 +244,7 @@ async function main(): Promise<void> {
   await processInChunks(ids);
 
   console.log("✅ Proceso masivo PENDING finalizado.");
+  process.exit(0);
 }
 
 void main().catch((e) => {

@@ -1,6 +1,7 @@
 // src/scripts/runAllPending.ts
-import { spawn } from "node:child_process";
+import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import http from "node:http";
+import axios from "axios";
 
 // ✅ Cargar env cifrado en el PROCESO PADRE
 import { loadEncryptedEnv } from "../config/loadEnv.js";
@@ -8,6 +9,34 @@ loadEncryptedEnv();
 
 function wait(ms: number) {
   return new Promise((r) => setTimeout(r, ms));
+}
+
+async function hasPendingInvoices(): Promise<boolean> {
+  const baseUrl = process.env.XTRACT_BASE_URL || "";
+  const token = process.env.XTRACT_TOKEN || "";
+
+  if (!baseUrl || !token) {
+    throw new Error("XTRACT_BASE_URL o XTRACT_TOKEN no definidos.");
+  }
+
+  const url = `${baseUrl.replace(/\/+$/, "")}/invoices`;
+  const resp = await axios.get(url, {
+    params: {
+      "accounted[]": ["pending"],
+      "approval_status[]": ["unassigned", "approval_pending"],
+      type: "factura",
+      page: 1,
+    },
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    timeout: 30000,
+  });
+
+  const totalElements = Number(resp?.data?.total_elements ?? 0);
+  const pageItems = Array.isArray(resp?.data?.data) ? resp.data.data.length : 0;
+  return totalElements > 0 || pageItems > 0;
 }
 
 async function waitForHealth(url: string, timeoutMs = 60_000) {
@@ -33,26 +62,59 @@ async function waitForHealth(url: string, timeoutMs = 60_000) {
   throw new Error(`Healthcheck timeout: ${url}`);
 }
 
-function run(cmd: string, args: string[], extraEnv: NodeJS.ProcessEnv) {
-  return new Promise<void>((resolve, reject) => {
-    const p = spawn(cmd, args, {
-      stdio: "inherit",
-      shell: true,
-      env: extraEnv,
-    });
-
-    p.on("exit", (code) => {
-      if (code === 0) resolve();
-      else reject(new Error(`${cmd} ${args.join(" ")} exited with code ${code}`));
-    });
-
-    p.on("error", reject);
+function runSync(cmd: string, args: string[], extraEnv: NodeJS.ProcessEnv) {
+  const r = spawnSync(cmd, args, {
+    stdio: "inherit",
+    shell: true,
+    env: extraEnv,
   });
+
+  if (r.error) throw r.error;
+  if (r.status !== 0) {
+    throw new Error(`${cmd} ${args.join(" ")} exited with code ${r.status}`);
+  }
+}
+
+async function waitForExit(p: ChildProcess, timeoutMs = 5000) {
+  if (p.exitCode !== null) return;
+  await new Promise<void>((resolve) => {
+    const t = setTimeout(resolve, timeoutMs);
+    p.once("exit", () => {
+      clearTimeout(t);
+      resolve();
+    });
+  });
+}
+
+async function stopProcessTree(p: ChildProcess) {
+  if (!p.pid || p.exitCode !== null) return;
+
+  if (process.platform === "win32") {
+    await new Promise<void>((resolve) => {
+      const killer = spawn("taskkill", ["/PID", String(p.pid), "/T", "/F"], {
+        stdio: "ignore",
+      });
+      killer.on("exit", () => resolve());
+      killer.on("error", () => resolve());
+    });
+  } else {
+    p.kill("SIGTERM");
+    await waitForExit(p, 3000);
+    if (p.exitCode === null) p.kill("SIGKILL");
+  }
+
+  await waitForExit(p, 3000);
 }
 
 async function main() {
   const healthUrl = process.env.HEALTH_URL || "http://localhost:3000/health";
   const sharedEnv = { ...process.env };
+
+  const hasWork = await hasPendingInvoices();
+  if (!hasWork) {
+    console.log("⚠️ No se encontraron facturas para contabilizar.");
+    return;
+  }
 
   // 1) levantar server
   const server = spawn("npx", ["tsx", "src/bootstrap.ts"], {
@@ -66,18 +128,16 @@ async function main() {
     await waitForHealth(healthUrl, 60_000);
 
     // 3) correr job (PENDING)
-    await run("npx", ["tsx", "src/scripts/contabilizeAllPendingInvoices.ts"], sharedEnv);
-
-    // 4) cortar server
-    server.kill();
-    process.exit(0);
-  } catch (e) {
-    server.kill();
-    throw e;
+    runSync("npx", ["tsx", "src/scripts/contabilizeAllPendingInvoices.ts"], sharedEnv);
+  } finally {
+    // 4) cortar server (y cualquier hijo) para que Task Scheduler cierre la tarea
+    await stopProcessTree(server);
   }
 }
 
-main().catch((e) => {
-  console.error("RUNALL PENDING ERROR:", e?.message || e);
-  process.exit(1);
-});
+main()
+  .then(() => process.exit(0))
+  .catch((e) => {
+    console.error("RUNALL PENDING ERROR:", e?.message || e);
+    process.exit(1);
+  });
