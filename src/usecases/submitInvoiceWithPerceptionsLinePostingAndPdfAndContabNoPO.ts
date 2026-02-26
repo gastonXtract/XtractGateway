@@ -144,6 +144,42 @@ function todayIsoDate(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+function addDaysToIsoDate(isoDate: string, days: number): string {
+  const m = String(isoDate || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return isoDate;
+
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const d = Number(m[3]);
+  if (!Number.isFinite(y) || !Number.isFinite(mo) || !Number.isFinite(d)) {
+    return isoDate;
+  }
+
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  dt.setUTCDate(dt.getUTCDate() + days);
+  return dt.toISOString().slice(0, 10);
+}
+
+function extractPayTermDays(payTermId?: string | null): number {
+  const v = String(payTermId ?? "").trim();
+  if (!v) return 0;
+
+  // Casos comunes: "60", "60D", "60 DIAS", "A 60 DIAS", etc.
+  const byDaysWord = v.match(/(\d{1,3})\s*(dias?|days?|d)\b/i);
+  if (byDaysWord?.[1]) {
+    const n = Number(byDaysWord[1]);
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  }
+
+  // Fallback: si el valor es numerico puro, lo tomamos como dias.
+  if (/^\d{1,3}$/.test(v)) {
+    const n = Number(v);
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  }
+
+  return 0;
+}
+
 // Detectar OC en Xtract (con varios campos candidatos)
 function getOcRaw(inv: XtractInvoice): string {
   const cands = [
@@ -390,13 +426,13 @@ function isBusinessMessage(msg: string): boolean {
     "Coincide Remito, No coincide precio y no cantidad",
     "Error en cantidad",
     "Error en precio",
-    "Error de cabecera o Imputaciones",
+    "Error de cabecera",
     "La factura no tiene OC para conciliar",
     "La factura no tiene OC para conciliar en IFS",
     "No se encontraron postings para balancear la factura",
     "Error al generar línea de redondeo",
     "Factura mal balanceada - con saldo",
-    "falta de información contable",
+    "Error de imputación",
     "La factura ya existe en IFS",
     "Factura duplicada",
     "Error en el remito de la factura",
@@ -431,7 +467,8 @@ function inferCodeFromBusinessMessage(msg: string): string {
 
   if (m === "Error en cantidad") return "OC_QTY_MISMATCH";
   if (m === "Error en precio") return "OC_PRICE_MISMATCH";
-  if (m === "Error de cabecera o Imputaciones") return "ACCOUNTING_PERIOD_ERROR";
+  if (m === "Error de cabecera") return "ACCOUNTING_PERIOD_ERROR";
+  if (m === "Error de imputación") return "ACCOUNTING_INFO_MISSING";
   if (m === "Factura duplicada") return "INVOICE_ALREADY_EXISTS";
   if (m === "Sin remito") return "RECEIPT_REFERENCE_ERROR";
 
@@ -455,7 +492,7 @@ function inferCodeFromBusinessMessage(msg: string): string {
   }
 
   if (m === "Factura mal balanceada - con saldo") return "UNBALANCED_INVOICE";
-  if (m === "falta de información contable") return "ACCOUNTING_INFO_MISSING";
+  if (m === "Error de imputación") return "ACCOUNTING_INFO_MISSING";
   if (m === "La factura ya existe en IFS" || m === "Factura duplicada")
     return "INVOICE_ALREADY_EXISTS";
   if (m === "Error en el remito de la factura" || m === "Sin remito")
@@ -503,7 +540,7 @@ function isStrictStandardMessage(msg: string): boolean {
     "Sin remito",
     "Error en cantidad",
     "Error en precio",
-    "Error de cabecera o Imputaciones",
+    "Error de cabecera",
     "Error de imputación",
     "Factura duplicada",
     "Error por tipo de documento",
@@ -556,6 +593,25 @@ function mapErrorToXtract(err: any): { code: string; message: string } {
 
   const directMsg = String(err?.message ?? "").trim();
   const causeMsg = String(err?.cause?.message ?? "").trim();
+  const joinedLower = `${directMsg} ${causeMsg} ${String(raw || "")}`.toLowerCase();
+
+  if (
+    joinedLower.includes("la oc no es valida en ifs") ||
+    joinedLower.includes("la oc no es válida en ifs")
+  ) {
+    return {
+      code: incomingCode !== "GENERIC_ERROR" ? incomingCode : "PO_NOT_VALID",
+      message: "Error de cabecera",
+    };
+  }
+
+  // Overrides críticos por code (antes de "business message")
+  if (incomingCode === "PO_NOT_FOUND") {
+    return {
+      code: incomingCode,
+      message: "Error de cabecera",
+    };
+  }
 
   // ✅ mensajes “de negocio” (no pisar)
   if (isBusinessMessage(directMsg)) {
@@ -616,7 +672,7 @@ function mapErrorToXtract(err: any): { code: string; message: string } {
   if (incomingCode === "PO_NOT_FOUND") {
     return {
       code: incomingCode,
-      message: appendIfsDetail(err?.message || "OC no encontrada en IFS", err),
+      message: "Error de cabecera",
     };
   }
   if (incomingCode === "NO_MATCHING_LINES") {
@@ -670,16 +726,13 @@ function mapErrorToXtract(err: any): { code: string; message: string } {
   if (incomingCode === "BALANCE_COMPANY_INFO_NOT_FOUND") {
     return {
       code: incomingCode,
-      message: appendIfsDetail(
-        "No se pudo obtener configuración de tolerancia para la compañía",
-        err
-      ),
+      message: "Error en percepcion",
     };
   }
   if (incomingCode === "ACCOUNTING_INFO_MISSING") {
     return {
       code: incomingCode,
-      message: appendIfsDetail("falta de información contable", err),
+      message: "Error de imputación",
     };
   }
 
@@ -701,7 +754,7 @@ function mapErrorToXtract(err: any): { code: string; message: string } {
   ) {
     return {
       code: incomingCode !== "GENERIC_ERROR" ? incomingCode : "ACCOUNTING_PERIOD_ERROR",
-      message: "Error de cabecera o Imputaciones",
+      message: "Error de cabecera",
     };
   }
 
@@ -711,6 +764,68 @@ function mapErrorToXtract(err: any): { code: string; message: string } {
   ) {
     return {
       code: incomingCode !== "GENERIC_ERROR" ? incomingCode : "INVOICE_TYPE_NOT_FOUND",
+      message: "Error de imputación",
+    };
+  }
+
+  if (
+    rawLower.includes("invoice.loc043-01errcaracter") ||
+    (rawLower.includes("invalid characters") && rawLower.includes("invoice number")) ||
+    rawLower.includes("format is xxxx-xxxxxxxx")
+  ) {
+    return {
+      code: incomingCode !== "GENERIC_ERROR" ? incomingCode : "INVOICE_HEADER_FORMAT_ERROR",
+      message: "Error de cabecera",
+    };
+  }
+
+  if (
+    rawLower.includes("punto de venta es obligatorio") ||
+    rawLower.includes("punto de venta debe ser num") ||
+    rawLower.includes("punto de venta no puede tener más de 5 dígitos") ||
+    rawLower.includes("punto de venta no puede tener mas de 5 digitos")
+  ) {
+    return {
+      code: incomingCode !== "GENERIC_ERROR" ? incomingCode : "POINT_OF_SALE_INVALID",
+      message: "Error de cabecera",
+    };
+  }
+
+  if (
+    rawLower.includes("statutoryfee.missinvtime") ||
+    (rawLower.includes("tax code") &&
+      rawLower.includes("does not exist in company")) ||
+    rawLower.includes("invalid time interval")
+  ) {
+    return {
+      code: incomingCode !== "GENERIC_ERROR" ? incomingCode : "TAX_CODE_INVALID_TIME",
+      message: "Error de cabecera",
+    };
+  }
+
+  if (
+    rawLower.includes("mansuppinvoice.metro026fecha") ||
+    (rawLower.includes("fecha de asiento") &&
+      rawLower.includes("menor que la fecha de factura")) ||
+    rawLower.includes("modificar fecha asiento")
+  ) {
+    return {
+      code: incomingCode !== "GENERIC_ERROR" ? incomingCode : "ACCOUNTING_DATE_BEFORE_INVOICE_DATE",
+      message: "Error de cabecera",
+    };
+  }
+
+  if (
+    rawLower.includes("accountingcodestr.wrongreq") ||
+    rawLower.includes("wrong requirements for account") ||
+    (rawLower.includes("please check code part demands") &&
+      rawLower.includes("account"))
+  ) {
+    return {
+      code:
+        incomingCode !== "GENERIC_ERROR"
+          ? incomingCode
+          : "ACCOUNTING_REQUIREMENTS_ERROR",
       message: "Error de imputación",
     };
   }
@@ -1254,13 +1369,53 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
       `${invTag(input.invoiceId)} OC detected`
     );
 
-    poRef = await getPurchaseOrderRefByOrderNo(ocNormalized);
+    try {
+      poRef = await getPurchaseOrderRefByOrderNo(ocNormalized);
 
-    if (!poRef) {
-      const errToThrow: any = new Error(
-        `OC no encontrada en IFS (OrderNo=${ocNormalized})`
+      if (!poRef) {
+        const errToThrow: any = new Error(
+          `OC no encontrada en IFS (OrderNo=${ocNormalized})`
+        );
+        errToThrow.code = "PO_NOT_FOUND";
+        throw errToThrow;
+      }
+    } catch (err: any) {
+      const mapped = mapErrorToXtract(err);
+      const msg = mapped.message;
+
+      logger.error(
+        {
+          invoiceId: input.invoiceId,
+          flow: "OC",
+          errCode: String(err?.code ?? ""),
+          mappedCode: mapped.code,
+          raw: String(extractIfsErrorDeep(err)).slice(0, 300),
+          message: String(msg).slice(0, 200),
+          stage: "PO_LOOKUP",
+        },
+        `${invTag(input.invoiceId)} ERROR`
       );
-      errToThrow.code = "PO_NOT_FOUND";
+
+      try {
+        await putXtract(input.invoiceId, {
+          accounted: "with_errors",
+          message: msg,
+          integration_response: {
+            message: msg,
+            code: mapped.code,
+          },
+        });
+      } catch (putErr: any) {
+        logger.error(
+          { invoiceId: input.invoiceId, putErr: putErr?.message },
+          `${invTag(input.invoiceId)} XTRACT PUT with_errors FAILED`
+        );
+      }
+
+      const errToThrow: any = new Error(msg);
+      errToThrow.code = mapped.code;
+      errToThrow.xtract = { code: mapped.code, message: msg };
+      errToThrow.cause = err;
       throw errToThrow;
     }
 
@@ -1382,15 +1537,56 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
       ? input.montoEsNetoOverride
       : true;
 
-  const header: IfsMappedInvoice = mapXtractToIFS({
-    inv,
-    rate,
-    recipient,
-    ivaPct,
-    montoEsNeto,
-    company: effectiveCompany,
-    poRef: poRef as any,
-  });
+  let header: IfsMappedInvoice;
+  try {
+    header = mapXtractToIFS({
+      inv,
+      rate,
+      recipient,
+      ivaPct,
+      montoEsNeto,
+      company: effectiveCompany,
+      poRef: poRef as any,
+    });
+  } catch (err: any) {
+    const mapped = mapErrorToXtract(err);
+    const msg = mapped.message;
+
+    logger.error(
+      {
+        invoiceId: input.invoiceId,
+        flow: hasOC ? "OC" : "NO_OC",
+        errCode: String(err?.code ?? ""),
+        mappedCode: mapped.code,
+        raw: String(extractIfsErrorDeep(err)).slice(0, 300),
+        message: String(msg).slice(0, 200),
+        stage: "MAP_HEADER",
+      },
+      `${invTag(input.invoiceId)} ERROR`
+    );
+
+    try {
+      await putXtract(input.invoiceId, {
+        accounted: "with_errors",
+        message: msg,
+        integration_response: {
+          message: msg,
+          code: mapped.code,
+        },
+      });
+    } catch (putErr: any) {
+      logger.error(
+        { invoiceId: input.invoiceId, putErr: putErr?.message },
+        `${invTag(input.invoiceId)} XTRACT PUT with_errors FAILED`
+      );
+    }
+
+    const errToThrow: any = new Error(msg);
+    errToThrow.code = mapped.code;
+    errToThrow.xtract = { code: mapped.code, message: msg };
+    errToThrow.cause = err;
+    throw errToThrow;
+  }
 
   if (hasOC && poRef && poRef.OrderNo && poRef.VendorNo) {
     const remitoRaw =
@@ -1423,6 +1619,12 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
     if (pt) header.PayTermId = pt;
   }
 
+  const payTermDays = extractPayTermDays(header.PayTermId);
+  if (payTermDays > 0) {
+    const baseDueDate = String(header.DueDate ?? "").trim() || todayIsoDate();
+    header.DueDate = addDaysToIsoDate(baseDueDate, payTermDays);
+  }
+
   const aux4Raw = String(inv?.imputations?.auxiliar4 ?? "").trim();
   const aux4Norm = norm(aux4Raw);
   const isCompInt = aux4Norm.startsWith("COMPINT");
@@ -1437,6 +1639,7 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
       invoiceNo: header.InvoiceNo,
       currency: header.Currency,
       payTermId: header.PayTermId,
+      dueDate: header.DueDate,
       isCompInt,
       oc: hasOC ? ocNormalized : "",
       ncf: (header as any).NcfReference ?? "",
@@ -1993,12 +2196,12 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
         `${invTag(input.invoiceId)} POSTINGS failed`
       );
 
-      const errToThrow: any = new Error("falta de información contable");
+      const errToThrow: any = new Error("Error de imputación");
       errToThrow.code = "ACCOUNTING_INFO_MISSING";
       errToThrow.cause = e;
       errToThrow.xtract = {
         code: "ACCOUNTING_INFO_MISSING",
-        message: "falta de información contable",
+        message: "Error de imputación",
       };
       throw errToThrow;
     }
@@ -2206,6 +2409,51 @@ export async function submitInvoiceWithPerceptionsLinePostingAndPdfAndContabNoPO
       },
       `${invTag(input.invoiceId)} ERROR`
     );
+
+    if (mapped.code === "INVOICE_ALREADY_EXISTS") {
+      const successMsg = "Contabilizada";
+      try {
+        await putXtract(input.invoiceId, {
+          accounted: "completed",
+          message: successMsg,
+          integration_response: {
+            message: successMsg,
+            code: mapped.code,
+            detail: msg,
+          },
+        });
+
+        logger.info(
+          {
+            invoiceId: input.invoiceId,
+            flow: finalFlow,
+            ok: true,
+            duplicate: true,
+            ifsInvoiceId: invoiceIdValue,
+            xtractAccounted: "completed",
+            message: successMsg,
+          },
+          `${invTag(input.invoiceId)} SUMMARY (duplicate treated as completed)`
+        );
+      } catch (putErr: any) {
+        logger.error(
+          { invoiceId: input.invoiceId, putErr: putErr?.message },
+          `${invTag(input.invoiceId)} XTRACT PUT completed (duplicate) FAILED`
+        );
+      }
+
+      return {
+        ok: true,
+        invoiceId: input.invoiceId,
+        invoiceNo: invoiceNoFromRules,
+        identity: String(header.Identity ?? "").trim(),
+        objkey,
+        invoiceIdValue,
+        contabStatus: 0,
+        xtractAccounted: "completed",
+        flow: finalFlow,
+      };
+    }
 
     // ✅ Flujo de cancelación en IFS
     if (invoiceIdValue) {
